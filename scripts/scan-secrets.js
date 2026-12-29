@@ -35,6 +35,7 @@ const FIXTURE_FILES = new Set([
   'tests/email-brevo.test.js',
   'tests/full-architecture.test.js',
   'tests/github-app.test.js',
+  'tests/licensing-and-dco.test.js',
   'tests/phase10.test.js',
   'tests/phase9.test.js',
   'tests/premigration.test.js',
@@ -56,8 +57,11 @@ export function scanContent(text, filePath = '') {
     if (isFixture && ['github_pat', 'github_fine_grained', 'google_api_key', 'groq_api_key', 'openai_like_key', 'aws_access_key', 'slack_token', 'bearer_secret', 'basic_auth_url', 'db_conn_secret', 'private_key'].includes(name)) {
       continue;
     }
-    // Historical audit prose cites AWS's published example key and a fake localhost URL.
-    if (filePath.replaceAll('\\', '/') === 'audit/post-hardening/POST_HARDENING_SECURITY_AUDIT.md') {
+    // Historical audit docs cite AWS's published example key and a fake localhost URL.
+    if (
+      filePath.replaceAll('\\', '/') === 'audit/post-hardening/POST_HARDENING_SECURITY_AUDIT.md' ||
+      filePath.replaceAll('\\', '/') === 'docs/PUBLIC_RELEASE_SECURITY_AUDIT.md'
+    ) {
       if (name === 'aws_access_key' && !raw.replaceAll(DOC_AWS_EXAMPLE, '').match(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/)) continue;
       if (name === 'basic_auth_url' && !raw.replaceAll(DOC_BASIC_AUTH_EXAMPLE, '').match(/https?:\/\/[^\s:/@]+:[^\s@]+@[^\s/]+/i)) continue;
     }
