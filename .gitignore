@@ -5,11 +5,14 @@ dist/
 
 # Local secrets & runtime DB
 .env
-.env.local
+.env.*
+!.env.example
+!.env.pilot.example
 data/*.db
 data/*.db-shm
 data/*.db-wal
 backups/
+*.enc
 uploads/
 exports/
 
