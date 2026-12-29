@@ -99,4 +99,6 @@ pre.export-box { border: 1px solid var(--line); background: var(--surface); padd
 
 @media (max-width: 780px) {
   .toolbar { grid-template-columns: 1fr; }
+  .header-row { padding: 12px 0; }
+  .nav-links { width: 100%; }
 }

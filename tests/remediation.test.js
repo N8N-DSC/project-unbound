@@ -249,6 +249,8 @@ test('PH-06 & PH-07: AWS/Slack/URL secret scan, anon ADR filter, org-incident au
     db.run(`UPDATE architecture_decisions SET decision = 'Clean draft decision'`);
     const anonExp = await (await req('/api/projects/fine-print-assassin/export?format=JSON')).json();
     assert.equal(anonExp.content.includes('ADR-SEC'), false);
+    const anonDetail = await (await req('/api/projects/fine-print-assassin')).json();
+    assert.equal(anonDetail.adrs.some((a) => a.adr_code === 'ADR-SEC'), false);
     const authedExp = await (await req('/api/projects/fine-print-assassin/export?format=JSON', { headers: { Authorization: `Bearer ${t1}` } })).json();
     assert.equal(authedExp.content.includes('ADR-SEC'), true);
 

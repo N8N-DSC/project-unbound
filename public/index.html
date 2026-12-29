@@ -42,6 +42,7 @@
     </section>
 
     <section id="view-catalogue" class="view">
+      <h2 class="sr-only">Project Catalogue</h2>
       <div class="toolbar" role="search">
         <label class="sr-only" for="search-input">Search projects</label>
         <input id="search-input" type="search" placeholder="Search 17 projects by name, problem, or category..." />
@@ -103,9 +104,9 @@
       <button type="button" id="auth-close" aria-label="Close dialog">Close [ESC]</button>
     </div>
     <div class="modal-body">
-      <div class="tabs">
-        <button type="button" class="tab-btn active" data-auth-tab="login">Sign In</button>
-        <button type="button" class="tab-btn" data-auth-tab="register">Register</button>
+      <div class="tabs" role="tablist" aria-label="Authentication mode">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-auth-tab="login">Sign In</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-auth-tab="register">Register</button>
       </div>
       <form id="auth-form" class="stack-form">
         <div id="register-only" class="hidden">

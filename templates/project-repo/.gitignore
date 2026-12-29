@@ -1,0 +1,13 @@
+.env
+.env.local
+*.pem
+*.key
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+.venv/
+node_modules/
+data/private/
+uploads/
+*.log

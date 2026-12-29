@@ -109,7 +109,7 @@ function renderProjects(items) {
       </div>
       <div class="card-actions">
         <button type="button" data-open="${esc(p.id)}">Inspect &amp; Spec</button>
-        <button type="button" data-join="${esc(p.id)}">Join Project</button>
+        <button type="button" data-join="${esc(p.id)}">${isMemberOf(p.id) ? 'Joined' : 'Join Project'}</button>
       </div>
     </article>
   `).join('');
@@ -123,6 +123,7 @@ function isMemberOf(projectId) {
 }
 
 async function openProjectDetail(projectId) {
+  state.lastTrigger = document.activeElement;
   const data = await api(`/api/projects/${encodeURIComponent(projectId)}`);
   const p = data.project;
   const member = isMemberOf(p.id);
@@ -410,9 +411,14 @@ async function renderGovernance() {
 function openAuthModal(mode = 'login') {
   state.authMode = mode;
   document.getElementById('register-only').classList.toggle('hidden', mode !== 'register');
+  document.getElementById('auth-name').required = mode === 'register';
   document.getElementById('auth-submit').textContent = mode === 'register' ? 'Create Account' : 'Sign In';
   document.getElementById('auth-error').textContent = '';
-  document.querySelectorAll('.tab-btn').forEach((t) => t.classList.toggle('active', t.dataset.authTab === mode));
+  document.querySelectorAll('.tab-btn').forEach((t) => {
+    const active = t.dataset.authTab === mode;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
   const modal = document.getElementById('auth-modal');
   if (!modal.open) modal.showModal();
 }
@@ -420,11 +426,17 @@ function openAuthModal(mode = 'login') {
 document.querySelectorAll('.nav-btn[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
 document.getElementById('auth-toggle-btn').addEventListener('click', () => (state.me ? switchView('portal') : openAuthModal('login')));
 document.getElementById('modal-close').addEventListener('click', () => document.getElementById('project-modal').close());
+document.getElementById('project-modal').addEventListener('close', () => { state.lastTrigger?.focus?.(); });
 document.getElementById('auth-close').addEventListener('click', () => document.getElementById('auth-modal').close());
 document.querySelectorAll('.tab-btn').forEach((t) => t.addEventListener('click', () => openAuthModal(t.dataset.authTab)));
 
-for (const id of ['search-input', 'category-filter', 'risk-filter', 'status-filter']) {
-  document.getElementById(id).addEventListener(id === 'search-input' ? 'input' : 'change', () => loadProjects());
+let searchTimer;
+document.getElementById('search-input').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadProjects(), 150);
+});
+for (const id of ['category-filter', 'risk-filter', 'status-filter']) {
+  document.getElementById(id).addEventListener('change', () => loadProjects());
 }
 
 document.getElementById('auth-form').addEventListener('submit', async (e) => {

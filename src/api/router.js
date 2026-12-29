@@ -199,13 +199,17 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         const id = projectDetailMatch[1];
         const project = db.get('SELECT * FROM projects WHERE id = ?', [id]);
         if (!project) throw new AppError(404, 'PROJECT_NOT_FOUND', `Project ${id} not found.`);
+        const user = getBearerUser(db, request, sessionSecret);
         const modules = db.all('SELECT * FROM project_modules WHERE project_id = ? ORDER BY slug', [id]);
         const issues = db.all(
           `SELECT i.*, (SELECT COUNT(*) FROM issue_claims c WHERE c.issue_id = i.id AND c.state = 'ACTIVE') AS active_claim_count
            FROM issues i WHERE i.project_id = ? ORDER BY i.created_at DESC LIMIT 100`,
           [id],
         );
-        const adrs = db.all('SELECT * FROM architecture_decisions WHERE project_id = ? ORDER BY created_at DESC', [id]);
+        // Match export privacy policy: anonymous callers see APPROVED ADRs only.
+        const adrs = user
+          ? db.all('SELECT * FROM architecture_decisions WHERE project_id = ? ORDER BY created_at DESC', [id])
+          : db.all(`SELECT * FROM architecture_decisions WHERE project_id = ? AND status = 'APPROVED' ORDER BY created_at DESC`, [id]);
         const contributions = db.all('SELECT id, user_id, kind, summary, created_at FROM contributions WHERE project_id = ? ORDER BY created_at DESC LIMIT 50', [id]);
         const members = db.get(`SELECT COUNT(*) AS c FROM project_memberships WHERE project_id = ? AND state = 'ACTIVE'`, [id]).c;
         const drift = detectSpecDrift(db, id, rootDir);
