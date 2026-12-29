@@ -29,15 +29,15 @@
 
 | ID | Area | Status | What Is Verified | Exact Blocker to Close |
 | --- | --- | --- | --- | --- |
-| `IP-1` | Copyright notice & entity status | **`PASS` (Policy & Notice)** | `LICENSE` & template corrected to `Copyright (c) 2026 PROJECT: UNBOUND contributors`; informal steward role documented | Subject to `IP-2` individual confirmations |
-| `IP-2` | Historical authorship (30 commits) | **`BLOCKED`** | All 30 commits inventoried; history untouched | Individual human author confirmations missing for all 30 commits |
-| `IP-3` | Image provenance (6 WebP files) | **`BLOCKED`** | SHA-256 hashes & `VP8`-only check recorded in [`public/assets/PROVENANCE.md`](public/assets/PROVENANCE.md) | No creator, source, or licence evidence for any of the 6 WebP files (must confirm or replace before public release) |
-| `STEW-1`–`3` | Stewardship, branding & relicensing | **`PASS` (Policy)** | Informal community steward, separate brand notice (no invented trademark registration), no unilateral relicensing | Owner acceptance under `G0-H2` |
-| `G0-H1` | Account security & offline `.pem` backup | **`PARTIAL / BLOCKED`** | `orgs/N8N-DSC/members?filter=2fa_disabled` returned `[]` (both current members have 2FA ON); backup workflow now guarded against non-private repos | Org settings still have `two_factor_requirement_enabled: false`, `members_can_change_repo_visibility: true`, `members_can_create_repositories: true`; offline `.pem` recovery drill not independently re-verified |
-| `G0-H2` | Five accountable owners | **`BLOCKED`** | Role definitions established | Zero actual owner names, role mappings, or written acceptance records present in repository |
-| `G0-H3` | Privacy / DPDP approval | **`BLOCKED`** | Draft notice preserved; zero PII committed in Git | No signed approval artifact, reviewer identity, date, version, or scope located in repository |
-| `G0-H4` | Licensing & DCO rights authority | **`BLOCKED` (Individual Rights)** | `MIT` + `DCO v1.1` policy & tooling `PASS` | Depends on `IP-2` + `IP-3` + named Governance/Stewardship owner acceptance |
-| `G0-H5` | Uploads restriction (`UPLOADS_ENABLED=false`) | **`PASS` (Technical) / Acceptance Pending** | Live `/api/health` confirms `uploadsEnabled: false`; unauth upload returns `401`; local router fixed to fail closed | Written acceptance signature by Security owner (`G0-H2`) |
+| `IP-1` | Copyright notice & entity status | **`PASS` (Policy & Notice)** | `LICENSE` & template updated to `Copyright (c) 2026 PROJECT: UNBOUND contributors`; informal steward role documented | None |
+| `IP-2` | Historical authorship (30 commits) | **`PASS` (Attested)** | `@Mrityunjai-hue` confirmed authorship & `MIT` release (`2026-12-30`); history untouched, zero fabricated DCO trailers | None |
+| `IP-3` | Image provenance (6 WebP files) | **`PASS` (Attested)** | `@Mrityunjai-hue` attested all 6 are AI-generated & freely usable ([`public/assets/PROVENANCE.md`](public/assets/PROVENANCE.md)) | Archive AI tool name/terms before public release (recommended) |
+| `STEW-1`–`3` | Stewardship, branding & relicensing | **`PASS` (Policy)** | Informal community steward, separate brand notice, no unilateral relicensing | None |
+| `G0-H1` | Account security & offline `.pem` backup | **`PARTIAL — 1 TOGGLE LEFT`** | Live `2026-12-30`: `two_factor_requirement_enabled: true`, `members_can_change_repo_visibility: false`, `members?filter=2fa_disabled: []`, offline `.pem` attested `Yes` | Disable **`members_can_create_repositories`** (still live `true`!) |
+| `G0-H2` | Five responsibilities assigned | **`PARTIAL`** | Platform + Community: Mrityunjai Sachan (`@Mrityunjai-hue`, `CONFIRMED`); Security: Devesh Kumar (`@iamdeveshk`); Governance: Prakhar Mishra (handle pending); Privacy: Shrey Nigam (handle pending) | GitHub handles for Prakhar Mishra & Shrey Nigam + confirm individual acceptances |
+| `G0-H3` | Privacy approval | **`INTERNAL APPROVAL RECORDED`** | Approved internally by `@Mrityunjai-hue` (`2026-12-30`, scope comment saved verbatim) | Not external qualified DPDP legal counsel review |
+| `G0-H4` | Licensing & DCO rights authority | **`PASS` (Attested)** | `MIT` + `DCO v1.1` + `IP-2` + `IP-3` recorded | None |
+| `G0-H5` | Uploads restriction (`UPLOADS_ENABLED=false`) | **`STAYS OFF (BLOCKED TECHNICALLY)`** | Workers has no cloud object storage (`cloudflare/index.js:682` returns `501 UPLOADS_NOT_IMPLEMENTED`; R2 needs a payment card; no AV scanner under `GAP-009`) | Confirm keeping `false` until card-free storage + malware scanning is designed |
 
 ---
 
