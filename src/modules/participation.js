@@ -11,6 +11,7 @@ import {
 } from '../core/auth.js';
 import { recordAudit } from '../core/audit.js';
 import { requireEmail, requireText, requireEnum, requireStringArray } from '../core/validation.js';
+import { notifyUser } from './notifications.js';
 
 export const MEMBERSHIP_STATES = ['REQUESTED', 'VERIFIED', 'ACTIVE', 'SUSPENDED', 'LEFT', 'REVOKED'];
 
@@ -38,6 +39,12 @@ function insertContributor(db, { cleanEmail, cleanName, passwordHash, interests,
       resourceType: 'user',
       resourceId: userId,
       newState: { email: cleanEmail, displayName: cleanName, accountState: 'ACTIVE' },
+    });
+    notifyUser(db, {
+      userId,
+      eventId: `welcome:${userId}`,
+      title: 'Welcome to PROJECT: UNBOUND',
+      body: 'Your contributor profile is ready. Browse open projects, join any available project without shortlisting, and claim an open issue to begin.',
     });
   });
   return { id: userId, email: cleanEmail, displayName: cleanName, emailVerified: false, accountState: 'ACTIVE' };
@@ -242,6 +249,41 @@ export function transitionMembership(db, { membershipId, newState, actorId, reas
   return db.get('SELECT * FROM project_memberships WHERE id = ?', [membershipId]);
 }
 
+export function updateContributorProfile(db, { userId, displayName, bio, interests, skills, timezone, publicProfile }) {
+  const existing = db.get('SELECT * FROM contributor_profiles WHERE user_id = ?', [userId]);
+  if (!existing) throw new AppError(404, 'PROFILE_NOT_FOUND', 'Contributor profile not found.');
+  const nextName = displayName !== undefined ? requireText(displayName, 'displayName', { min: 2, max: 100 }) : existing.display_name;
+  const nextBio = bio !== undefined ? requireText(bio, 'bio', { min: 0, max: 500 }) : existing.bio;
+  const nextInterests = interests !== undefined ? JSON.stringify(requireStringArray(interests, 'interests')) : existing.interests_json;
+  const nextSkills = skills !== undefined ? JSON.stringify(requireStringArray(skills, 'skills')) : existing.skills_json;
+  const nextTz = timezone !== undefined ? requireText(timezone, 'timezone', { min: 2, max: 60 }) : existing.timezone;
+  const nextPub = publicProfile !== undefined ? (publicProfile ? 1 : 0) : existing.public_profile;
+  db.run(
+    `UPDATE contributor_profiles
+     SET display_name = ?, bio = ?, interests_json = ?, skills_json = ?, timezone = ?, public_profile = ?, updated_at = ?
+     WHERE user_id = ?`,
+    [nextName, nextBio, nextInterests, nextSkills, nextTz, nextPub, nowIso(), userId],
+  );
+  recordAudit(db, {
+    actorId: userId,
+    action: 'PROFILE_UPDATED',
+    resourceType: 'contributor_profile',
+    resourceId: userId,
+    newState: { displayName: nextName, timezone: nextTz, publicProfile: Boolean(nextPub) },
+  });
+  return db.get('SELECT * FROM contributor_profiles WHERE user_id = ?', [userId]);
+}
+
+export function leaveProject(db, { userId, projectId, reason = 'Voluntary departure' }) {
+  const membership = db.get(
+    'SELECT * FROM project_memberships WHERE project_id = ? AND user_id = ?',
+    [projectId, userId],
+  );
+  if (!membership) throw new AppError(404, 'MEMBERSHIP_NOT_FOUND', 'You are not a member of this project.');
+  if (membership.state === 'LEFT') return membership;
+  return transitionMembership(db, { membershipId: membership.id, newState: 'LEFT', actorId: userId, reason });
+}
+
 export function getContributorSummary(db, userId) {
   const user = db.get('SELECT id, email, email_verified, account_state, created_at FROM users WHERE id = ?', [userId]);
   if (!user) throw new AppError(404, 'USER_NOT_FOUND', 'User not found.');
@@ -263,9 +305,24 @@ export function getContributorSummary(db, userId) {
      WHERE c.user_id = ? AND c.state = 'ACTIVE'`,
     [userId],
   );
+  const collaborations = db.all(
+    `SELECT col.*, i.title, i.project_id, i.status AS issue_status
+     FROM issue_collaborators col JOIN issues i ON i.id = col.issue_id
+     WHERE col.user_id = ? ORDER BY col.joined_at DESC`,
+    [userId],
+  );
+  const externalIdentities = db.all(
+    `SELECT id, provider, username, verified, created_at FROM external_identities WHERE user_id = ?`,
+    [userId],
+  );
   const contributions = db.all(
     'SELECT * FROM contributions WHERE user_id = ? ORDER BY created_at DESC LIMIT 50',
     [userId],
   );
-  return { user, profile, memberships, roles, activeClaims: claims, contributions };
+  const byKindRows = db.all(
+    'SELECT kind, COUNT(*) AS count FROM contributions WHERE user_id = ? GROUP BY kind',
+    [userId],
+  );
+  const contributionSummary = Object.fromEntries(byKindRows.map((r) => [r.kind, r.count]));
+  return { user, profile, memberships, roles, activeClaims: claims, collaborations, externalIdentities, contributions, contributionSummary };
 }

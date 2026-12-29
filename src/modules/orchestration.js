@@ -1,5 +1,7 @@
 import { AppError, newId, nowIso } from '../core/errors.js';
 import { recordAudit } from '../core/audit.js';
+import { sweepStaleClaims } from './collaboration.js';
+import { expireStaleRoleGrants } from './governance.js';
 
 export function enqueueJob(db, { command, idempotencyKey, payload, maxAttempts = 5 }) {
   const existing = db.get('SELECT * FROM automation_jobs WHERE idempotency_key = ?', [idempotencyKey]);
@@ -194,6 +196,8 @@ export function createDefaultJobHandlers(db) {
   const handlers = {};
   for (const evt of SUPPORTED_GITHUB_EVENTS) handlers[`SyncGithub:${evt}`] = handleGithubEvent;
   for (const evt of SUPPORTED_DOMAIN_EVENTS) handlers[`HandleEvent:${evt}`] = handleDomainEvent;
+  handlers['Maintenance:SweepStaleClaims'] = (payload) => sweepStaleClaims(db, payload ?? {});
+  handlers['Maintenance:ExpireRoles'] = () => expireStaleRoleGrants(db);
   return handlers;
 }
 

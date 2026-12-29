@@ -123,7 +123,7 @@ function isMemberOf(projectId) {
 }
 
 async function openProjectDetail(projectId) {
-  state.lastTrigger = document.activeElement;
+  state.lastTriggerProjectId = projectId;
   const data = await api(`/api/projects/${encodeURIComponent(projectId)}`);
   const p = data.project;
   const member = isMemberOf(p.id);
@@ -215,8 +215,16 @@ async function openProjectDetail(projectId) {
     try {
       const exp = await api(`/api/projects/${encodeURIComponent(p.id)}/export?format=${fmt}`);
       document.getElementById('export-output').innerHTML = `
-        <p class="honest-note">Export SHA-256: <code>${esc(exp.contentHash.slice(0, 16))}</code> &middot; Stale/Incomplete: <strong>${exp.manifest.isStale ? 'YES' : 'NO'}</strong> ${esc(exp.manifest.warnings.join(' | '))}</p>
-        <pre class="export-box">${esc(exp.content)}</pre>`;
+        <p class="honest-note">Export SHA-256: <code>${esc(exp.contentHash.slice(0, 16))}</code> &middot; Stale/Incomplete: <strong>${exp.manifest.isStale ? 'YES' : 'NO'}</strong> ${esc(exp.manifest.warnings.join(' | '))} <button type="button" id="btn-copy-export">Copy</button></p>
+        <pre class="export-box" id="export-pre">${esc(exp.content)}</pre>`;
+      document.getElementById('btn-copy-export').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(exp.content);
+          setModalErr('Export copied to clipboard.');
+        } catch {
+          setModalErr('Copy blocked by browser permissions — select text manually.');
+        }
+      };
     } catch (err) {
       setModalErr(err.message);
     }
@@ -313,7 +321,9 @@ async function handleJoin(projectId) {
   }
   try {
     await api(`/api/projects/${encodeURIComponent(projectId)}/join`, { method: 'POST', body: '{}' });
-    await Promise.all([loadProjects(), loadMe()]);
+    // Refresh memberships BEFORE re-rendering catalogue so card buttons flip to "Joined" immediately.
+    await loadMe();
+    await loadProjects();
     showStatus(`Joined ${projectId}.`);
   } catch (err) {
     showStatus(err.message, true);
@@ -337,32 +347,74 @@ async function loadMe() {
   }
 }
 
-function renderPortal() {
+async function renderPortal() {
   const el = document.getElementById('portal-content');
   if (!state.me) {
     el.innerHTML = `<div class="panel"><h2>Contributor Portal</h2><p>Ordinary contribution is open to eligible builders without competitive shortlisting.</p><button type="button" class="btn-primary" id="portal-signin">Sign In / Register</button></div>`;
     document.getElementById('portal-signin').onclick = () => openAuthModal('register');
     return;
   }
+  const opp = await api('/api/opportunities').catch(() => ({ items: [] }));
+  const byKind = state.me.contributionSummary || {};
+  const kindBadges = Object.entries(byKind).map(([k, v]) => `<span class="badge">${esc(k)}:${v}</span>`).join(' ');
+  const activeMemberships = state.me.memberships.filter((m) => m.state === 'ACTIVE');
   el.innerHTML = `
     <div class="panel">
       <h2>${esc(state.me.profile?.display_name || state.me.user.email)}</h2>
-      <p class="honest-note">ID: <code>${esc(state.me.user.id)}</code> &middot; Email Verified: ${state.me.user.email_verified ? 'YES' : 'NO (pending OAuth/email)'}</p>
-      <button type="button" id="logout-btn">Sign Out (Revoke Session)</button>
+      <p class="honest-note">ID: <code>${esc(state.me.user.id)}</code> &middot; Email Verified: ${state.me.user.email_verified ? 'YES' : 'NO (pending OAuth/email)'} &middot; External Links: ${(state.me.externalIdentities || []).length}</p>
+      <div class="card-actions" style="flex-wrap:wrap;">
+        <button type="button" id="logout-btn">Sign Out (Revoke Session)</button>
+      </div>
+      <details style="margin-top:10px;">
+        <summary><strong>Edit Profile</strong></summary>
+        <form id="profile-form" class="stack-form" style="margin-top:8px;">
+          <label for="prof-name">Display Name</label>
+          <input id="prof-name" required minlength="2" maxlength="100" value="${esc(state.me.profile?.display_name || '')}" />
+          <label for="prof-bio">Bio</label>
+          <textarea id="prof-bio" maxlength="500" rows="2">${esc(state.me.profile?.bio || '')}</textarea>
+          <label for="prof-tz">Timezone</label>
+          <input id="prof-tz" value="${esc(state.me.profile?.timezone || 'UTC')}" />
+          <button type="submit" class="btn-primary">Save Profile</button>
+        </form>
+      </details>
     </div>
     <div class="panel">
-      <h3>Joined Projects (${state.me.memberships.length})</h3>
-      ${state.me.memberships.length ? `<ul class="mono-list">${state.me.memberships.map((m) => `<li>${esc(m.project_name)} [${esc(m.state)}]</li>`).join('')}</ul>` : '<p class="honest-note">You have not joined any project yet.</p>'}
+      <h3>Joined Projects (${activeMemberships.length} active / ${state.me.memberships.length} total)</h3>
+      ${state.me.memberships.length ? `<ul class="mono-list">${state.me.memberships.map((m) => `<li>${esc(m.project_name)} [${esc(m.state)}] ${m.state === 'ACTIVE' ? `<button type="button" data-leave="${esc(m.project_id)}">Leave</button>` : ''}</li>`).join('')}</ul>` : '<p class="honest-note">You have not joined any project yet.</p>'}
+    </div>
+    <div class="panel">
+      <h3>Open Opportunities (${opp.items.length})</h3>
+      ${opp.items.length ? `<ul class="mono-list">${opp.items.slice(0, 15).map((o) => `<li>[${esc(o.project_name)}] ${esc(o.title)} <button type="button" data-open-opp="${esc(o.project_id)}">Inspect</button></li>`).join('')}</ul>` : '<p class="honest-note">No open issues posted yet — join any project and propose the first task.</p>'}
     </div>
     <div class="panel">
       <h3>Active Claimed Issues (${state.me.activeClaims.length})</h3>
       ${state.me.activeClaims.length ? `<ul class="mono-list">${state.me.activeClaims.map((c) => `<li>${esc(c.title)} (<code>${esc(c.issue_id)}</code>) <button type="button" data-release="${esc(c.issue_id)}">Release</button></li>`).join('')}</ul>` : '<p class="honest-note">No active issue claims.</p>'}
     </div>
     <div class="panel">
+      <h3>Collaboration Groups (${(state.me.collaborations || []).length})</h3>
+      ${(state.me.collaborations || []).length ? `<ul class="mono-list">${state.me.collaborations.map((c) => `<li>${esc(c.title)} [${esc(c.issue_status)}]</li>`).join('')}</ul>` : '<p class="honest-note">Not in any collaboration group yet.</p>'}
+    </div>
+    <div class="panel">
+      <h3>Contribution Recognition (${state.me.contributions.length})</h3>
+      <div class="badges" style="margin-bottom:8px;">${kindBadges || '<span class="honest-note">No contributions recorded yet.</span>'}</div>
+      ${state.me.contributions.length ? `<ul class="mono-list">${state.me.contributions.map((c) => `<li>[${esc(c.kind)}] ${esc(c.summary)}</li>`).join('')}</ul>` : ''}
+    </div>
+    <div class="panel">
       <h3>Notifications (${state.me.notifications.length})</h3>
       ${state.me.notifications.length ? `<ul class="mono-list">${state.me.notifications.map((n) => `<li><strong>${esc(n.title)}</strong>: ${esc(n.body)}</li>`).join('')}</ul>` : '<p class="honest-note">No notifications.</p>'}
     </div>
   `;
+  el.querySelectorAll('[data-open-opp]').forEach((btn) => { btn.onclick = () => openProjectDetail(btn.dataset.openOpp); });
+  el.querySelectorAll('[data-leave]').forEach((btn) => {
+    btn.onclick = async () => {
+      try {
+        await api(`/api/projects/${encodeURIComponent(btn.dataset.leave)}/leave`, { method: 'POST', body: '{}' });
+        await Promise.all([loadMe(), loadProjects()]);
+        renderPortal();
+        showStatus('Left project — contribution history preserved.');
+      } catch (err) { showStatus(err.message, true); }
+    };
+  });
   el.querySelectorAll('[data-release]').forEach((btn) => {
     btn.onclick = async () => {
       try {
@@ -373,6 +425,22 @@ function renderPortal() {
       } catch (err) { showStatus(err.message, true); }
     };
   });
+  document.getElementById('profile-form').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/me/profile', {
+        method: 'PUT',
+        body: JSON.stringify({
+          displayName: document.getElementById('prof-name').value,
+          bio: document.getElementById('prof-bio').value,
+          timezone: document.getElementById('prof-tz').value,
+        }),
+      });
+      await loadMe();
+      renderPortal();
+      showStatus('Profile updated.');
+    } catch (err) { showStatus(err.message, true); }
+  };
   document.getElementById('logout-btn').onclick = async () => {
     try { await api('/api/auth/logout', { method: 'POST' }); } catch { /* ignore if already expired */ }
     state.token = null;
@@ -394,13 +462,21 @@ async function renderGovernance() {
     const overview = await api('/api/admin/overview');
     adminPanel.classList.remove('hidden');
     adminPanel.innerHTML = `
-      <h2>Maintainer / Org Admin Overview</h2>
-      <p class="honest-note">Open Incidents: ${overview.openIncidents.length} &middot; Open Disputes: ${overview.openDisputes.length} &middot; DLQ/Needs Approval Jobs: ${overview.deadLetterJobs.length} &middot; Pending Jobs: ${overview.pendingJobs} &middot; Unpublished Outbox: ${overview.unpublishedOutbox}</p>
-      <button type="button" id="btn-run-jobs">Run Outbox &amp; Job Batch</button>
+      <h2>Maintainer / Org Admin Dashboard</h2>
+      <div class="stats-grid" style="margin-bottom:12px;">
+        <div class="stat-box"><span class="stat-label">OPEN INCIDENTS</span><strong>${overview.openIncidents.length}</strong></div>
+        <div class="stat-box"><span class="stat-label">OPEN DISPUTES</span><strong>${overview.openDisputes.length}</strong></div>
+        <div class="stat-box"><span class="stat-label">STALE CLAIMS (&gt;7d)</span><strong>${overview.staleClaimsCount ?? 0}</strong></div>
+        <div class="stat-box"><span class="stat-label">PR BACKLOG</span><strong>${overview.prBacklogCount ?? 0}</strong></div>
+        <div class="stat-box"><span class="stat-label">BLOCKED DEPS</span><strong>${overview.blockedDependenciesCount ?? 0}</strong></div>
+        <div class="stat-box"><span class="stat-label">DLQ / NEEDS APPROVAL</span><strong>${overview.deadLetterJobs.length}</strong></div>
+      </div>
+      <p class="honest-note">Pending Jobs: ${overview.pendingJobs} &middot; Unpublished Outbox: ${overview.unpublishedOutbox} &middot; Expired Unswept Roles: ${overview.expiredRolesCount ?? 0}</p>
+      <button type="button" id="btn-run-jobs">Run Automation Sweep (Outbox + Jobs + Stale Claims + Expired Roles)</button>
     `;
     document.getElementById('btn-run-jobs').onclick = async () => {
       const res = await api('/api/admin/jobs/run', { method: 'POST' });
-      showStatus(`Dispatched ${res.outbox.dispatched} outbox event(s); processed ${res.jobs.processed} job(s).`);
+      showStatus(`Outbox: ${res.outbox.dispatched} | Jobs: ${res.jobs.processed} | Stale reminded/expired: ${res.staleClaims.reminded}/${res.staleClaims.expired} | Roles expired: ${res.expiredRoles.expiredCount}`);
       renderGovernance();
     };
   } catch {
@@ -426,7 +502,10 @@ function openAuthModal(mode = 'login') {
 document.querySelectorAll('.nav-btn[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
 document.getElementById('auth-toggle-btn').addEventListener('click', () => (state.me ? switchView('portal') : openAuthModal('login')));
 document.getElementById('modal-close').addEventListener('click', () => document.getElementById('project-modal').close());
-document.getElementById('project-modal').addEventListener('close', () => { state.lastTrigger?.focus?.(); });
+document.getElementById('project-modal').addEventListener('close', () => {
+  const id = state.lastTriggerProjectId;
+  if (id) document.querySelector(`[data-open="${CSS.escape(id)}"]`)?.focus?.();
+});
 document.getElementById('auth-close').addEventListener('click', () => document.getElementById('auth-modal').close());
 document.querySelectorAll('.tab-btn').forEach((t) => t.addEventListener('click', () => openAuthModal(t.dataset.authTab)));
 
@@ -438,6 +517,12 @@ document.getElementById('search-input').addEventListener('input', () => {
 for (const id of ['category-filter', 'risk-filter', 'status-filter']) {
   document.getElementById(id).addEventListener('change', () => loadProjects());
 }
+document.getElementById('reset-filters-btn').addEventListener('click', () => {
+  for (const id of ['search-input', 'category-filter', 'risk-filter', 'status-filter']) {
+    document.getElementById(id).value = '';
+  }
+  loadProjects();
+});
 
 document.getElementById('auth-form').addEventListener('submit', async (e) => {
   e.preventDefault();

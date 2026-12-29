@@ -168,3 +168,42 @@ export function transitionIncident(db, { incidentId, newState, actorId, note = '
   });
   return db.get('SELECT * FROM incidents WHERE id = ?', [incidentId]);
 }
+
+export function getContributionBreakdown(db, { projectId = null, userId = null } = {}) {
+  const clauses = [];
+  const params = [];
+  if (projectId) { clauses.push('project_id = ?'); params.push(projectId); }
+  if (userId) { clauses.push('user_id = ?'); params.push(userId); }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const rows = db.all(`SELECT kind, COUNT(*) AS count FROM contributions ${where} GROUP BY kind`, params);
+  return {
+    byKind: Object.fromEntries(rows.map((r) => [r.kind, r.count])),
+    total: rows.reduce((sum, r) => sum + r.count, 0),
+    note: 'Multi-type recognition across code, docs, testing, research, design, reviews, mentoring, and incident response (never ranked by commits alone).',
+  };
+}
+
+/**
+ * Automatically marks expired temporary role grants as revoked to maintain least-privilege hygiene.
+ */
+export function expireStaleRoleGrants(db, { now = nowIso() } = {}) {
+  const expired = db.all(
+    `SELECT id, user_id, scope_type, project_id, role FROM project_role_grants
+     WHERE revoked_at IS NULL AND expires_at IS NOT NULL AND expires_at <= ?`,
+    [now],
+  );
+  db.transaction(() => {
+    for (const g of expired) {
+      db.run('UPDATE project_role_grants SET revoked_at = ? WHERE id = ?', [now, g.id]);
+      recordAudit(db, {
+        actorId: 'system:automation',
+        action: 'ROLE_AUTO_EXPIRED',
+        resourceType: 'role_grant',
+        resourceId: g.id,
+        previousState: { role: g.role, scopeType: g.scope_type, projectId: g.project_id },
+        newState: { revoked: true },
+      });
+    }
+  });
+  return { expiredCount: expired.length };
+}

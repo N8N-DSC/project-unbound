@@ -9,6 +9,8 @@ import {
   loginContributorAsync,
   logoutContributor,
   joinProject,
+  leaveProject,
+  updateContributorProfile,
   getContributorSummary,
 } from '../modules/participation.js';
 import {
@@ -19,11 +21,19 @@ import {
   findOverlappingIssues,
   createAdr,
   approveAdr,
+  addIssueDependency,
+  listIssueDependencies,
+  linkPrToIssue,
+  sweepStaleClaims,
+  getProjectMaintainerReport,
 } from '../modules/collaboration.js';
 import { ingestGithubWebhook, detectPrFileOverlaps } from '../modules/github.js';
 import { drainOutbox, runJobBatch, createDefaultJobHandlers } from '../modules/orchestration.js';
 import {
   recordContribution,
+  recordContributionOutcome,
+  getContributionBreakdown,
+  expireStaleRoleGrants,
   openDispute,
   resolveDispute,
   createIncident,
@@ -167,6 +177,19 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         });
       }
 
+      // Public open opportunities feed (no registration required)
+      if (method === 'GET' && pathname === '/api/opportunities') {
+        const { limit, offset } = parsePagination(url.searchParams, { defaultLimit: 50, maxLimit: 100 });
+        const rows = db.all(
+          `SELECT i.id, i.project_id, p.name AS project_name, i.title, i.module_slug, i.priority, i.status, i.exclusive_claim, i.created_at
+           FROM issues i JOIN projects p ON p.id = i.project_id
+           WHERE i.status = 'OPEN' AND p.participation_status != 'PAUSED'
+           ORDER BY i.created_at DESC LIMIT ? OFFSET ?`,
+          [limit, offset],
+        );
+        return json({ items: rows });
+      }
+
       // Public project catalogue (sourced from synced canonical registry)
       if (method === 'GET' && pathname === '/api/projects') {
         const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
@@ -263,7 +286,7 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         return json(logoutContributor(db, user.id));
       }
 
-      // Contributor portal
+      // Contributor portal & self-service profile edit
       if (method === 'GET' && pathname === '/api/me') {
         const user = requireAuth(db, request, sessionSecret);
         return json({
@@ -271,8 +294,29 @@ export function createApiHandler({ db, rootDir, config = {} }) {
           notifications: listNotifications(db, user.id),
         });
       }
+      if (method === 'PUT' && pathname === '/api/me/profile') {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        return json({
+          profile: updateContributorProfile(db, {
+            userId: user.id,
+            displayName: body.displayName,
+            bio: body.bio,
+            interests: body.interests,
+            skills: body.skills,
+            timezone: body.timezone,
+            publicProfile: body.publicProfile,
+          }),
+        });
+      }
 
-      // Join project (open participation)
+      // Join & self-service leave project (open participation)
+      const leaveMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/leave$/);
+      if (method === 'POST' && leaveMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        return json({ membership: leaveProject(db, { userId: user.id, projectId: leaveMatch[1], reason: body.reason ?? 'Voluntary departure' }) });
+      }
       const joinMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/join$/);
       if (method === 'POST' && joinMatch) {
         const user = requireAuth(db, request, sessionSecret);
@@ -364,6 +408,65 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         return json({ collaborators: addCollaborator(db, { issueId: collabMatch[1], userId: user.id, actorId: user.id }) });
       }
 
+      // Issue dependencies (same-project validated)
+      const depsMatch = pathname.match(/^\/api\/issues\/([a-z0-9_]+)\/dependencies$/);
+      if (method === 'GET' && depsMatch) {
+        return json({ items: listIssueDependencies(db, depsMatch[1]) });
+      }
+      if (method === 'POST' && depsMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const issue = db.get('SELECT project_id FROM issues WHERE id = ?', [depsMatch[1]]);
+        if (!issue) throw new AppError(404, 'ISSUE_NOT_FOUND', 'Issue not found.');
+        requireRole(db, { userId: user.id, scopeType: 'project', projectId: issue.project_id, minRole: 'CONTRIBUTOR' });
+        const body = await readJson(request);
+        return json({
+          dependencies: addIssueDependency(db, {
+            issueId: depsMatch[1],
+            dependsOnIssueId: body.dependsOnIssueId,
+            relation: body.relation ?? 'BLOCKS',
+            actorId: user.id,
+          }),
+        }, 201);
+      }
+
+      // PR-to-issue linking
+      const prLinkMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/prs\/([a-z0-9_]+)\/link$/);
+      if (method === 'POST' && prLinkMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'project', projectId: prLinkMatch[1], minRole: 'CONTRIBUTOR' });
+        const body = await readJson(request);
+        return json({ pullRequest: linkPrToIssue(db, { projectId: prLinkMatch[1], prId: prLinkMatch[2], issueId: body.issueId, actorId: user.id }) });
+      }
+
+      // Project maintainer report (scoped to PROJECT_LEAD/MAINTAINER or ORG_ADMIN)
+      const maintMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/maintainer$/);
+      if (method === 'GET' && maintMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'project', projectId: maintMatch[1], minRole: 'PROJECT_LEAD', allowOrgAdmin: true });
+        return json({
+          ...getProjectMaintainerReport(db, maintMatch[1]),
+          prOverlaps: detectPrFileOverlaps(db, maintMatch[1]),
+        });
+      }
+
+      // Contribution outcomes (reviewers/maintainers record MERGED/SUPERSEDED/DEFERRED/etc.)
+      const outcomeMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/outcomes$/);
+      if (method === 'POST' && outcomeMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'project', projectId: outcomeMatch[1], minRole: 'REVIEWER', allowOrgAdmin: true });
+        const body = await readJson(request);
+        return json({
+          outcome: recordContributionOutcome(db, {
+            projectId: outcomeMatch[1],
+            referenceType: body.referenceType ?? 'pull_request',
+            referenceId: body.referenceId,
+            outcome: body.outcome,
+            reason: body.reason ?? '',
+            recordedBy: user.id,
+          }),
+        }, 201);
+      }
+
       // ADRs (explicit allowlist + scoped approval)
       const adrMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/adrs$/);
       if (method === 'POST' && adrMatch) {
@@ -403,7 +506,7 @@ export function createApiHandler({ db, rootDir, config = {} }) {
           'SELECT id, project_id, user_id, kind, summary, reference_type, reference_id, co_authors_json, evidence_url, created_at FROM contributions WHERE project_id = ? ORDER BY created_at DESC LIMIT 100',
           [contribMatch[1]],
         );
-        return json({ items: rows });
+        return json({ items: rows, breakdown: getContributionBreakdown(db, { projectId: contribMatch[1] }) });
       }
       if (method === 'POST' && contribMatch) {
         const user = requireAuth(db, request, sessionSecret);
@@ -565,12 +668,16 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
         const outbox = drainOutbox(db);
         const jobs = await runJobBatch(db, { workerId: `admin:${user.id}`, handlers: jobHandlers });
-        return json({ outbox, jobs });
+        const staleClaims = sweepStaleClaims(db);
+        const expiredRoles = expireStaleRoleGrants(db);
+        return json({ outbox, jobs, staleClaims, expiredRoles });
       }
 
       if (method === 'GET' && pathname === '/api/admin/overview') {
         const user = requireAuth(db, request, sessionSecret);
         requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        const staleCutoff = new Date(Date.now() - 7 * 86_400_000).toISOString();
+        const now = new Date().toISOString();
         return json({
           projects: db.all('SELECT id, name, governance_status, development_status, release_status, deployment_status, maintenance_status, risk_class FROM projects ORDER BY project_number'),
           openIncidents: db.all(`SELECT * FROM incidents WHERE state NOT IN ('RESOLVED','FALSE_POSITIVE') ORDER BY created_at DESC`),
@@ -578,6 +685,10 @@ export function createApiHandler({ db, rootDir, config = {} }) {
           deadLetterJobs: db.all(`SELECT * FROM automation_jobs WHERE state IN ('DEAD_LETTER','NEEDS_APPROVAL') ORDER BY updated_at DESC`),
           pendingJobs: db.get(`SELECT COUNT(*) AS c FROM automation_jobs WHERE state IN ('PENDING','QUEUED','RETRY_WAIT')`).c,
           unpublishedOutbox: db.get(`SELECT COUNT(*) AS c FROM outbox_events WHERE published = 0`).c,
+          staleClaimsCount: db.get(`SELECT COUNT(*) AS c FROM issue_claims WHERE state = 'ACTIVE' AND last_activity_at <= ?`, [staleCutoff]).c,
+          expiredRolesCount: db.get(`SELECT COUNT(*) AS c FROM project_role_grants WHERE revoked_at IS NULL AND expires_at IS NOT NULL AND expires_at <= ?`, [now]).c,
+          prBacklogCount: db.get(`SELECT COUNT(*) AS c FROM pull_requests WHERE state NOT IN ('MERGED','CLOSED','SUPERSEDED')`).c,
+          blockedDependenciesCount: db.get(`SELECT COUNT(*) AS c FROM issue_dependencies d JOIN issues b ON b.id = d.depends_on_issue_id WHERE d.relation = 'BLOCKS' AND b.status NOT IN ('DONE','CLOSED')`).c,
           quotaUsage: db.all('SELECT * FROM usage_records ORDER BY recorded_at DESC LIMIT 50'),
         });
       }

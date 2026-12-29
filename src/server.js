@@ -6,6 +6,8 @@ import { openSqliteDb } from './core/db.js';
 import { runMigrations } from './core/migrate.js';
 import { syncRegistryToDb } from './core/registry.js';
 import { drainOutbox, runJobBatch, createDefaultJobHandlers } from './modules/orchestration.js';
+import { sweepStaleClaims } from './modules/collaboration.js';
+import { expireStaleRoleGrants } from './modules/governance.js';
 import { createApiHandler, resolveRootDir, SECURITY_HEADERS } from './api/router.js';
 
 const ROOT = resolveRootDir();
@@ -66,6 +68,17 @@ const dispatchTimer = setInterval(async () => {
   }
 }, 5_000);
 dispatchTimer.unref();
+
+// Periodic hygiene sweep (hourly): inactivity reminders, expired claim handover, expired temp role revocation.
+const hygieneTimer = setInterval(() => {
+  try {
+    sweepStaleClaims(db);
+    expireStaleRoleGrants(db);
+  } catch (err) {
+    console.error('Hygiene sweep error:', err.message);
+  }
+}, 3_600_000);
+hygieneTimer.unref();
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -144,6 +157,7 @@ const server = http.createServer(async (req, res) => {
 
 function shutdown() {
   clearInterval(dispatchTimer);
+  clearInterval(hygieneTimer);
   server.close(() => {
     db.close();
     process.exit(0);

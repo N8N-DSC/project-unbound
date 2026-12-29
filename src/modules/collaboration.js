@@ -1,6 +1,7 @@
 import { AppError, newId, nowIso } from '../core/errors.js';
 import { recordAudit } from '../core/audit.js';
 import { requireText, requireEnum } from '../core/validation.js';
+import { notifyUser } from './notifications.js';
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'add', 'fix', 'use', 'build']);
@@ -297,4 +298,153 @@ export function approveAdr(db, { adrId, approverId }) {
     newState: { status: 'APPROVED' },
   });
   return db.get('SELECT * FROM architecture_decisions WHERE id = ?', [adrId]);
+}
+
+const DEPENDENCY_RELATIONS = ['BLOCKS', 'RELATED', 'DUPLICATE_CANDIDATE'];
+
+export function addIssueDependency(db, { issueId, dependsOnIssueId, relation = 'BLOCKS', actorId }) {
+  requireEnum(relation, DEPENDENCY_RELATIONS, 'relation');
+  if (issueId === dependsOnIssueId) {
+    throw new AppError(400, 'SELF_DEPENDENCY', 'An issue cannot depend on itself.');
+  }
+  const a = db.get('SELECT id, project_id FROM issues WHERE id = ?', [issueId]);
+  const b = db.get('SELECT id, project_id FROM issues WHERE id = ?', [dependsOnIssueId]);
+  if (!a || !b) throw new AppError(404, 'ISSUE_NOT_FOUND', 'One or both issues were not found.');
+  if (a.project_id !== b.project_id) {
+    throw new AppError(400, 'CROSS_PROJECT_DEPENDENCY', 'Issue dependencies must belong to the same project.');
+  }
+  const id = newId('dep');
+  db.run(
+    `INSERT OR IGNORE INTO issue_dependencies (id, issue_id, depends_on_issue_id, relation) VALUES (?, ?, ?, ?)`,
+    [id, issueId, dependsOnIssueId, relation],
+  );
+  recordAudit(db, {
+    actorId,
+    action: 'ISSUE_DEPENDENCY_ADDED',
+    resourceType: 'issue',
+    resourceId: issueId,
+    newState: { dependsOnIssueId, relation },
+  });
+  return listIssueDependencies(db, issueId);
+}
+
+export function listIssueDependencies(db, issueId) {
+  return db.all(
+    `SELECT d.*, i.title AS depends_on_title, i.status AS depends_on_status
+     FROM issue_dependencies d JOIN issues i ON i.id = d.depends_on_issue_id
+     WHERE d.issue_id = ?`,
+    [issueId],
+  );
+}
+
+export function linkPrToIssue(db, { projectId, prId, issueId, actorId }) {
+  const pr = db.get('SELECT id, project_id FROM pull_requests WHERE id = ?', [prId]);
+  const issue = db.get('SELECT id, project_id FROM issues WHERE id = ?', [issueId]);
+  if (!pr || !issue) throw new AppError(404, 'NOT_FOUND', 'Pull request or issue not found.');
+  if (pr.project_id !== projectId || issue.project_id !== projectId) {
+    throw new AppError(400, 'CROSS_PROJECT_LINK', 'PR and issue must belong to the same project.');
+  }
+  db.run(`UPDATE pull_requests SET issue_id = ?, updated_at = ? WHERE id = ?`, [issueId, nowIso(), prId]);
+  recordAudit(db, {
+    actorId,
+    action: 'PR_LINKED_TO_ISSUE',
+    resourceType: 'pull_request',
+    resourceId: prId,
+    newState: { projectId, issueId },
+  });
+  return db.get('SELECT * FROM pull_requests WHERE id = ?', [prId]);
+}
+
+/**
+ * Automated coordination sweep:
+ * - Sends idempotent inactivity reminder after `remindAfterDays`.
+ * - Auto-releases expired abandoned claims after `expireAfterDays` with audited handover.
+ * Never deletes contribution history or judges productivity by commit count alone.
+ */
+export function sweepStaleClaims(db, { remindAfterDays = 7, expireAfterDays = 14, nowMs = Date.now() } = {}) {
+  const remindCutoff = new Date(nowMs - remindAfterDays * 86_400_000).toISOString();
+  const expireCutoff = new Date(nowMs - expireAfterDays * 86_400_000).toISOString();
+
+  const activeClaims = db.all(
+    `SELECT c.*, i.title, i.project_id FROM issue_claims c JOIN issues i ON i.id = c.issue_id WHERE c.state = 'ACTIVE'`,
+  );
+  let reminded = 0;
+  let expired = 0;
+  for (const c of activeClaims) {
+    if (c.last_activity_at <= expireCutoff) {
+      releaseIssueClaim(db, {
+        issueId: c.issue_id,
+        actorId: 'system:automation',
+        targetUserId: c.user_id,
+        reason: `Auto-released after ${expireAfterDays}d inactivity grace period (handover available)`,
+        force: true,
+      });
+      notifyUser(db, {
+        userId: c.user_id,
+        eventId: `claim-expired:${c.id}`,
+        title: `Claim auto-released: ${c.title}`,
+        body: `Your claim on ${c.issue_id} exceeded the ${expireAfterDays}-day inactivity grace period and is open again for collaborators. You may re-claim or collaborate anytime.`,
+      });
+      expired += 1;
+    } else if (c.last_activity_at <= remindCutoff) {
+      const n = notifyUser(db, {
+        userId: c.user_id,
+        eventId: `claim-remind:${c.id}:${remindCutoff.slice(0, 10)}`,
+        title: `Check-in reminder: ${c.title}`,
+        body: `Your claim on ${c.issue_id} has had no recorded platform update for ${remindAfterDays}+ days. Share progress or release it for handover.`,
+      });
+      if (!n.deduplicated) reminded += 1;
+    }
+  }
+  return { checked: activeClaims.length, reminded, expired };
+}
+
+export function getProjectMaintainerReport(db, projectId, { staleDays = 7 } = {}) {
+  const project = db.get('SELECT * FROM projects WHERE id = ?', [projectId]);
+  if (!project) throw new AppError(404, 'PROJECT_NOT_FOUND', `Project ${projectId} not found.`);
+  const staleCutoff = new Date(Date.now() - staleDays * 86_400_000).toISOString();
+  const activeMembers = db.get(`SELECT COUNT(*) AS c FROM project_memberships WHERE project_id = ? AND state = 'ACTIVE'`, [projectId]).c;
+  const issueBacklog = db.all(`SELECT status, COUNT(*) AS count FROM issues WHERE project_id = ? GROUP BY status`, [projectId]);
+  const staleClaims = db.all(
+    `SELECT c.id, c.issue_id, c.user_id, c.last_activity_at, i.title
+     FROM issue_claims c JOIN issues i ON i.id = c.issue_id
+     WHERE i.project_id = ? AND c.state = 'ACTIVE' AND c.last_activity_at <= ?`,
+    [projectId, staleCutoff],
+  );
+  const prBacklog = db.all(
+    `SELECT id, pr_number, title, branch, state, issue_id FROM pull_requests
+     WHERE project_id = ? AND state NOT IN ('MERGED','CLOSED','SUPERSEDED')`,
+    [projectId],
+  );
+  const blockedDeps = db.all(
+    `SELECT d.issue_id, d.depends_on_issue_id, d.relation, i.title AS blocked_title, b.status AS blocker_status
+     FROM issue_dependencies d
+     JOIN issues i ON i.id = d.issue_id
+     JOIN issues b ON b.id = d.depends_on_issue_id
+     WHERE i.project_id = ? AND d.relation = 'BLOCKS' AND b.status NOT IN ('DONE','CLOSED')`,
+    [projectId],
+  );
+  const openDisputes = db.all(`SELECT id, status, reason, created_at FROM contribution_disputes WHERE project_id = ? AND status IN ('OPEN','UNDER_REVIEW')`, [projectId]);
+  const openIncidents = db.all(`SELECT id, severity, state, title FROM incidents WHERE project_id = ? AND state NOT IN ('RESOLVED','FALSE_POSITIVE')`, [projectId]);
+  const repo = db.get('SELECT repo_full_name, provisioning_state, reconciliation_status, last_synced_at FROM repository_integrations WHERE project_id = ?', [projectId]);
+  return {
+    projectId,
+    projectName: project.name,
+    lifecycle: {
+      governance: project.governance_status,
+      development: project.development_status,
+      release: project.release_status,
+      deployment: project.deployment_status,
+      maintenance: project.maintenance_status,
+      participation: project.participation_status,
+    },
+    activeMembers,
+    issueBacklog: Object.fromEntries(issueBacklog.map((r) => [r.status, r.count])),
+    staleClaims,
+    prBacklog,
+    blockedDependencies: blockedDeps,
+    openDisputes,
+    openIncidents,
+    repoIntegration: repo,
+  };
 }

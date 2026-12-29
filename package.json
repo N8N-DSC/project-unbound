@@ -11,6 +11,7 @@
     "start": "node src/server.js",
     "test": "node --test tests/*.test.js",
     "validate:registry": "node scripts/validate-registry.js",
+    "quality": "node scripts/quality-check.js",
     "seed": "node scripts/seed.js",
     "export:context": "node scripts/export-context.js"
   },

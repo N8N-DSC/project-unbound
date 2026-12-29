@@ -16,6 +16,8 @@ export function openSqliteDb(dbPath = ':memory:') {
   raw.exec('PRAGMA busy_timeout = 5000;');
   if (dbPath !== ':memory:') raw.exec('PRAGMA journal_mode = WAL;');
 
+  let txDepth = 0;
+
   return {
     dialect: 'sqlite',
     path: dbPath,
@@ -34,19 +36,36 @@ export function openSqliteDb(dbPath = ':memory:') {
       return { changes: Number(info.changes ?? 0), lastInsertRowid: info.lastInsertRowid };
     },
     transaction(fn) {
-      // BEGIN IMMEDIATE prevents concurrent writer upgrade deadlocks on atomic claims.
-      raw.exec('BEGIN IMMEDIATE;');
+      // BEGIN IMMEDIATE at depth 0; SAVEPOINT lets composable domain helpers nest safely.
+      if (txDepth === 0) {
+        raw.exec('BEGIN IMMEDIATE;');
+        txDepth = 1;
+        try {
+          const result = fn();
+          raw.exec('COMMIT;');
+          return result;
+        } catch (err) {
+          try { raw.exec('ROLLBACK;'); } catch { /* ignore */ }
+          throw err;
+        } finally {
+          txDepth = 0;
+        }
+      }
+      const sp = `sp_${txDepth}`;
+      txDepth += 1;
+      raw.exec(`SAVEPOINT ${sp};`);
       try {
         const result = fn();
-        raw.exec('COMMIT;');
+        raw.exec(`RELEASE SAVEPOINT ${sp};`);
         return result;
       } catch (err) {
         try {
-          raw.exec('ROLLBACK;');
-        } catch {
-          // ignore secondary rollback failure
-        }
+          raw.exec(`ROLLBACK TO SAVEPOINT ${sp};`);
+          raw.exec(`RELEASE SAVEPOINT ${sp};`);
+        } catch { /* ignore */ }
         throw err;
+      } finally {
+        txDepth -= 1;
       }
     },
     close() {
