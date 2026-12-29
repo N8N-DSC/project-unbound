@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-label="PROJECT: UNBOUND Four-Layer Animated Architecture">
+  <defs>
+    <style>
+      @keyframes packet { 0% { offset-distance: 0%; opacity: 0; } 12%, 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+      @keyframes cardPulse { 0%, 100% { stroke: #292929; } 50% { stroke: #52525b; } }
+      .flow1 { offset-path: path('M 272 110 L 324 110'); animation: packet 2.2s linear infinite; }
+      .flow2 { offset-path: path('M 576 110 L 628 110'); animation: packet 2.2s linear 0.7s infinite; }
+      .flow3 { offset-path: path('M 880 110 L 932 110'); animation: packet 2.2s linear 1.4s infinite; }
+      .card { animation: cardPulse 4s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { .flow1, .flow2, .flow3, .card { animation: none; } }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="219" rx="14" fill="#050505" stroke="#27272a" stroke-width="1"/>
+
+  <!-- Connectors -->
+  <g stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="4 4">
+    <line x1="272" y1="110" x2="324" y2="110"/>
+    <line x1="576" y1="110" x2="628" y2="110"/>
+    <line x1="880" y1="110" x2="932" y2="110"/>
+  </g>
+  <!-- Animated Signal Packets -->
+  <circle class="flow1" r="4" fill="#ffffff"/>
+  <circle class="flow2" r="4" fill="#ffffff"/>
+  <circle class="flow3" r="4" fill="#ffffff"/>
+
+  <!-- L1 -->
+  <rect class="card" x="28" y="34" width="244" height="152" rx="12" fill="#0d0d10" stroke="#292929" stroke-width="1.2"/>
+  <text x="48" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a" letter-spacing="1.8">LAYER 01</text>
+  <text x="48" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Public Discovery</text>
+  <text x="48" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· 17-project catalogue</text>
+  <text x="48" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· /api/public/*.json</text>
+  <text x="48" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· 34 context exports</text>
+
+  <!-- L2 -->
+  <rect class="card" x="324" y="34" width="252" height="152" rx="12" fill="#0d0d10" stroke="#292929" stroke-width="1.2"/>
+  <text x="344" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a" letter-spacing="1.8">LAYER 02</text>
+  <text x="344" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Collaboration</text>
+  <text x="344" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· OAuth &amp; magic-link</text>
+  <text x="344" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· Atomic claims &amp; PRs</text>
+  <text x="344" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· Multi-kind credit</text>
+
+  <!-- L3 -->
+  <rect class="card" x="628" y="34" width="252" height="152" rx="12" fill="#0d0d10" stroke="#292929" stroke-width="1.2"/>
+  <text x="648" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a" letter-spacing="1.8">LAYER 03</text>
+  <text x="648" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Control Plane</text>
+  <text x="648" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· Workers + D1 (48 tbl)</text>
+  <text x="648" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· RBAC, Cron &amp; audit</text>
+  <text x="648" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· Advisory-only AI</text>
+
+  <!-- L4 -->
+  <rect class="card" x="932" y="34" width="240" height="152" rx="12" fill="#0d0d10" stroke="#292929" stroke-width="1.2"/>
+  <text x="952" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a" letter-spacing="1.8">LAYER 04</text>
+  <text x="952" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="18" font-weight="700" fill="#ffffff">GitHub Execution</text>
+  <text x="952" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· Signed webhooks</text>
+  <text x="952" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· SHA-pinned CI &amp; DCO</text>
+  <text x="952" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1a1aa">· AES-256-GCM backups</text>
+</svg>
