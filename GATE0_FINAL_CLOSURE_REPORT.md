@@ -33,11 +33,11 @@
 | `IP-2` | Historical authorship (30 commits) | **`PASS` (Attested)** | `@Mrityunjai-hue` confirmed authorship & `MIT` release (`2026-12-30`); history untouched, zero fabricated DCO trailers | None |
 | `IP-3` | Image provenance (6 WebP files) | **`PASS` (Attested)** | `@Mrityunjai-hue` attested all 6 are AI-generated & freely usable ([`public/assets/PROVENANCE.md`](public/assets/PROVENANCE.md)) | Archive AI tool name/terms before public release (recommended) |
 | `STEW-1`–`3` | Stewardship, branding & relicensing | **`PASS` (Policy)** | Informal community steward, separate brand notice, no unilateral relicensing | None |
-| `G0-H1` | Account security & offline `.pem` backup | **`PARTIAL — 1 TOGGLE LEFT`** | Live `2026-12-30`: `two_factor_requirement_enabled: true`, `members_can_change_repo_visibility: false`, `members?filter=2fa_disabled: []`, offline `.pem` attested `Yes` | Disable **`members_can_create_repositories`** (still live `true`!) |
-| `G0-H2` | Five responsibilities assigned | **`PARTIAL`** | Platform + Community: Mrityunjai Sachan (`@Mrityunjai-hue`, `CONFIRMED`); Security: Devesh Kumar (`@iamdeveshk`); Governance: Prakhar Mishra (handle pending); Privacy: Shrey Nigam (handle pending) | GitHub handles for Prakhar Mishra & Shrey Nigam + confirm individual acceptances |
+| `G0-H1` | Account security & offline `.pem` backup | **`PASS` (Verified + Attested)** | Live `2026-12-30`: `two_factor_requirement_enabled: true`, `members_can_change_repo_visibility: false`, `members_can_create_repositories: false`, `members?filter=2fa_disabled: []`, offline `.pem` attested `Yes` | None |
+| `G0-H2` | Five responsibilities assigned | **`PASS` (Attested)** | Platform + Community: Mrityunjai Sachan (`@Mrityunjai-hue`); Security + Governance + Privacy: Devesh Kumar (`@iamdeveshk`) — accepted `2026-12-30` | Expand backup owners during pilot (recommended) |
 | `G0-H3` | Privacy approval | **`INTERNAL APPROVAL RECORDED`** | Approved internally by `@Mrityunjai-hue` (`2026-12-30`, scope comment saved verbatim) | Not external qualified DPDP legal counsel review |
 | `G0-H4` | Licensing & DCO rights authority | **`PASS` (Attested)** | `MIT` + `DCO v1.1` + `IP-2` + `IP-3` recorded | None |
-| `G0-H5` | Uploads restriction (`UPLOADS_ENABLED=false`) | **`STAYS OFF (BLOCKED TECHNICALLY)`** | Workers has no cloud object storage (`cloudflare/index.js:682` returns `501 UPLOADS_NOT_IMPLEMENTED`; R2 needs a payment card; no AV scanner under `GAP-009`) | Confirm keeping `false` until card-free storage + malware scanning is designed |
+| `G0-H5` | Uploads restriction (`UPLOADS_ENABLED=false`) | **`PENDING FINAL CONFIRMATION`** | Workers has no cloud object storage (`cloudflare/index.js:682` returns `501 UPLOADS_NOT_IMPLEMENTED`; R2 needs a card; no AV scanner under `GAP-009`). `UPLOADS_ENABLED=false` stays enforced. | Confirm keeping `false` until card-free storage + malware scanning is designed |
 
 ---
 

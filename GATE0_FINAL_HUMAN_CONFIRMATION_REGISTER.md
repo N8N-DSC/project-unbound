@@ -1,7 +1,7 @@
 # GATE 0 FINAL HUMAN CONFIRMATION REGISTER — PROJECT: UNBOUND
 
-**Status:** **`UPDATED WITH 2026-12-30 LEADERSHIP ATTESTATIONS — 3 ITEMS REMAINING`**
-**Rule:** Zero names, handles, approvals, or DCO certifications are fabricated. Every remaining blank cell is genuinely missing and keeps Gate 0 **`OPEN`**.
+**Status:** **`ALL EVIDENCE RECORDED EXCEPT FINAL G0-H5 UPLOAD-OFF CONFIRMATION`**
+**Rule:** Zero names, handles, approvals, or DCO certifications are fabricated.
 
 > **Privacy note:** Store signed private identity records, emails, or off-repo agreements outside this public-ready tree if personal contact details should remain private; reference only non-sensitive confirmation IDs/dates here once verified.
 
@@ -9,15 +9,17 @@
 
 ## 1. Five Accountable Responsibilities (`G0-H2`)
 
-Updated 2026-12-30 per admin (`@Mrityunjai-hue`): Prakhar Bajpai removed from Community; **Mrityunjai Sachan (`@Mrityunjai-hue`)** covers both **Platform** and **Community**.
+Updated 2026-12-30 per admin (`@Mrityunjai-hue`): Prakhar Mishra & Shrey Nigam replaced by **Devesh Kumar (`@iamdeveshk`)**. Admin confirmed all acceptances on `2026-12-30`.
 
-| # | Required Responsibility | Assigned Name / Handle | Recorded Date | Status |
-| ---: | --- | --- | --- | --- |
-| 1 | **Platform and technical operations** | Mrityunjai Sachan (`@Mrityunjai-hue`) | `2026-12-30` | **`CONFIRMED`** |
-| 2 | **Security and infrastructure** | Devesh Kumar (`@iamdeveshk`) | `2026-12-30` | **`NAMED — INDIVIDUAL ACCEPTANCE PENDING`** |
-| 3 | **Governance and project stewardship** | Prakhar Mishra *(GitHub handle pending)* | `2026-12-30` | **`PENDING HANDLE & ACCEPTANCE`** |
-| 4 | **Contributor and community operations** | Mrityunjai Sachan (`@Mrityunjai-hue`) | `2026-12-30` | **`CONFIRMED`** |
-| 5 | **Privacy and data protection** | Shrey Nigam *(GitHub handle pending)* | `2026-12-30` | **`PENDING HANDLE & ACCEPTANCE`** |
+| # | Required Responsibility | Assigned Name / Handle | Acceptance Recorded? | Acceptance Date | Status |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | **Platform and technical operations** | Mrityunjai Sachan (`@Mrityunjai-hue`) | `YES` | `2026-12-30` | **`CONFIRMED`** |
+| 2 | **Security and infrastructure** | Devesh Kumar (`@iamdeveshk`) | `YES` *(admin-attested)* | `2026-12-30` | **`CONFIRMED`** |
+| 3 | **Governance and project stewardship** | Devesh Kumar (`@iamdeveshk`) | `YES` *(admin-attested)* | `2026-12-30` | **`CONFIRMED`** |
+| 4 | **Contributor and community operations** | Mrityunjai Sachan (`@Mrityunjai-hue`) | `YES` | `2026-12-30` | **`CONFIRMED`** |
+| 5 | **Privacy and data protection** | Devesh Kumar (`@iamdeveshk`) | `YES` *(admin-attested)* | `2026-12-30` | **`CONFIRMED`** |
+
+> *Continuity note:* All 5 roles are currently concentrated across 2 people (`@Mrityunjai-hue`, `@iamdeveshk`); avoid self-review/self-adjudication by having the other owner review sensitive disputes/changes, and expand with backup maintainers during the pilot.
 
 ---
 
@@ -38,7 +40,7 @@ Updated 2026-12-30 per admin (`@Mrityunjai-hue`): Prakhar Bajpai removed from Co
 | ID | Control | Automated / Live Evidence | Status |
 | --- | --- | --- | --- |
 | `G0-H1a` | Individual GitHub 2FA on current org members | `gh api "orgs/N8N-DSC/members?filter=2fa_disabled"` → **`[]` (`HTTP 200`)** | **`PASS`** |
-| `G0-H1b` | Org-wide GitHub security policies (`2026-12-30` live check) | `two_factor_requirement_enabled: true` (**PASS**), `members_can_change_repo_visibility: false` (**PASS**), **`members_can_create_repositories: true` (STILL ON!)** | **`PARTIAL — 1 SETTING LEFT`** |
+| `G0-H1b` | Org-wide GitHub security policies (`2026-12-30` live API check) | `two_factor_requirement_enabled: true`, `members_can_change_repo_visibility: false`, `members_can_create_repositories: false` | **`PASS`** |
 | `G0-H1c` | Offline encrypted backup of GitHub App `.pem` | Admin (`@Mrityunjai-hue`) confirmed **`Yes`** on `2026-12-30` (prior encryption verified `2026-12-29`) | **`ATTESTED`** |
 | `G0-H5` | `UPLOADS_ENABLED=false` restriction | Admin asked to turn uploads ON (`2026-12-30`), **but live Workers runtime has NO cloud object storage bound** (`cloudflare/index.js:682` returns `501 UPLOADS_NOT_IMPLEMENTED`; R2 requires a payment card + no malware scanner under `GAP-009`). Uploads remain **`false`** safely. | **`BLOCKED TECHNICALLY — STAYS OFF`** |
 

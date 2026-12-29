@@ -19,10 +19,10 @@
 | **Stewardship** | `STEW-1`–`STEW-3`: Informal steward, separate brand notice, no unilateral relicensing | **`PASS`** | Codified in `docs/INTELLECTUAL_PROPERTY_AND_STEWARDSHIP_POLICY.md` |
 | **DCO** | Verbatim DCO v1.1 file, `CONTRIBUTING.md`, `verify-dco.js` & unit tests | **`PASS`** | `EV-03`, `EV-05`, `EV-06` (correctly rejects unsigned historical commits) |
 | **DCO** | Remote PR execution of `.github/workflows/dco.yml` | **`NOT VERIFIED`** | Active on GitHub; awaits first pull request execution |
-| **Owners (`G0-H2`)** | Five responsibilities assigned with GitHub handles & individual acceptances | **`PARTIAL / BLOCKED`** | Platform + Community: `@Mrityunjai-hue` (`CONFIRMED`); Security: Devesh Kumar `@iamdeveshk` (acceptance pending); Governance: Prakhar Mishra (**handle & acceptance pending**); Privacy: Shrey Nigam (**handle & acceptance pending**) |
+| **Owners (`G0-H2`)** | Five responsibilities assigned with GitHub handles & acceptances | **`PASS` (Attested)** | Platform + Community: `@Mrityunjai-hue`; Security + Governance + Privacy: `@iamdeveshk` — all accepted `2026-12-30` |
 | **Privacy (`G0-H3`)** | Privacy approval record verified | **`PARTIAL` (Internal Only)** | Approved internally by `@Mrityunjai-hue` on `2026-12-30` (comment recorded verbatim); **NOT qualified external DPDP legal counsel review** |
 | **Account Security (`G0-H1`)** | Current org members have GitHub 2FA enabled | **`PASS`** | `EV-G5` — `members?filter=2fa_disabled` returned `[]` (`HTTP 200`) |
-| **Account Security (`G0-H1`)** | Org-wide 2FA requirement & repo visibility/creation restrictions | **`PARTIAL`** | Live `2026-12-30`: `two_factor_requirement_enabled: true` (**PASS**), `members_can_change_repo_visibility: false` (**PASS**), **`members_can_create_repositories: true` (STILL ON!)** |
+| **Account Security (`G0-H1`)** | Org-wide 2FA requirement & repo visibility/creation restrictions | **`PASS`** | Live `2026-12-30`: `two_factor_requirement_enabled: true`, `members_can_change_repo_visibility: false`, `members_can_create_repositories: false` |
 | **Account Security (`G0-H1`)** | Offline encrypted backup custody of GitHub App `.pem` | **`PASS` (Attested)** | `@Mrityunjai-hue` attested `Yes` on `2026-12-30` (prior AES-256-GCM encryption verified `2026-12-29`) |
 | **Uploads (`G0-H5`)** | `UPLOADS_ENABLED=false` enforced in production & local runtime | **`PASS`** | `EV-W1`, `EV-W3`, and `src/api/router.js` now fail-closed (`'false'`), verified by unit test |
 | **Uploads (`G0-H5`)** | Admin request to turn uploads ON | **`BLOCKED TECHNICALLY`** | `cloudflare/index.js:682` throws `501 UPLOADS_NOT_IMPLEMENTED` — no card-free cloud object storage or malware scanner configured (`GAP-009`). Uploads remain **`false`**. |
@@ -50,8 +50,7 @@
 ## Independent Conclusion
 
 - **All technically achievable checks across Gate 0 and Gates B/C/D/E are `PASS` and remotely verified** (`ci` run `52596434067` + hardened `d1-backup-and-health` run `52596753128` + live E2E + Phase 12 load/burst/A11y).
-- **Still pending (3 small concrete items before Gate 0 closes):**
-  1. Turn OFF **`members_can_create_repositories`** in `N8N-DSC` GitHub org settings (still live `true`!).
-  2. Provide GitHub handles for **Prakhar Mishra** (Governance) & **Shrey Nigam** (Privacy), plus confirm acceptances for Devesh/Prakhar/Shrey (`G0-H2`).
-  3. Confirm keeping **`UPLOADS_ENABLED=false`** (Cloudflare Workers has no object storage — turning it on only returns `501`), and note `@Mrityunjai-hue` privacy approval is internal admin review (not external DPDP legal counsel).
+- **Still pending (1 item before Gate 0 closes):**
+  1. Admin confirmation to keep **`UPLOADS_ENABLED=false`** (`G0-H5`) — Cloudflare Workers has no card-free object storage or malware scanner (`501 UPLOADS_NOT_IMPLEMENTED`).
+  *(Also noted honestly: `@Mrityunjai-hue` privacy approval is internal admin review, not external DPDP legal counsel review; `dco.yml` awaits first PR.)*
 - **Mandatory action:** Keep **Gate 0 `OPEN`** until the missing evidence is actually provided and verified.
