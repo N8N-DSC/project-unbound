@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-30 (IST)
 **Live Org Cloud URL:** `https://project-unbound.project-unbound.workers.dev` (account: `n8ndatasciencecommunityevents@gmail.com`)
-**Overall Verdict:** **`GATE 0 CLOSED (2026-12-30) — READY FOR GATE F (14-DAY CONTROLLED PILOT); GATE G PUBLIC LAUNCH LOCKED`** (see [`../GATE0_FINAL_CLOSURE_REPORT.md`](../GATE0_FINAL_CLOSURE_REPORT.md))
+**Overall Verdict:** **`GATE 0 CLOSED · PUBLIC BETA LIVE (2026-12-30)`** *(14-day pilot waived by admin `@Mrityunjai-hue` — explicitly NOT claimed as completed; launched as Student Community Public Beta with `0/17` sub-repos and `UPLOADS_ENABLED=false`)* (see [`../GATE0_FINAL_CLOSURE_REPORT.md`](../GATE0_FINAL_CLOSURE_REPORT.md))
 
 ---
 
@@ -38,8 +38,8 @@ Run against the **live org Worker + remote D1** (all synthetic rows deleted afte
 | **C — Reliability** | D1 migrations, replay dedup, crash recovery, independent encrypted backup + restore | Verified live (`47` tables, `staleMs` recovery, **`d1-backup-and-health` `52596753128` + `ci` `52596434067` green**) | None | **`VERIFIED`** |
 | **D — Collaboration** | Concurrent claims, overlaps, ADRs, PR reviews/overlaps, attribution, leave history | Verified live (`[409,201,409,409,409]`, overlaps, ADR self-approve `403`, full parity, live E2E 8-tab workspace `PASS`) | First PR run of `dco.yml` + real human PR merge/conflict drill in Phase 10 pilot | **`AUTOMATED VERIFIED / PILOT PENDING`** |
 | **E — Operations** | Independent hosting, monitoring, Cron (`*/15`), quotas, load resilience, runbooks | Live on org Cloudflare (`₹0/mo`); **Phase 12 load (`health-50`, `catalogue-25`, `projects-25`, `webhook-10` — `0` unexpected errors)** + **static A11y/XSS `13/13 PASS`** | Assign named incident commander (`G0-H2`); custom Brevo SPF/DKIM domain; redeploy `workers.dev` static bundle for `7f014f0` UI updates | **`VERIFIED TECHNICALLY / OWNER PENDING`** |
-| **F — Pilot (Phase 10)** | 1 activated project (`fine-print-assassin`), 3–5 real students, 14-day trial | **Gate 0 `CLOSED` (`c7f28c4`, `ci` green `52601906132`)**; pilot preflight `0` blockers; DCO PR drill `PASS`; invite message & 14-day plan ready in [`PILOT_FINE_PRINT_ASSASSIN.md`](PILOT_FINE_PRINT_ASSASSIN.md) | Invite 3–5 real students, run 14-day trial + first real PR (`dco.yml`), and approve creating `N8N-DSC/fine-print-assassin` when ready | **`PREPARED — READY TO RUN`** |
-| **G — Public Launch (Phase 11)** | Zero critical bugs, all gates A–F passed | Core + parity APIs live | Gates A, B, D, E, F must pass first | **`LOCKED`** |
+| **F — Pilot (Phase 10)** | 1 activated project (`fine-print-assassin`), 3–5 real students, 14-day trial | **WAIVED FOR PUBLIC BETA (`2026-12-30`)** by admin `@Mrityunjai-hue` due to launch deadline; pilot plan retained in [`PILOT_FINE_PRINT_ASSASSIN.md`](PILOT_FINE_PRINT_ASSASSIN.md) | Run live feedback & PR drills during Public Beta (never falsely marked as a completed 14-day pilot) | **`WAIVED (PUBLIC BETA)`** |
+| **G — Public Launch (Phase 11)** | Public repo, branch rulesets, org profile, topics, zero secrets | **Authorised (`launch public beta`, `2026-12-30`)** — `0` secrets in `442` blobs; backup workflow guarded private-only | Move daily encrypted D1 backups to private ops repo; external DPDP review before broad PII scale; custom Brevo SPF/DKIM domain; redeploy latest `workers.dev` static UI | **`LIVE — PUBLIC BETA`** |
 
 ---
 

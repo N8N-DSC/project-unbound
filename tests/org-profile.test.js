@@ -50,6 +50,6 @@ test('org-profile README lists all 17 canonical projects with matching governanc
     assert.ok(md.includes(`/#project/${p.id}`), `missing deep link for: ${p.id}`);
     assert.ok(md.includes(`\`${p.governance_status}\``), `missing governance status ${p.governance_status} for ${p.name}`);
   }
-  assert.ok(md.includes('Gate 0 remains `OPEN`'), 'must state Gate 0 remains OPEN honestly');
+  assert.ok(md.includes('Gate 0 is `CLOSED`'), 'must state Gate 0 is CLOSED accurately');
   assert.ok(md.includes('0 of 17'), 'must state 0 of 17 repos provisioned honestly');
 });

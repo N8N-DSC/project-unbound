@@ -61,7 +61,7 @@ It coordinates the full lifecycle of community software and AI/ML products:
 **Primary entry points:**
 
 - **Live UNBOUND Control Plane:** [project-unbound.project-unbound.workers.dev](https://project-unbound.project-unbound.workers.dev)
-- **Master Repository:** [github.com/N8N-DSC/project-unbound](https://github.com/N8N-DSC/project-unbound) *(currently private until Gate 0 closes)*
+- **Master Repository:** [github.com/N8N-DSC/project-unbound](https://github.com/N8N-DSC/project-unbound) *(Public Beta)*
 - **Public Project Catalogue (Live UI):** [Explore all 17 projects](https://project-unbound.project-unbound.workers.dev)
 - **Technical Architecture:** [docs/FOUR_LAYER_ARCHITECTURE.md](https://github.com/N8N-DSC/project-unbound/blob/main/docs/FOUR_LAYER_ARCHITECTURE.md)
 
@@ -156,7 +156,7 @@ AI never approves projects, grants permissions, merges pull requests, changes se
 - **Security-first automation** &mdash; signed webhooks, append-only audit logging, secret scanning, and least-privilege app permissions.
 - **Recoverable operations** &mdash; daily independent encrypted D1 exports with integrity verification.
 
-> **Current Status Note:** Launch **Gate 0 remains `OPEN`** pending final human validation (`G0-H1`&ndash;`G0-H5`). Policy, licence (`MIT`), DCO, and DPDP privacy records are published as drafts for formal review &mdash; this profile makes no claim of completed legal compliance or final human sign-off.
+> **Current Status Note:** **Gate 0 is `CLOSED` (`2026-12-30`)** and `N8N-DSC/project-unbound` is live in **Student Community Public Beta** (`0 of 17` individual project repositories created; `UPLOADS_ENABLED=false`). External DPDP legal counsel review is recommended before broad public PII collection.
 
 ---
 
@@ -177,7 +177,7 @@ AI never approves projects, grants permissions, merges pull requests, changes se
 | [Project Detail IA Report](https://github.com/N8N-DSC/project-unbound/blob/main/docs/PROJECT_DETAIL_IA_REPORT.md) | Latest UI/IA requirement-to-implementation traceability |
 | [Implementation Report](https://github.com/N8N-DSC/project-unbound/blob/main/docs/FINAL_UNBOUND_IMPLEMENTATION_REPORT.md) | Module status, tests, and Gate 0 blockers |
 
-*Note: Repository document links require read access while `N8N-DSC/project-unbound` remains private prior to public launch.*
+*All documentation links are publicly accessible on `N8N-DSC/project-unbound`.*
 
 ---
 

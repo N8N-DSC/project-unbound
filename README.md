@@ -15,8 +15,8 @@ PROJECT: UNBOUND is an open, automation-first, **₹0/month** multi-project engi
 
 - **Runtime Target (ADR-0002, Active Cloud Deployment):** Cloudflare Workers + D1 (`APAC/SIN`, `project-unbound-db`, 48 tables) + Workers Static Assets + Cron Triggers (`*/15 * * * *`) — **zero personal-PC dependency**.
 - **Local / Historical Compatibility (ADR-0001):** Node.js 24 + SQLite (`node:sqlite`, zero runtime npm dependencies). Both ADRs are preserved intact.
-- **Repository Visibility:** **`PRIVATE`** (do not change visibility until final human validation & explicit release authorisation).
-- **Launch Gate Status:** **Gate 0 `CLOSED` (`2026-12-30`) — Ready for Gate F (14-day controlled pilot); Gate G (public launch) `LOCKED`.** See [GATE0_FINAL_CLOSURE_REPORT.md](GATE0_FINAL_CLOSURE_REPORT.md) and [docs/LAUNCH_GATE_STATUS.md](docs/LAUNCH_GATE_STATUS.md).
+- **Repository Visibility:** **`PUBLIC` (Student Community Public Beta — launched `2026-12-30` by explicit admin authorisation)**
+- **Launch Gate Status:** **Gate 0 `CLOSED` (`2026-12-30`) · Public Beta `LIVE` (14-day pilot waived by admin — not completed prior to beta launch).** See [GATE0_FINAL_CLOSURE_REPORT.md](GATE0_FINAL_CLOSURE_REPORT.md) and [docs/LAUNCH_GATE_STATUS.md](docs/LAUNCH_GATE_STATUS.md).
 - **Project Repositories Created:** **0 of 17** (none created prematurely; `fine-print-assassin` is **not** activated).
 - **Uploads:** `UPLOADS_ENABLED=false` enforced until a secure, card-free storage backend is approved (`GAP-009`).
 - **AI:** `AI_ENABLED=false` on Workers Free; optional HTTP adapters (`Gemini`, `Groq`, `Cloudflare Workers AI`, dev-only `NVIDIA NIM`) never gate core workflows and never approve/merge PRs.
@@ -30,9 +30,10 @@ PROJECT: UNBOUND is an open, automation-first, **₹0/month** multi-project engi
 | `MIT` licence, `DCO v1.1` & secret-history scanner | **Implemented & Verified** | `LICENSE`, `DCO`, `scripts/{check-license,verify-dco,scan-secrets}.js` |
 | GitHub Actions CI & DCO PR workflows | **Implemented (Not Yet Verified Remotely)** | `.github/workflows/{ci,dco}.yml` SHA-pinned; awaits first remote PR run |
 | GitHub D1 backup & 6h health workflow | **Implemented & Verified** | `.github/workflows/d1-backup-and-health.yml` (move backups private before public flip) |
-| Branch rulesets on `main` & external DCO App | **Externally Unconfigured** | Rulesets blocked (`403`) on GitHub Free while private; repo-owned DCO workflow used |
-| `public/assets/*.webp` provenance & copyright holder | **Deferred for Final Human Validation** | Rights-holder confirmation required — see [docs/LICENSING_AND_COPYRIGHT.md](docs/LICENSING_AND_COPYRIGHT.md) |
-| `N8N-DSC/.github` profile, topics & 17 project repos | **Not Implemented (Gated)** | Awaiting Gate 0 closure & explicit authorisation |
+| Branch rulesets on `main` | **Active (Free on Public)** | Requires PR, 1 human approval, `ci` & `dco` checks, blocks force-push/deletion |
+| External DCO App | **Not Installed (Optional)** | Repo-owned `.github/workflows/dco.yml` enforces DCO v1.1 at ₹0/month |
+| Automated D1 backup artifacts | **Guarded (Private-Repo Only)** | Backup upload auto-blocks on public repos; route daily backups to a separate private ops repo |
+| 17 individual project repos | **Not Created (`0 of 17`)** | Provisioned only as projects graduate individually |
 
 ---
 
