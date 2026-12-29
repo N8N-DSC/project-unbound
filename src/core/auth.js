@@ -36,11 +36,39 @@ export function hashPassword(password) {
   return `scrypt:${salt}:${hash}`;
 }
 
-export async function hashPasswordAsync(password) {
+export async function hashPasswordAsync(password, { algorithm = 'scrypt', iterations = 100_000 } = {}) {
+  if (algorithm === 'pbkdf2-sha256') {
+    return hashPasswordPbkdf2Async(password, { iterations });
+  }
   validatePasswordInput(password);
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = (await scryptAsync(password, salt, 64)).toString('hex');
   return `scrypt:${salt}:${hash}`;
+}
+
+/**
+ * Versioned Web Crypto PBKDF2-SHA-256 hash (`pbkdf2-sha256:v2:<iter>:<saltHex>:<hashHex>`).
+ * Note: Cloudflare Workers `workerd` caps iterations at 100,000; benchmark actual deployed CPU
+ * before enabling on Workers Free (10ms CPU limit). Node default remains `scrypt`.
+ */
+export async function hashPasswordPbkdf2Async(password, { iterations = 100_000 } = {}) {
+  validatePasswordInput(password);
+  const safeIter = Math.max(10_000, Math.min(600_000, Math.floor(Number(iterations) || 100_000)));
+  const salt = crypto.randomBytes(16);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: safeIter, hash: 'SHA-256' }, key, 256);
+  return `pbkdf2-sha256:v2:${safeIter}:${salt.toString('hex')}:${Buffer.from(bits).toString('hex')}`;
+}
+
+export function needsPasswordRehash(storedHash, { targetAlgorithm = 'scrypt', minPbkdf2Iterations = 100_000 } = {}) {
+  if (!storedHash || typeof storedHash !== 'string') return true;
+  if (targetAlgorithm === 'scrypt') return !storedHash.startsWith('scrypt:');
+  if (targetAlgorithm === 'pbkdf2-sha256') {
+    if (!storedHash.startsWith('pbkdf2-sha256:v2:')) return true;
+    const iter = Number(storedHash.split(':')[2]);
+    return !Number.isFinite(iter) || iter < minPbkdf2Iterations;
+  }
+  return false;
 }
 
 export function verifyPassword(password, storedHash) {
@@ -55,7 +83,19 @@ export function verifyPassword(password, storedHash) {
 
 export async function verifyPasswordAsync(password, storedHash) {
   if (typeof password !== 'string' || password.length > MAX_PASSWORD_LENGTH) return false;
-  if (!storedHash || !storedHash.startsWith('scrypt:')) return false;
+  if (!storedHash || typeof storedHash !== 'string') return false;
+  if (storedHash.startsWith('pbkdf2-sha256:v2:')) {
+    const [, , iterStr, saltHex, hashHex] = storedHash.split(':');
+    const iterations = Number(iterStr);
+    if (!Number.isInteger(iterations) || iterations < 10_000 || !saltHex || !hashHex) return false;
+    const salt = Buffer.from(saltHex, 'hex');
+    const expected = Buffer.from(hashHex, 'hex');
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, key, expected.length * 8);
+    const actual = Buffer.from(bits);
+    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  }
+  if (!storedHash.startsWith('scrypt:')) return false;
   const [, salt, hex] = storedHash.split(':');
   if (!salt || !hex) return false;
   const expected = Buffer.from(hex, 'hex');

@@ -64,6 +64,7 @@ import { buildContextExport } from '../modules/context-export.js';
 import { runAdvisoryAi, createAiProviderFn } from '../modules/ai.js';
 import { listNotifications, notifyUser, markNotificationRead } from '../modules/notifications.js';
 import { storeValidatedUpload, listProjectUploads, readValidatedUploadFile } from '../modules/uploads.js';
+import { consumeQuota, getDailyQuotaSnapshot, DEFAULT_DAILY_QUOTAS } from '../modules/quota.js';
 
 export const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -285,6 +286,7 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
       const exportMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/export$/);
       if (method === 'GET' && exportMatch) {
         checkSqlRateLimit(db, { key: clientKey(request, 'export', meta, config), max: exportMax });
+        consumeQuota(db, { ...DEFAULT_DAILY_QUOTAS.exports_count, nonEssential: true });
         const projectId = exportMatch[1];
         const format = (url.searchParams.get('format') ?? 'MARKDOWN').toUpperCase();
         if (!['MARKDOWN', 'JSON', 'STARTER_PROMPT'].includes(format)) {
@@ -783,14 +785,17 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
         }, 201);
       }
 
-      // Private project file uploads (active project members only)
+      // Private project file uploads (active project members only; disabled cleanly when UPLOADS_ENABLED=false)
       const uploadMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/uploads$/);
       if (method === 'GET' && uploadMatch) {
         const user = requireAuth(db, request, sessionSecret);
         requireActiveProjectMember(db, user.id, uploadMatch[1]);
-        return json({ items: listProjectUploads(db, uploadMatch[1]) });
+        return json({ uploadsEnabled: String(config.UPLOADS_ENABLED ?? 'true') !== 'false', items: listProjectUploads(db, uploadMatch[1]) });
       }
       if (method === 'POST' && uploadMatch) {
+        if (String(config.UPLOADS_ENABLED ?? 'true') === 'false') {
+          throw new AppError(503, 'UPLOADS_DISABLED', 'Arbitrary file uploads are disabled until secure, card-free storage is approved (GAP-009).');
+        }
         checkSqlRateLimit(db, { key: clientKey(request, 'upload', meta, config), max: Number(config.UPLOAD_RATE_LIMIT ?? 20) });
         const user = requireAuth(db, request, sessionSecret);
         requireActiveProjectMember(db, user.id, uploadMatch[1]);
@@ -936,6 +941,7 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
       // Optional AI advisory endpoint (always safe fallback when disabled)
       if (method === 'POST' && pathname === '/api/ai/advise') {
         checkSqlRateLimit(db, { key: clientKey(request, 'ai', meta, config), max: Number(config.AI_RATE_LIMIT ?? 10) });
+        consumeQuota(db, { ...DEFAULT_DAILY_QUOTAS.ai_calls, nonEssential: true });
         requireAuth(db, request, sessionSecret);
         const body = await readJson(request);
         const out = await runAdvisoryAi({
@@ -1028,6 +1034,8 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
             githubOAuthConfigured: Boolean(config.GITHUB_OAUTH_CLIENT_ID && config.GITHUB_OAUTH_CLIENT_SECRET),
           },
           rateLimitBuckets: db.get('SELECT COUNT(*) AS c FROM rate_limit_buckets;').c,
+          quotas: getDailyQuotaSnapshot(db),
+          uploadsEnabled: String(config.UPLOADS_ENABLED ?? 'true') !== 'false',
           openIncidents: db.get(`SELECT COUNT(*) AS c FROM incidents WHERE state NOT IN ('RESOLVED','FALSE_POSITIVE')`).c,
         });
       }

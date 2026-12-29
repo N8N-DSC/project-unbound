@@ -293,15 +293,19 @@ export async function retryNotificationDeliveries(db, { deliveryFn = null, maxBa
  * Idempotent persistent scheduler keyed by (job_name, window_key).
  * Safe across restarts and external cron/Task Scheduler invocations.
  */
-export async function runScheduledTask(db, { jobName, windowKey, taskFn }) {
+export async function runScheduledTask(db, { jobName, windowKey, taskFn, staleMs = 5 * 60_000 }) {
   const now = nowIso();
+  const staleBefore = new Date(Date.now() - staleMs).toISOString();
   let acquired = false;
+  let recoveredStale = false;
   db.transaction(() => {
     const existing = db.get('SELECT * FROM scheduled_runs WHERE job_name = ? AND window_key = ?', [jobName, windowKey]);
     if (existing && existing.state === 'SUCCEEDED') return;
-    if (existing && existing.state === 'RUNNING') return;
+    if (existing && existing.state === 'RUNNING' && existing.started_at > staleBefore) return;
     if (existing) {
-      db.run(`UPDATE scheduled_runs SET state = 'RUNNING', started_at = ?, last_error = NULL WHERE id = ?`, [now, existing.id]);
+      recoveredStale = existing.state === 'RUNNING';
+      const note = recoveredStale ? 'RECOVERED_FROM_STALE_RUNNING' : null;
+      db.run(`UPDATE scheduled_runs SET state = 'RUNNING', started_at = ?, last_error = ? WHERE id = ?`, [now, note, existing.id]);
     } else {
       db.run(`INSERT INTO scheduled_runs (id, job_name, window_key, state, started_at) VALUES (?, ?, ?, 'RUNNING', ?)`, [newId('sch'), jobName, windowKey, now]);
     }
@@ -315,13 +319,13 @@ export async function runScheduledTask(db, { jobName, windowKey, taskFn }) {
       `UPDATE scheduled_runs SET state = 'SUCCEEDED', result_json = ?, finished_at = ? WHERE job_name = ? AND window_key = ?`,
       [JSON.stringify(result ?? {}), nowIso(), jobName, windowKey],
     );
-    return { jobName, windowKey, skipped: false, state: 'SUCCEEDED', result };
+    return { jobName, windowKey, skipped: false, recoveredStale, state: 'SUCCEEDED', result };
   } catch (err) {
     db.run(
       `UPDATE scheduled_runs SET state = 'FAILED', last_error = ?, finished_at = ? WHERE job_name = ? AND window_key = ?`,
       [String(err.message).slice(0, 400), nowIso(), jobName, windowKey],
     );
-    return { jobName, windowKey, skipped: false, state: 'FAILED', error: String(err.message) };
+    return { jobName, windowKey, skipped: false, recoveredStale, state: 'FAILED', error: String(err.message) };
   }
 }
 
