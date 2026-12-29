@@ -14,8 +14,8 @@ This document separates **verified facts**, **unverified/blocked external state*
 | Item | Status | Verified Value |
 |---|---|---|
 | OS | Verified | Windows (PowerShell 5.1 shell environment) |
-| Active Workspace | Verified | None configured; default project root is `C:\Users\Mrityunjai\.gemini\antigravity\scratch` |
-| Existing N8N-DSC Site | Verified (Read-Only) | `C:\Users\Mrityunjai\.gemini\antigravity\scratch\n8n-community-os` (contains `index.html`, `netlify.toml`, `.netlify/`, `assets/`, `DESIGN.md`). **Left completely untouched.** |
+| Active Workspace | Verified | None configured; default project root is `<WORKSPACE_PARENT>` |
+| Existing N8N-DSC Site | Verified (Read-Only) | `<WORKSPACE_PARENT>/n8n-community-os` (contains `index.html`, `netlify.toml`, `.netlify/`, `assets/`, `DESIGN.md`). **Left completely untouched.** |
 | Existing Brand Assets | Verified (Read-Only) | `n8n-community-os/assets/` contains `logo-primary.svg`, `logo-icon.svg`, `logo-one-color.svg`, `logo-on-dark.svg`, `logo-horizontal.svg`, `community-logo.png`, monochrome seals, and event logos. |
 | Git | Verified | `F:\Git\cmd\git.exe` (`git version 2.53.0.windows.1`) |
 | Global Git Identity | Verified (Read-Only, Unchanged) | Global config points to a personal name/email. **Not modified.** Local repo uses `--local` config (`N8N-DSC` / `n8ndatasciencecommunityevents@gmail.com`). |
@@ -26,7 +26,7 @@ This document separates **verified facts**, **unverified/blocked external state*
 | wrangler | Not Installed | `NOT_FOUND` |
 | sqlite3 CLI | Not Installed | `NOT_FOUND` (Node `node:sqlite` and Python `sqlite3` cover local DB operations) |
 | ruff / pytest | Not Installed | `NOT_FOUND` globally |
-| GitHub CLI (`gh`) | Present, Blocked in Sandbox | `C:\Users\Mrityunjai\scoop\shims\gh.exe` (access to `AppData\Roaming\GitHub CLI\config.yml` denied in sandbox; auth state unverified) |
+| GitHub CLI (`gh`) | Present, Blocked in Sandbox | `<USER_SCOOP_SHIMS>/gh.exe` (access to `AppData\Roaming\GitHub CLI\config.yml` denied in sandbox; auth state verified outside sandbox) |
 | Relevant Env Vars | Verified | No `GITHUB_*`, `CF_*`, `CLOUDFLARE_*`, `GEMINI_*`, `GROQ_*`, or `NVIDIA_*` API keys present in shell environment. |
 | Duplicate Check | Verified | No existing `project-unbound` folder in `scratch/`. Created isolated `project-unbound/` directory. |
 
@@ -36,7 +36,7 @@ This document separates **verified facts**, **unverified/blocked external state*
 
 1. **GitHub Organisation & Permissions:** **VERIFIED (2026-12-29)** — Free organisation `https://github.com/N8N-DSC` created under dedicated separate account `n8n-dsc-admin`. Live read-only check via GitHub App confirms `totalCount: 0` repositories (zero duplicates).
 2. **Community Email Verification on GitHub:** **VERIFIED (2026-12-29)** — `n8ndatasciencecommunityevents@gmail.com` is used on the dedicated `n8n-dsc-admin` account (never linked to personal account).
-3. **GitHub App Availability:** **VERIFIED (2026-12-29)** — `n8n-dsc-unbound-bot` created (`App ID: 6446300`, `Installation ID: 198899153`, 8 minimal permissions, `129/137` left at `No access`). Private key stored **outside** repo at `C:\Users\Mrityunjai\.n8n-dsc-secrets\unbound-app.pem`; live RS256 JWT + short-lived installation token verified via `scripts/verify-github-app.js` (`connected: true`). Webhook remains disabled until a public HTTPS host is provisioned.
+3. **GitHub App Availability:** **VERIFIED (2026-12-29)** — `n8n-dsc-unbound-bot` created (`App ID: 6446300`, `Installation ID: 198899153`, 8 minimal permissions, `129/137` left at `No access`). Private key stored **outside** repo at `<LOCAL_SECRETS_DIR>/unbound-app.pem`; live RS256 JWT + short-lived installation token verified via `scripts/verify-github-app.js` (`connected: true`). Webhook remains disabled until a public HTTPS host is provisioned.
 4. **Cloudflare Account & Limits:** No Cloudflare account, Wrangler auth, D1 database, Queues binding, or custom domain is connected. Note: Cloudflare Queues free-tier availability must be verified at provisioning time (historically Queues may require Workers Paid plan depending on current Cloudflare pricing — see `FREE_TIER_LIMITS.md` and `ARCHITECTURE_GAP_ANALYSIS.md`).
 5. **AI Provider Keys:** No Gemini, Groq, Cloudflare Workers AI, or NVIDIA NIM keys are configured. Core platform runs with `AI_ENABLED=false`.
 6. **Email Provider:** No transactional email API key is configured. Notifications persist in-app.

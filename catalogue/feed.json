@@ -1,6 +1,7 @@
 {
   "version": "https://jsonfeed.org/version/1.1",
   "title": "PROJECT: UNBOUND — Public Registry Feed (N8N-DSC)",
+  "license": "MIT",
   "home_page_url": "https://github.com/N8N-DSC/project-unbound",
   "description": "Canonical registry status feed (zero fabricated activity).",
   "items": [

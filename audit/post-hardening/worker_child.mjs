@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const ROOT = 'C:/Users/Mrityunjai/.gemini/antigravity/scratch/project-unbound';
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 
 const { openSqliteDb } = await imp('src/core/db.js');

@@ -91,7 +91,7 @@
 - **External manual toggles / optional future config:**
   - Enable GitHub Pages on `N8N-DSC/project-unbound` (or mirror `catalogue/`) if a `github.io` URL is desired.
   - Optional: create `N8N-DSC/.github` and copy `org-profile/profile/README.md` into it.
-  - Optional: delete obsolete personal Cloudflare test Worker (`flux-mj.workers.dev`) and D1 (`f1cd2784-...`) if not yet removed.
+  - Optional: delete obsolete personal Cloudflare test Worker/D1 (`<redacted-personal-worker>`) if not yet removed.
   - Optional AI API keys remain unset (`AI_ENABLED=false`).
 - **Not yet tested in this turn:** Automated headless browser E2E against the live `workers.dev` DOM (previous static A11y/XSS audit + API rehearsal passed; no live browser click-through was executed in this final pass).
 

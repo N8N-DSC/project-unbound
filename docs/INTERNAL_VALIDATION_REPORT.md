@@ -25,7 +25,7 @@
 7. **Un-debounced search** → added 150ms debounce on `#search-input`.
 
 ## Still Remaining (Human / Gate 0)
-- Confirm **2FA + offline recovery codes** on `n8n-dsc-admin` and encrypted offline backup of `C:\Users\Mrityunjai\.n8n-dsc-secrets\unbound-app.pem`.
+- Confirm **2FA + offline recovery codes** on `n8n-dsc-admin` and encrypted offline backup of `<LOCAL_SECRETS_DIR>/unbound-app.pem`.
 - Appoint named maintainers & governance owners (`GAP-004`).
 - Complete Indian **DPDP Act** legal review (`GAP-005`).
 - Approve **license** & **DCO/CLA** (`GAP-006`).

@@ -1,0 +1,28 @@
+# Least-privilege DCO v1.1 PR verification template for PROJECT: UNBOUND repositories.
+# Copy scripts/verify-dco.js from the master repository or replace with the verified
+# GitHub DCO App if approved by N8N-DSC.
+name: dco
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  dco:
+    name: dco
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify DCO v1.1 Signed-off-by on every PR commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/verify-dco.js --range "${BASE_SHA}..${HEAD_SHA}" --ignore-merges

@@ -1,0 +1,62 @@
+# Master CI workflow for PROJECT: UNBOUND (N8N-DSC).
+# Runs registry, syntax, licence/DCO consistency, working-tree + full-history secret
+# scanning, zero-dependency check, generated catalogue freshness, and unit/integration tests.
+# All third-party actions are pinned to verified immutable commit SHAs.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+
+      - name: Verify zero unreviewed npm dependencies (or audit lockfile if added)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm audit --audit-level=high
+          else
+            node --input-type=module -e "import fs from 'node:fs'; const p = JSON.parse(fs.readFileSync('package.json','utf8')); const total = Object.keys(p.dependencies||{}).length + Object.keys(p.devDependencies||{}).length; if (total > 0) { console.error('Add package-lock.json and npm audit when dependencies are introduced.'); process.exit(1); } console.log('Zero npm dependencies verified.');"
+          fi
+
+      - name: Validate canonical registry
+        run: npm run validate:registry
+
+      - name: Syntax, spec-path, and runtime secret check
+        run: npm run quality
+
+      - name: Verify MIT licence, copyright notice, DCO v1.1, and metadata consistency
+        run: npm run check:license
+
+      - name: Secret & forbidden-file scan (working tree + full Git history)
+        run: npm run scan:secrets:history
+
+      - name: Verify generated catalogue and project detail JSON are up to date
+        run: |
+          npm run build:catalogue
+          npm run build:project-data
+          git diff --exit-code catalogue/ public/data/projects-detail.json
+
+      - name: Run full automated test suite (includes licensing, DCO, A11y & security tests)
+        run: npm test

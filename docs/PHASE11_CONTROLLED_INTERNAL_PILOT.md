@@ -7,7 +7,7 @@
 
 ## 1. Hard Pre-Entry Gate 0 Sign-Off (Do NOT Invite Members Until Checked)
 - [ ] **2FA + offline recovery codes** confirmed on `n8n-dsc-admin`
-- [ ] **Encrypted offline backup** of `C:\Users\Mrityunjai\.n8n-dsc-secrets\unbound-app.pem`
+- [ ] **Encrypted offline backup** of `<LOCAL_SECRETS_DIR>/unbound-app.pem`
 - [ ] **Named owners (`GAP-004`):**
   - Pilot Lead: `________________`
   - Backup Maintainer: `________________`

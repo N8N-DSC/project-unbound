@@ -1,7 +1,7 @@
 # POST-REMEDIATION INDEPENDENT SECURITY AUDIT — PROJECT: UNBOUND
 
 **Audit Date:** 2026-12-29 (IST) | **Runtime:** Node.js `v24.12.0` | **SQLite:** `3.50.4` (`node:sqlite`, WAL mode)
-**GitHub Integration:** `https://github.com/N8N-DSC` | App `n8n-dsc-unbound-bot` (`App ID: 6446300`, `Installation ID: 198899153`, live read-only verified; private key stored outside repo at `C:\Users\Mrityunjai\.n8n-dsc-secrets\unbound-app.pem`)
+**GitHub Integration:** `https://github.com/N8N-DSC` | App `n8n-dsc-unbound-bot` (`App ID: 6446300`, `Installation ID: 198899153`, live read-only verified; private key stored outside repo at `<LOCAL_SECRETS_DIR>/unbound-app.pem`)
 
 ## Final Verdict
 
@@ -29,4 +29,4 @@
 - `GAP-010`/`GAP-011`: Free-tier email provider & AI provider terms (optional).
 - Live webhook HTTPS endpoint/tunnel, OAuth login flow, browser visual/a11y audit, and off-host encrypted backups.
 - 10 unused schema tables remain documented placeholders; live AI HTTP provider calls remain unimplemented (offline fallback only).
-- Ensure **2FA** is enabled on `n8n-dsc-admin` and keep an encrypted offline backup of `C:\Users\Mrityunjai\.n8n-dsc-secrets\unbound-app.pem`.
+- Ensure **2FA** is enabled on `n8n-dsc-admin` and keep an encrypted offline backup of `<LOCAL_SECRETS_DIR>/unbound-app.pem`.

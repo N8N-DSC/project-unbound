@@ -31,17 +31,21 @@ Every repository follows this baseline (instantiated for future projects from `t
 - `.github/pull_request_template.md` — Linked issue, verification checklist, zero-cost/AI/DCO checks.
 - `SECURITY.md` — Private reporting (`n8ndatasciencecommunityevents@gmail.com`), zero-secret & upload policy.
 - `CODE_OF_CONDUCT.md` — Independent dispute handling, multi-kind credit, anti-abuse fairness.
-- `CONTRIBUTING.md` — DCO (`Signed-off-by`) workflow (draft pending `G0-H4`).
-- `LICENSE` — MIT (draft pending `G0-H4`).
+- `CONTRIBUTING.md` — DCO v1.1 (`git commit -s`), third-party & AI policies, 12 contribution categories.
+- `DCO` — Official verbatim Developer Certificate of Origin Version 1.1.
+- `LICENSE` — Standard unmodified MIT License (`SPDX-License-Identifier: MIT`; rights-holder confirmation pending `G0-H4`).
+- `.github/workflows/ci.yml` — Registry, syntax, licence/DCO consistency, working-tree + history secret scan, catalogue freshness, and unit tests.
+- `.github/workflows/dco.yml` — Repository-owned PR DCO v1.1 enforcement (₹0/month; zero extra third-party app risk).
+- `.github/social-preview.svg` — Monochrome `1280×640` source artwork (export to PNG & upload via Settings → Social preview).
 - `.gitignore` — Excludes `.env*` (except `*.example`), `*.pem`, `*.enc`, `data/*.db`, secrets.
 
 ## 4. Branch Protection & Merge Safeguards
 
-Recommended ruleset on `main`:
+Recommended ruleset on `main` *(currently blocked with `HTTP 403` on GitHub Free while private; activate immediately upon authorised public release)*:
 1. Require pull request before merging (no direct pushes by contributors).
 2. Require at least **1 independent human approval** (`AI_ADVISORY` never qualifies).
 3. Dismiss stale approvals on new commits (`head_sha` mismatch).
-4. Require status checks (`quality`, `test`, `validate:registry`) to pass on the merge candidate.
+4. Require status checks (`ci`, `dco`) to pass on the merge candidate.
 5. Require conversation resolution and block force pushes / branch deletion.
 6. Restrict `.github/workflows/*` changes to `@N8N-DSC` organisation owners (enforced by bot permission boundary as well).
 

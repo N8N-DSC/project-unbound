@@ -19,10 +19,12 @@
 - University email verification alone does **not** establish consent for every processing purpose.
 - Minors policy, grievance officer contact (`n8ndatasciencecommunityevents@gmail.com` placeholder pending appointment), data retention/deletion vs. Git attribution pseudonymisation, and third-party processor transfers remain `OPEN` (GAP-005).
 
-## IP & Licensing Policy (Pending Approval — GAP-006)
-- Proposed default: open-source license (MIT/Apache-2.0) per repo + DCO sign-off on commits.
-- Contributors retain ownership of submitted work; submission does not transfer ownership silently.
-- Dataset provenance, third-party licenses, and AI-assisted contribution disclosure required before release.
+## IP & Licensing Policy (Technically Configured — Pending Human Confirmation `G0-H4` / `GAP-006`)
+- Selected licence: **MIT License** (`SPDX-License-Identifier: MIT`, [`LICENSE`](../LICENSE)) for eligible project code, paired with **Developer Certificate of Origin Version 1.1** ([`DCO`](../DCO)).
+- Contributors retain ownership of their original submitted work unless a separate valid written agreement provides otherwise; submission does not transfer ownership silently.
+- N8N-DSC acts as ecosystem steward; brand names, logos, and seals are protected separately from MIT.
+- Dataset provenance, third-party licences, and AI-assisted contribution disclosures are required before merge or release.
+- See [`LICENSING_AND_COPYRIGHT.md`](LICENSING_AND_COPYRIGHT.md), [`DCO_CONTRIBUTION_PROCESS.md`](DCO_CONTRIBUTION_PROCESS.md), and [`INTELLECTUAL_PROPERTY_AND_STEWARDSHIP_POLICY.md`](INTELLECTUAL_PROPERTY_AND_STEWARDSHIP_POLICY.md).
 
 ## Incident Response & Disaster Recovery
 - Incident states: `DETECTED -> TRIAGED -> CONTAINED -> INVESTIGATING -> RESOLVING -> VERIFYING -> RESOLVED | REOPENED | FALSE_POSITIVE`.

@@ -16,7 +16,7 @@
 - **D1 Atomic Concurrency:** 5 simultaneous `POST /api/issues/:id/claim` requests → **`[201, 409, 409, 409, 409]`** (`1` winner, `4` conflicts).
 - **Append-only Audit Trigger:** remote D1 blocked `DELETE FROM audit_events` (`SQLITE_CONSTRAINT_TRIGGER`).
 - **Independent Encrypted Backup & Restore (no Time Travel):** verified both locally (`wrangler d1 export --remote` → `AES-256-GCM` encrypt `65,492` B → decrypt → fresh SQLite `PRAGMA integrity_check = ok`, `projects: 17`, `modules: 88`, `webhooks: 1`) **AND** live in GitHub Actions (`.github/workflows/d1-backup-and-health.yml` — user confirmed **both `health-check` and `encrypted-d1-backup` green** with zero PC dependency; runs every 6h / daily).
-- **Cleanup note:** Old temporary deploy on personal account (`project-unbound.flux-mj.workers.dev` / D1 `f1cd2784-...`) is no longer receiving webhooks and can be deleted from `mrityunjaips1924@gmail.com` dashboard anytime.
+- **Cleanup note:** Old temporary deploy on an obsolete personal account (`<redacted-personal-worker>` / D1 `<redacted-d1-id>`) is no longer receiving webhooks and should be removed from that dashboard during pre-launch cleanup.
 
 ---
 

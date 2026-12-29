@@ -203,6 +203,7 @@ export function buildProjectData() {
     schemaVersion: '1.0.0',
     organisation: 'N8N-DSC',
     initiative: 'PROJECT: UNBOUND',
+    license: 'MIT',
     registryVersion: data.registry_version,
     registrySha256: registryHash,
     generatedAt: data.updated_at,

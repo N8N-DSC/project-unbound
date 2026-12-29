@@ -2,6 +2,7 @@
   "schemaVersion": "1.0.0",
   "organisation": "N8N-DSC",
   "initiative": "PROJECT: UNBOUND",
+  "license": "MIT",
   "registryVersion": "1.0.0",
   "registrySha256": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
   "generatedAt": "2026-12-29T14:43:54Z",

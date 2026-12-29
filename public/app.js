@@ -195,6 +195,9 @@ function closeMobileSidebar() {
 
 function navigate(target) {
   closeMobileSidebar();
+  if (target !== 'project-detail' && window.location.hash.startsWith('#project/')) {
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+  }
   state.view = target;
   document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
   document.getElementById(`view-${target}`)?.classList.remove('hidden');

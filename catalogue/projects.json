@@ -1,6 +1,7 @@
 {
   "organisation": "N8N-DSC",
   "initiative": "PROJECT: UNBOUND",
+  "license": "MIT",
   "registry_version": "1.0.0",
   "registry_sha256": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
   "updated_at": "2026-12-29T14:43:54Z",
@@ -70,7 +71,7 @@
       "context_md": "context/fine-print-assassin.md",
       "context_json": "context/fine-print-assassin.json",
       "context_md_sha256": "275feef51003f781a9867f3bc14fbe41a7af9155ee206fdcb656d0b30769ead8",
-      "context_json_sha256": "64caf101ad774cad08a67e36d13ff3715d3a9903fede424349fe5317512c316c"
+      "context_json_sha256": "1c4756a08050b8788939bb72376e0b00fd985cf35fb94ce72415241c5fb50af4"
     },
     {
       "id": "reality-check",
@@ -130,7 +131,7 @@
       "context_md": "context/reality-check.md",
       "context_json": "context/reality-check.json",
       "context_md_sha256": "ebb59d15ee5a62ee8b3aee450d9ae85c6cc184bbafc6cd3b383009274a885936",
-      "context_json_sha256": "12d251f6a6cc8ffefd35563c4185245bbb8a6d26bbf25acc5cafc6444c1e6e4b"
+      "context_json_sha256": "aacc8bbec8857988929ee0028efb8ceeff53cbf07fb04ba5863d4a7cda000079"
     },
     {
       "id": "bureaucracy-autopilot",
@@ -190,7 +191,7 @@
       "context_md": "context/bureaucracy-autopilot.md",
       "context_json": "context/bureaucracy-autopilot.json",
       "context_md_sha256": "9ba96020ac799f52cc8fa8821621355bc5bdc5d6905ce28c427272f63ec8b0c8",
-      "context_json_sha256": "b2b84ff5edbbc48b374203d6f621b4b86c882634cc2e46e4b9504dda882afffc"
+      "context_json_sha256": "eda753faf38935f305d8a456d0fb39140a0c44a9eed54bb6e88030e52134eaac"
     },
     {
       "id": "dead-stock",
@@ -250,7 +251,7 @@
       "context_md": "context/dead-stock.md",
       "context_json": "context/dead-stock.json",
       "context_md_sha256": "fbd10f96c88de1c327933972292c1b4d47f386d71c39a6f3f191c4730c67a5b6",
-      "context_json_sha256": "59d8a2922df6a06fa720d9cebd9f32c675918aa93752b2591e8df4a5bc1cbb2b"
+      "context_json_sha256": "b600ee3a0f04d39dc0df3650fffc3934f1540ee6141c261c7413b40e7eb87eb3"
     },
     {
       "id": "invisible-queue",
@@ -309,7 +310,7 @@
       "context_md": "context/invisible-queue.md",
       "context_json": "context/invisible-queue.json",
       "context_md_sha256": "8e0c36d6d30f853156a10132e7e07a224e540e84523adc52815dd7d520af613d",
-      "context_json_sha256": "1a966a21391d6980cf431d8d3c37730a0b3287c20b6b7658e2e340fbcb2b3bf6"
+      "context_json_sha256": "e1956472f50a68e1fcee268d9bee0fccd2488127a80b8b527d353d736fbd6768"
     },
     {
       "id": "ghostwriter-for-reality",
@@ -368,7 +369,7 @@
       "context_md": "context/ghostwriter-for-reality.md",
       "context_json": "context/ghostwriter-for-reality.json",
       "context_md_sha256": "0c3563ca39095664de2bb7cbfe12a16bac248d790c4d57d353dbc90f9a572d02",
-      "context_json_sha256": "64f26af53fb8c5cbe4b911c99b50c5b7e197be7a5f46b65b6a468f6c6d451af7"
+      "context_json_sha256": "6d796b6cea28e3f7adbf271f4cfb4408ecf795d8d238e9c59a04722b04feaf73"
     },
     {
       "id": "repair-gpt",
@@ -427,7 +428,7 @@
       "context_md": "context/repair-gpt.md",
       "context_json": "context/repair-gpt.json",
       "context_md_sha256": "a5a2d1fdd9b0613398afbfc8e27385161fc19f7e1d2c883314fe9e5586123480",
-      "context_json_sha256": "def87988d5a9da813197a8e9b21b5b3b4fe2de4e34ac7c59083dd35cf85fb92d"
+      "context_json_sha256": "d4f7c3a044d0860ec30b459cd69cca546074d188c9f4cd2f6eabdfcf295e745b"
     },
     {
       "id": "lost-opportunity-radar",
@@ -486,7 +487,7 @@
       "context_md": "context/lost-opportunity-radar.md",
       "context_json": "context/lost-opportunity-radar.json",
       "context_md_sha256": "8625d716b3d6688555c2e190bb80439be49a2fb14a748390cf60dc5e62e2d200",
-      "context_json_sha256": "30485467503eec06a7fefd618ff3b536537994e83de11ba1f7b4199809ed7591"
+      "context_json_sha256": "1ec94155e4d7278a75b4e107edc1b9b888723d90d74f9e032254eceef2006e7f"
     },
     {
       "id": "digital-archaeologist",
@@ -546,7 +547,7 @@
       "context_md": "context/digital-archaeologist.md",
       "context_json": "context/digital-archaeologist.json",
       "context_md_sha256": "f8a2157c9f18b9db764bce27539c87a1b518f11ca20e5a8a2dd1e30848c5bfa9",
-      "context_json_sha256": "425a9ae27657c084b83afe6374cbb86dfc498e026f7d5b0b4b8dc21d9378f3bc"
+      "context_json_sha256": "a9366bf38f2d0153a931de97026623b4af5043ed68bcdb98b7ba2dfb95f32532"
     },
     {
       "id": "silent-infrastructure-detector",
@@ -605,7 +606,7 @@
       "context_md": "context/silent-infrastructure-detector.md",
       "context_json": "context/silent-infrastructure-detector.json",
       "context_md_sha256": "ff7b52373ecc93d378fa8282d7d02c728cd5e3851dd809c9282724f9ce0cb12c",
-      "context_json_sha256": "6d4eeccb923b16a4981e651c2019cd94873675963b0712c23a577a164536d5d4"
+      "context_json_sha256": "e1ace7ef6fce292d6d137cfe32e1d0425131a70fa50e804eee96570163d1dfc9"
     },
     {
       "id": "reverse-insurance",
@@ -663,7 +664,7 @@
       "context_md": "context/reverse-insurance.md",
       "context_json": "context/reverse-insurance.json",
       "context_md_sha256": "9a0e5487dc023ad5dc596d26762f05ad17cdf5abe4dc3e2707b466951f3d944d",
-      "context_json_sha256": "4511e7e9eec7b5ee6da835943d90f5605bd95efdcc05e90058e018ed27499c68"
+      "context_json_sha256": "5bd7d34242b155dc0c9740ac76d09807a2a9fd7232e486369fc598b8fd6bdb6a"
     },
     {
       "id": "process-intelligence-ai",
@@ -722,7 +723,7 @@
       "context_md": "context/process-intelligence-ai.md",
       "context_json": "context/process-intelligence-ai.json",
       "context_md_sha256": "d7cc98aeecbd63068279fef1d43883ac076a976de587f675c39d444e23b3e105",
-      "context_json_sha256": "f8dc1be1110c9d102ba35e46f4c9059241896714299510252a8e53e4dc105470"
+      "context_json_sha256": "438390d65b514ced14204021ace83e6d62d9db042f82f224a4b56694ade3813e"
     },
     {
       "id": "kaagaz-os",
@@ -781,7 +782,7 @@
       "context_md": "context/kaagaz-os.md",
       "context_json": "context/kaagaz-os.json",
       "context_md_sha256": "d904be7fd73e57d6e70aa9baf36ad5969739c5b6503f0c40abbea33805b087d8",
-      "context_json_sha256": "d4afbf9c8ca2cb34184abc1a8d4f7e34ab6d78a2165236710bf4ae35285b0792"
+      "context_json_sha256": "91189774ac024f48e8693afaec8e9026bb6a6994d80c408fd27bcdc204b30010"
     },
     {
       "id": "sadak-eye",
@@ -840,7 +841,7 @@
       "context_md": "context/sadak-eye.md",
       "context_json": "context/sadak-eye.json",
       "context_md_sha256": "224eba3d3be01165c6b3cbec1296b778ff6d07be950e925fea7b19adc49e1d66",
-      "context_json_sha256": "fc100b980c3db401e6bf612e88e0987a95ed6b3711893640b5d27cb40db69da6"
+      "context_json_sha256": "850cdef5f5588891012948d2cf85d590199c64a308502f0642837e22b6ad58cf"
     },
     {
       "id": "boli-bridge",
@@ -901,7 +902,7 @@
       "context_md": "context/boli-bridge.md",
       "context_json": "context/boli-bridge.json",
       "context_md_sha256": "bacece1b6a4a5793a056eac299e4c083ed705757ad1f79040f1f1cbf687e4335",
-      "context_json_sha256": "a19f875d4c47c3d840c5628aa25ffb442177588300d8b9db42eaa379c99cdfc8"
+      "context_json_sha256": "c3d164d23279cd9f1a572529f0b134dea9f28efa9e872fc71251ec5c349d11fd"
     },
     {
       "id": "nyay-trace",
@@ -961,7 +962,7 @@
       "context_md": "context/nyay-trace.md",
       "context_json": "context/nyay-trace.json",
       "context_md_sha256": "0c87d410877d2f80bfb239762a8479d736ce1813b052c2de073bd1dfc4d6b346",
-      "context_json_sha256": "bb9bbfc139f8c27fecdd697d924dd8d82fcf91284c89a80700d5b4735b339ad2"
+      "context_json_sha256": "59354b40978f81483e990008be0d29f5feac1ab8f90cea3e3b7cc8692197817d"
     },
     {
       "id": "jugaad-lab",
@@ -1021,7 +1022,7 @@
       "context_md": "context/jugaad-lab.md",
       "context_json": "context/jugaad-lab.json",
       "context_md_sha256": "dc931bd60c01bd2be7d8209e446192c2da0ea9a99e2863a730dd77eaaa5adfcf",
-      "context_json_sha256": "66aa8d91ade62895fc6b32b729508864576630f66d2102d036bc2eb5dfd59682"
+      "context_json_sha256": "378bb0f87b9e2af6c888366fc85212a94d90d0db66af234d0449e13b15471b07"
     }
   ]
 }

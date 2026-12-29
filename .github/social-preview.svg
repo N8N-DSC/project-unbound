@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="PROJECT: UNBOUND — Build beyond the obvious. N8N-DSC.">
+  <defs>
+    <radialGradient id="eclipseGlow" cx="76%" cy="50%" r="34%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#a1a1aa" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#050505" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="gridDots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#3a3a42" fill-opacity="0.48"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="640" fill="#050505"/>
+  <rect width="1280" height="640" fill="url(#gridDots)" opacity="0.55"/>
+  <rect width="1280" height="640" fill="url(#eclipseGlow)"/>
+  <rect x="28" y="28" width="1224" height="584" rx="18" fill="none" stroke="#292929" stroke-width="1.5"/>
+
+  <!-- Eclipse Geometry -->
+  <circle cx="965" cy="316" r="196" fill="none" stroke="#292929" stroke-width="1.2" stroke-dasharray="5 8"/>
+  <circle cx="965" cy="316" r="142" fill="#050505" stroke="#f4f4f5" stroke-width="2"/>
+  <path d="M 845 240 A 142 142 0 0 1 1090 250" fill="none" stroke="#ffffff" stroke-width="3.2"/>
+  <path d="M 790 366 A 210 210 0 0 0 1138 386" fill="none" stroke="#52525b" stroke-width="1.2"/>
+
+  <!-- Reticle -->
+  <g stroke="#71717a" stroke-width="1.2">
+    <line x1="726" y1="120" x2="750" y2="120"/>
+    <line x1="738" y1="108" x2="738" y2="132"/>
+  </g>
+
+  <!-- Brand & Typography -->
+  <text x="86" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#b4b4bd" letter-spacing="4">[  N8N-DSC  &#183;  OPEN ECOSYSTEM  ]</text>
+  <text x="84" y="268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="94" font-weight="700" fill="#ffffff" letter-spacing="6">UNBOUND</text>
+  <rect x="572" y="252" width="44" height="9" fill="#f4f4f5"/>
+  <text x="86" y="330" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="28" fill="#f4f4f5" letter-spacing="0.6">Build beyond the obvious.</text>
+  <text x="86" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="21" fill="#a1a1aa">Open, automation-first multi-project engineering platform.</text>
+  <text x="86" y="434" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="21" fill="#a1a1aa">Four-layer architecture &#183; 17 projects &#183; Zero-cost target.</text>
+
+  <!-- Bottom Metadata Strip -->
+  <line x1="86" y1="518" x2="1194" y2="518" stroke="#292929" stroke-width="1"/>
+  <text x="86" y="560" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#d4d4d8" letter-spacing="1.8">SPDX: MIT   &#183;   DCO v1.1   &#183;   ZERO RUNTIME DEPS   &#183;   HUMAN-REVIEWED</text>
+  <text x="1194" y="560" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#71717a" letter-spacing="1">N8N-DSC/project-unbound</text>
+</svg>

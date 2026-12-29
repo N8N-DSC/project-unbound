@@ -137,7 +137,7 @@ function layout({ title, subtitle, body, rootRel = '' }) {
 </div></header>
 <main id="main" class="wrap">${body}</main>
 <footer class="wrap">
-  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Licence: <a href="https://github.com/N8N-DSC/project-unbound/blob/main/LICENSE" rel="noopener">MIT</a> · Contributions: <a href="https://github.com/N8N-DSC/project-unbound/blob/main/DCO" rel="noopener">DCO v1.1</a> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
   Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-ds-community.netlify.app</code>.
 </footer>
 </body>
@@ -172,6 +172,7 @@ export function buildCatalogue() {
       schema_version: '1.0.0',
       organisation: 'N8N-DSC',
       initiative: 'PROJECT: UNBOUND',
+      license: 'MIT',
       registry_version: data.registry_version,
       registry_hash: registryHash,
       exported_at: data.updated_at,
@@ -309,6 +310,7 @@ ${cardsHtml}
   fs.writeFileSync(path.join(outDir, 'projects.json'), JSON.stringify({
     organisation: 'N8N-DSC',
     initiative: 'PROJECT: UNBOUND',
+    license: 'MIT',
     registry_version: data.registry_version,
     registry_sha256: registryHash,
     updated_at: data.updated_at,
@@ -320,6 +322,7 @@ ${cardsHtml}
   fs.writeFileSync(path.join(outDir, 'feed.json'), JSON.stringify({
     version: 'https://jsonfeed.org/version/1.1',
     title: 'PROJECT: UNBOUND — Public Registry Feed (N8N-DSC)',
+    license: 'MIT',
     home_page_url: 'https://github.com/N8N-DSC/project-unbound',
     description: 'Canonical registry status feed (zero fabricated activity).',
     items: publicProjects.map((p) => ({

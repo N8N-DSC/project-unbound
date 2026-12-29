@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const ROOT = 'C:/Users/Mrityunjai/.gemini/antigravity/scratch/project-unbound';
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const CHILD = path.join(ROOT, 'audit', 'post-hardening', 'worker_child.mjs');
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 

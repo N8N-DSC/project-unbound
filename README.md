@@ -15,10 +15,24 @@ PROJECT: UNBOUND is an open, automation-first, **₹0/month** multi-project engi
 
 - **Runtime Target (ADR-0002, Active Cloud Deployment):** Cloudflare Workers + D1 (`APAC/SIN`, `project-unbound-db`, 48 tables) + Workers Static Assets + Cron Triggers (`*/15 * * * *`) — **zero personal-PC dependency**.
 - **Local / Historical Compatibility (ADR-0001):** Node.js 24 + SQLite (`node:sqlite`, zero runtime npm dependencies). Both ADRs are preserved intact.
-- **Launch Gate Status:** **Gate 0 `OPEN`** (technical implementation complete; human sign-offs `G0-H1`–`G0-H5` deferred until the single final human validation stage). See [docs/LAUNCH_GATE_STATUS.md](docs/LAUNCH_GATE_STATUS.md).
+- **Repository Visibility:** **`PRIVATE`** (do not change visibility until final human validation & explicit release authorisation).
+- **Launch Gate Status:** **Gate 0 `OPEN`** (technical implementation complete; human sign-offs `G0-H1`–`G0-H5` deferred until final human validation). See [docs/LAUNCH_GATE_STATUS.md](docs/LAUNCH_GATE_STATUS.md) and [docs/PUBLIC_RELEASE_READINESS.md](docs/PUBLIC_RELEASE_READINESS.md).
 - **Project Repositories Created:** **0 of 17** (none created prematurely; `fine-print-assassin` is **not** activated).
 - **Uploads:** `UPLOADS_ENABLED=false` enforced until a secure, card-free storage backend is approved (`GAP-009`).
 - **AI:** `AI_ENABLED=false` on Workers Free; optional HTTP adapters (`Gemini`, `Groq`, `Cloudflare Workers AI`, dev-only `NVIDIA NIM`) never gate core workflows and never approve/merge PRs.
+
+### Honest Component Readiness Summary
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Registry, 17 `v1.0.0` specs & catalogue | **Implemented & Verified** | `npm run validate:registry`, `catalogue/`, `public/data/projects-detail.json` |
+| API, auth, RBAC, claims, merge safeguards | **Implemented & Verified** | Tested locally (`npm test`) and synthetic live rehearsal on `workers.dev` |
+| `MIT` licence, `DCO v1.1` & secret-history scanner | **Implemented & Verified** | `LICENSE`, `DCO`, `scripts/{check-license,verify-dco,scan-secrets}.js` |
+| GitHub Actions CI & DCO PR workflows | **Implemented (Not Yet Verified Remotely)** | `.github/workflows/{ci,dco}.yml` SHA-pinned; awaits first remote PR run |
+| GitHub D1 backup & 6h health workflow | **Implemented & Verified** | `.github/workflows/d1-backup-and-health.yml` (move backups private before public flip) |
+| Branch rulesets on `main` & external DCO App | **Externally Unconfigured** | Rulesets blocked (`403`) on GitHub Free while private; repo-owned DCO workflow used |
+| `public/assets/*.webp` provenance & copyright holder | **Deferred for Final Human Validation** | Rights-holder confirmation required — see [docs/LICENSING_AND_COPYRIGHT.md](docs/LICENSING_AND_COPYRIGHT.md) |
+| `N8N-DSC/.github` profile, topics & 17 project repos | **Not Implemented (Gated)** | Awaiting Gate 0 closure & explicit authorisation |
 
 ---
 
@@ -144,12 +158,16 @@ All 17 original concepts remain distinct with `v1.0.0` draft specifications in [
 ## Quick Start (Local Development)
 
 ```powershell
-npm run validate:registry   # Validate canonical 17-project registry
-npm run build:catalogue     # Generate public GitHub Pages catalogue/
-npm run quality             # Syntax + registry + spec_path + secret scan
-npm test                    # Run all automated Node tests
-npm run seed                # Seed local SQLite database
-npm start                   # Serve locally on http://127.0.0.1:8787
+npm run validate:registry     # Validate canonical 17-project registry
+npm run build:catalogue       # Generate public GitHub Pages catalogue/
+npm run build:project-data    # Generate public/data/projects-detail.json
+npm run quality               # Syntax + registry + spec_path + secret scan
+npm run check:license         # Verify MIT text, DCO v1.1 & metadata consistency
+npm run scan:secrets          # Scan tracked files for secrets / forbidden files
+npm run scan:secrets:history  # Scan full Git history for secrets / forbidden files
+npm test                      # Run all automated Node tests
+npm run seed                  # Seed local SQLite database
+npm start                     # Serve locally on http://127.0.0.1:8787
 ```
 
 Environment configuration templates: [`.env.example`](.env.example), [`.env.pilot.example`](.env.pilot.example). **Never commit `.env`, `.env.pilot`, `*.pem`, `*.enc`, or `data/*.db`.**
@@ -161,6 +179,7 @@ Environment configuration templates: [`.env.example`](.env.example), [`.env.pilo
 - **Architecture & Contracts:** [docs/FOUR_LAYER_ARCHITECTURE.md](docs/FOUR_LAYER_ARCHITECTURE.md) · [docs/API_REFERENCE.md](docs/API_REFERENCE.md) · [docs/GITHUB_ORG_AND_REPO_STANDARDS.md](docs/GITHUB_ORG_AND_REPO_STANDARDS.md) · [docs/SOURCE_OF_TRUTH_MATRIX.md](docs/SOURCE_OF_TRUTH_MATRIX.md)
 - **Decisions & Reports:** [docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md) (ADR-0001) · [docs/ADR-0002_CLOUDFLARE_MIGRATION_DESIGN.md](docs/ADR-0002_CLOUDFLARE_MIGRATION_DESIGN.md) · [docs/FINAL_UNBOUND_IMPLEMENTATION_REPORT.md](docs/FINAL_UNBOUND_IMPLEMENTATION_REPORT.md)
 - **Security, Privacy & Cost:** [SECURITY.md](SECURITY.md) · [docs/SYSTEM_THREAT_MODEL.md](docs/SYSTEM_THREAT_MODEL.md) · [docs/PRIVACY_AND_DPDP_REVIEW.md](docs/PRIVACY_AND_DPDP_REVIEW.md) · [docs/INFRASTRUCTURE_COST_REGISTER.md](docs/INFRASTRUCTURE_COST_REGISTER.md) · [docs/FREE_TIER_LIMITS.md](docs/FREE_TIER_LIMITS.md)
+- **Licensing, DCO & Public Release:** [LICENSE](LICENSE) (`MIT`) · [DCO](DCO) (`v1.1`) · [docs/LICENSING_AND_COPYRIGHT.md](docs/LICENSING_AND_COPYRIGHT.md) · [docs/DCO_CONTRIBUTION_PROCESS.md](docs/DCO_CONTRIBUTION_PROCESS.md) · [docs/INTELLECTUAL_PROPERTY_AND_STEWARDSHIP_POLICY.md](docs/INTELLECTUAL_PROPERTY_AND_STEWARDSHIP_POLICY.md) · [docs/PUBLIC_RELEASE_SECURITY_AUDIT.md](docs/PUBLIC_RELEASE_SECURITY_AUDIT.md) · [docs/PUBLIC_RELEASE_READINESS.md](docs/PUBLIC_RELEASE_READINESS.md)
 - **Contributing & Governance:** [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [docs/GOVERNANCE_AND_POLICIES.md](docs/GOVERNANCE_AND_POLICIES.md) · [docs/LAUNCH_GATE_STATUS.md](docs/LAUNCH_GATE_STATUS.md)
 
 | Directory | Purpose |
@@ -181,4 +200,6 @@ Environment configuration templates: [`.env.example`](.env.example), [`.env.pilo
 
 ## License & Attribution
 
-Draft **MIT License** ([LICENSE](LICENSE)) and **DCO** contribution model ([CONTRIBUTING.md](CONTRIBUTING.md)) — pending Gate 0 final human sign-off (`G0-H4`). Contributions are credited across code, research, design, documentation, testing, review, mentoring, maintenance, bug reporting, incident response, architecture, and data preparation — never commit count alone.
+Licensed under the **MIT License** ([LICENSE](LICENSE), `SPDX-License-Identifier: MIT`) with contributor certification via **Developer Certificate of Origin Version 1.1** ([DCO](DCO), `git commit -s` — see [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/DCO_CONTRIBUTION_PROCESS.md](docs/DCO_CONTRIBUTION_PROCESS.md)). Contributors retain copyright in their original work unless a separate valid written agreement states otherwise; see [docs/INTELLECTUAL_PROPERTY_AND_STEWARDSHIP_POLICY.md](docs/INTELLECTUAL_PROPERTY_AND_STEWARDSHIP_POLICY.md). Rights-holder confirmation of existing ownership and Gate 0 final human sign-off (`G0-H4`) remain pending before public release.
+
+Contributions are credited across engineering, research, data preparation, design, testing, documentation, reviews, mentoring, maintenance, bug reporting, architecture, and community support — never commit count alone.

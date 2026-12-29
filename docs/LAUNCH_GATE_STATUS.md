@@ -1,9 +1,8 @@
 # LAUNCH GATE STATUS (PHASES 10–12) — PROJECT: UNBOUND
 
-**Date:** 2026-12-29
+**Date:** 2026-12-30 (IST)
 **Live Org Cloud URL:** `https://project-unbound.project-unbound.workers.dev` (account: `n8ndatasciencecommunityevents@gmail.com`)
-**Worker Version Verified:** `dafd3a21-2e58-47cd-8540-d1d9531f35b3` (`115.31 KiB / gzip 27.37 KiB`, full API parity via `cloudflare/parity-routes.js`)
-**Overall Verdict:** **`TECHNICALLY READY — BLOCKED ON GATE 0 HUMAN SIGN-OFFS & REAL 14-DAY HUMAN PILOT`**
+**Overall Verdict:** **`GATE 0 OPEN — TECHNICALLY VERIFIED (50/50 TESTS + LIVE E2E); BLOCKED ON MISSING HUMAN/RIGHTS/PRIVACY EVIDENCE`** (see [`../GATE0_FINAL_CLOSURE_REPORT.md`](../GATE0_FINAL_CLOSURE_REPORT.md))
 
 ---
 
@@ -34,8 +33,8 @@ Run against the **live org Worker + remote D1** (all synthetic rows deleted afte
 
 | Gate | Requirement Summary | Technical State | Human / External Blocker | Gate Status |
 |---|---|---|---|---|
-| **A — Governance** | Open participation, scoped roles, IP/licence, DPDP, disputes | Drafts published (`LICENSE`, `CONTRIBUTING.md`, `PRIVACY_AND_DPDP_REVIEW.md`) | `G0-H2` (5 named owners), `G0-H3` (qualified DPDP review), `G0-H4` (formal licence/DCO approval) | **`BLOCKED (HUMAN)`** |
-| **B — Security** | Threat model, auth, authz, minimal GitHub App, webhook HMAC, uploads gate | Verified live (`PBKDF2 100k`, `401` forged webhook, `403` self-approve/spoof, `503 UPLOADS_DISABLED`, CSP/`nosniff`, static XSS clean) | `G0-H1` (2FA + recovery codes on `n8n-dsc-admin`), `G0-H5` (formal upload policy sign-off) | **`TECHNICALLY READY / SIGN-OFF PENDING`** |
+| **A — Governance** | Open participation, scoped roles, IP/licence, DPDP, disputes | `MIT` + `DCO v1.1` + contributor copyright notice (`LICENSE`) + stewardship policy live in repo | `G0-H2` (5 owner names/acceptances), `G0-H3` (located privacy approval record), `IP-2` (30 commits), `IP-3` (6 WebP assets) | **`BLOCKED (EVIDENCE MISSING)`** |
+| **B — Security** | Threat model, auth, authz, minimal GitHub App, webhook HMAC, uploads gate, backup guard | Verified live (`401` forged webhook, `uploadsEnabled: false`, fail-closed local router, 2FA filter `[]`, private-repo backup guard, `50/50` tests, `0` secret history hits) | Tighten org settings (`two_factor_requirement_enabled: true`, disable member visibility/repo-creation); verify offline `.pem` custody (`G0-H1`); written `G0-H5` acceptance | **`TECHNICALLY VERIFIED / ORG HARDENING & SIGN-OFF PENDING`** |
 | **C — Reliability** | D1 migrations, replay dedup, crash recovery, independent encrypted backup + restore | Verified live (`47` tables, `staleMs` recovery, GitHub Actions **`d1-backup-and-health` all green**) | None | **`VERIFIED`** |
 | **D — Collaboration** | Concurrent claims, overlaps, ADRs, PR reviews/overlaps, attribution, leave history | Verified live (`[409,201,409,409,409]`, overlaps, ADR self-approve `403`, full parity deployed) | Real human PR merge/conflict drill in Phase 10 pilot | **`AUTOMATED VERIFIED / PILOT PENDING`** |
 | **E — Operations** | Independent hosting, monitoring, Cron (`*/15`), quotas, runbooks | Live on org Cloudflare (`₹0/mo`, zero PC dependency), 6h health check green, quota shedding implemented | Assign named incident commander (`G0-H2`); custom Brevo SPF/DKIM domain before public launch | **`TECHNICALLY READY / OWNER PENDING`** |
@@ -49,4 +48,4 @@ Run against the **live org Worker + remote D1** (all synthetic rows deleted afte
 - Author & review full v1.0 specs for the remaining 16/17 projects (`GAP-007`) only as they queue for activation.
 - Switch Brevo `EMAIL_FROM` from `@gmail.com` to a custom domain with SPF/DKIM verified.
 - Higher-scale load test (100+ concurrent sessions, webhook bursts) when preparing for public launch.
-- Delete old temporary Worker/D1 (`flux-mj.workers.dev` / `f1cd2784-...`) from personal Cloudflare account if not already removed.
+- Delete old temporary Worker/D1 (`<redacted-personal-worker>`) from personal Cloudflare account if not already removed.

@@ -790,10 +790,10 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
       if (method === 'GET' && uploadMatch) {
         const user = requireAuth(db, request, sessionSecret);
         requireActiveProjectMember(db, user.id, uploadMatch[1]);
-        return json({ uploadsEnabled: String(config.UPLOADS_ENABLED ?? 'true') !== 'false', items: listProjectUploads(db, uploadMatch[1]) });
+        return json({ uploadsEnabled: String(config.UPLOADS_ENABLED ?? 'false') === 'true', items: listProjectUploads(db, uploadMatch[1]) });
       }
       if (method === 'POST' && uploadMatch) {
-        if (String(config.UPLOADS_ENABLED ?? 'true') === 'false') {
+        if (String(config.UPLOADS_ENABLED ?? 'false') !== 'true') {
           throw new AppError(503, 'UPLOADS_DISABLED', 'Arbitrary file uploads are disabled until secure, card-free storage is approved (GAP-009).');
         }
         checkSqlRateLimit(db, { key: clientKey(request, 'upload', meta, config), max: Number(config.UPLOAD_RATE_LIMIT ?? 20) });
@@ -1035,7 +1035,7 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
           },
           rateLimitBuckets: db.get('SELECT COUNT(*) AS c FROM rate_limit_buckets;').c,
           quotas: getDailyQuotaSnapshot(db),
-          uploadsEnabled: String(config.UPLOADS_ENABLED ?? 'true') !== 'false',
+          uploadsEnabled: String(config.UPLOADS_ENABLED ?? 'false') === 'true',
           openIncidents: db.get(`SELECT COUNT(*) AS c FROM incidents WHERE state NOT IN ('RESOLVED','FALSE_POSITIVE')`).c,
         });
       }

@@ -1,0 +1,34 @@
+# Repository-owned Developer Certificate of Origin (DCO v1.1) PR check.
+# Cost: ₹0/month. Least privilege: contents: read, pull-requests: read.
+# Third-party actions are pinned to verified immutable commit SHAs.
+name: dco
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: dco-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: dco
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify DCO v1.1 Signed-off-by on every PR commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/verify-dco.js --range "${BASE_SHA}..${HEAD_SHA}" --ignore-merges

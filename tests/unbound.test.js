@@ -370,7 +370,7 @@ test('HTTP API regressions: expired force-release, attribution spoof, anon expor
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'unbound-api-'));
   const db = freshDb();
   try {
-    const handle = createApiHandler({ db, rootDir: ROOT, config: { SESSION_SECRET: SECRET, UPLOADS_DIR: tmp } });
+    const handle = createApiHandler({ db, rootDir: ROOT, config: { SESSION_SECRET: SECRET, UPLOADS_DIR: tmp, UPLOADS_ENABLED: 'true' } });
     const req = (url, opts = {}) => handle(new Request(`http://localhost${url}`, opts));
 
     // Anon GET /export does NOT write DB rows
