@@ -47,8 +47,13 @@ add(env.NODE_ENV === 'production' ? 'PASS' : 'WARN', 'NODE_ENV', env.NODE_ENV ||
 add(env.TRUST_PROXY === 'true' ? 'WARN' : 'PASS', 'TRUST_PROXY', env.TRUST_PROXY === 'true' ? 'true — ensure trusted reverse proxy!' : 'false (uses socket IP)');
 add(env.EMAIL_PROVIDER && env.EMAIL_PROVIDER !== 'none' ? 'PASS' : 'WARN', 'EMAIL_PROVIDER', env.EMAIL_PROVIDER && env.EMAIL_PROVIDER !== 'none' ? env.EMAIL_PROVIDER : 'none (in-app deferred only; GAP-010)');
 add(env.GITHUB_APP_ID && env.GITHUB_APP_INSTALLATION_ID ? 'PASS' : 'WARN', 'GitHub App IDs', env.GITHUB_APP_ID && env.GITHUB_APP_INSTALLATION_ID ? 'configured' : 'missing');
-const keyOutsideRepo = env.GITHUB_APP_PRIVATE_KEY_PATH && path.relative(root, path.resolve(root, env.GITHUB_APP_PRIVATE_KEY_PATH)).startsWith('..');
-add(keyOutsideRepo ? 'PASS' : 'WARN', 'Private Key Path', env.GITHUB_APP_PRIVATE_KEY_PATH ? (keyOutsideRepo ? 'set outside repo' : 'inside repo — move outside!') : 'unset');
+const resolvedKey = env.GITHUB_APP_PRIVATE_KEY_PATH ? path.resolve(root, env.GITHUB_APP_PRIVATE_KEY_PATH) : '';
+const keyOutsideRepo = Boolean(resolvedKey) && path.relative(root, resolvedKey).startsWith('..');
+let keyExists = 'unchecked';
+if (resolvedKey) {
+  try { keyExists = fs.existsSync(resolvedKey) ? 'exists' : 'missing'; } catch { keyExists = 'unreadable'; }
+}
+add(keyOutsideRepo && keyExists === 'exists' ? 'PASS' : 'WARN', 'Private Key File', resolvedKey ? `${keyOutsideRepo ? 'outside repo' : 'INSIDE repo'}, file=${keyExists} (offline backup NOT verifiable by script)` : 'unset');
 add(env.GITHUB_OAUTH_CLIENT_ID && env.GITHUB_OAUTH_CLIENT_SECRET ? 'PASS' : 'WARN', 'GitHub OAuth', env.GITHUB_OAUTH_CLIENT_ID && env.GITHUB_OAUTH_CLIENT_SECRET ? 'configured' : 'not configured (optional until hosted callback exists)');
 
 // 4. Pilot manual human gates reminder
@@ -59,5 +64,6 @@ for (const c of checks) {
   console.log(`[${c.status.padEnd(11)}] ${c.item.padEnd(24)} ${c.detail}`);
 }
 const blocked = checks.filter((c) => c.status === 'BLOCKED').length;
-console.log(`\nSummary: ${blocked} technical BLOCKER(s), ${checks.filter((c) => c.status === 'WARN').length} warning(s), 1 manual Gate 0 sign-off.\n`);
+console.log(`\nSummary: ${blocked} technical BLOCKER(s), ${checks.filter((c) => c.status === 'WARN').length} warning(s), 1 manual Gate 0 sign-off.`);
+console.log('Note: Automated preflight checks configuration only — it does NOT verify offline backups, live email delivery, or Gate 0 human sign-offs.\n');
 process.exit(blocked > 0 ? 1 : 0);
