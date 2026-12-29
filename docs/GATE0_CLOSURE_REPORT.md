@@ -37,10 +37,10 @@
 | ID | Requirement | Current State | Status | Decision / Action |
 |---|---|---|---|---|
 | G0-H1 | **2FA & offline recovery codes** on `n8n-dsc-admin` | Unconfirmed by N8N-DSC owner | **OPEN** | Confirm authenticator/hardware 2FA enabled + recovery codes stored offline. |
-| G0-H2 | **Named human owners (`GAP-004`)** | Unassigned | **OPEN** | Fill in §4 below: Pilot Lead, Backup Maintainer, Security Maintainer, Privacy/Grievance Owner, Incident Commander. |
-| G0-H3 | **Indian DPDP Act review (`GAP-005`)** | Not reviewed | **OPEN** | Complete formal review for pilot participant emails/profiles/contributions (purpose, consent notice, retention, deletion/pseudonymisation, grievance contact, minors policy). |
-| G0-H4 | **Repository licence & DCO/CLA (`GAP-006`)** | Unconfirmed | **OPEN** | Approve default licence (`MIT` or `Apache-2.0`) and contributor model (`DCO` vs. `CLA`). |
-| G0-H5 | **Upload security / AV policy (`GAP-009`)** | No AV scanner on ₹0/month host; pure-Node JPEG/PNG metadata strip + full-buffer text scan exist | **OPEN** | Formally decide: disable/restrict real-world file uploads for the pilot (synthetic text-only fixtures only) **or** approve an isolated scanner before allowing uploads. |
+| G0-H2 | **Named human owners (`GAP-004`)** | Unassigned (no names invented; pending N8N-DSC appointment) | **OPEN** | Fill in §4 below: Pilot Lead, Backup Maintainer, Security Maintainer, Privacy/Grievance Owner, Incident Commander. |
+| G0-H3 | **Indian DPDP Act review (`GAP-005`)** | Draft prepared at [PRIVACY_AND_DPDP_REVIEW.md](PRIVACY_AND_DPDP_REVIEW.md) (**not legal advice**) | **OPEN (draft ready)** | Complete qualified legal/privacy review covering consent, minors, retention, deletion/pseudonymisation, and grievance officer. |
+| G0-H4 | **Repository licence & DCO/CLA (`GAP-006`)** | Draft [LICENSE](../LICENSE) (MIT, matching `package.json`) and [CONTRIBUTING.md](../CONTRIBUTING.md) (DCO) added | **OPEN (draft ready)** | Formally approve licence (`MIT` or `Apache-2.0`) and contributor model (`DCO` vs. `CLA`). |
+| G0-H5 | **Upload security / AV policy (`GAP-009`)** | **Technically enforced live:** `UPLOADS_ENABLED=false` on Cloudflare Workers (`401` unauth / `503 UPLOADS_DISABLED` authed) and in `.env.pilot` | **ENFORCED TECHNICALLY — SIGN-OFF PENDING** | Confirm keeping arbitrary uploads disabled until secure, card-free storage/scanning is approved. |
 
 ### C. Verified Independent Org Cloud Stack & Remaining Caveats
 - **Independent Org Cloud (ADR-0002, zero personal-PC dependency):** **`https://project-unbound.project-unbound.workers.dev`** under `n8ndatasciencecommunityevents@gmail.com` (`e2a90f88cf30d17ad90bc964791f9f3d`) + D1 `project-unbound-db` (`570573b0-4a2e-445e-9e9d-55a8f856bf80`, `APAC/SIN`, `47` tables, `17` projects, `88` modules). Tailscale Funnel (`mj.tail6ae32a.ts.net`) is **OFF** and local PC daemon is stopped.
