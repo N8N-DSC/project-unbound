@@ -1,10 +1,10 @@
 /**
- * Subtle, interactive 60fps monochrome Canvas 2D layer for the Hero Eclipse banner.
- * Adds breathing eclipse corona light + mouse-reactive flowing particle wave dots.
- * Honors prefers-reduced-motion and pauses when tab is hidden. Zero dependencies.
+ * Lightweight, mouse-reactive Canvas 2D layer for the Hero Eclipse banner.
+ * Automatically pauses when Home view is hidden or tab is inactive (zero drag on other pages).
+ * Honors prefers-reduced-motion. Zero external dependencies.
  */
 export function mountHeroFx(canvas) {
-  if (!canvas || !canvas.getContext) return () => {};
+  if (!canvas || !canvas.getContext) return { pause() {}, resume() {}, destroy() {} };
   const ctx = canvas.getContext('2d');
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -12,11 +12,14 @@ export function mountHeroFx(canvas) {
   let h = 0;
   let raf = 0;
   let t = 0;
+  let running = false;
+  let destroyed = false;
   const mouse = { x: -9999, y: -9999, active: false };
 
   const resize = () => {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.parentElement?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // Cap DPR at 1.5 for silky perf
     w = Math.max(320, Math.floor(rect.width));
     h = Math.max(220, Math.floor(rect.height));
     canvas.width = w * dpr;
@@ -37,9 +40,10 @@ export function mountHeroFx(canvas) {
   host.addEventListener('pointermove', onMove, { passive: true });
   host.addEventListener('pointerleave', onLeave, { passive: true });
   window.addEventListener('resize', resize, { passive: true });
-  resize();
 
   const drawFrame = () => {
+    if (!w || !h) resize();
+    if (!w || !h) return;
     ctx.clearRect(0, 0, w, h);
 
     // 1. Subtle breathing solar corona light around right-side eclipse ring
@@ -58,7 +62,6 @@ export function mountHeroFx(canvas) {
 
     // Sweeping shimmer arc orbiting the eclipse rim
     const ang = t * 0.42;
-    ctx.save();
     ctx.strokeStyle = `rgba(255,255,255,${(0.45 * pulse).toFixed(3)})`;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -69,13 +72,12 @@ export function mountHeroFx(canvas) {
     ctx.beginPath();
     ctx.arc(ex, ey, er * 1.03, ang + Math.PI, ang + Math.PI * 1.24);
     ctx.stroke();
-    ctx.restore();
 
-    // 2. Interactive flowing white-dot topographic waves across bottom half
-    const rows = 9;
-    const cols = Math.max(36, Math.floor(w / 18));
+    // 2. Interactive flowing white-dot topographic waves (optimized stride for 60fps)
+    const rows = 7;
+    const cols = Math.max(28, Math.floor(w / 24));
     for (let r = 0; r < rows; r += 1) {
-      const baseY = h * 0.62 + r * (h * 0.045);
+      const baseY = h * 0.63 + r * (h * 0.054);
       const rowPhase = r * 0.55;
       for (let c = 0; c < cols; c += 1) {
         const nx = c / (cols - 1);
@@ -85,39 +87,61 @@ export function mountHeroFx(canvas) {
 
         let y = baseY
           + Math.sin(nx * 9.5 + t * 0.9 + rowPhase) * (10 + r * 1.2)
-          + Math.cos(nx * 17 - t * 0.55 + rowPhase * 0.7) * 4.5;
+          + Math.cos(nx * 17 - t * 0.55 + rowPhase * 0.7) * 4.2;
 
         let boost = 0;
         if (mouse.active) {
           const dx = x - mouse.x;
           const dy = y - mouse.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 130) {
-            const k = (1 - dist / 130);
+          const distSq = dx * dx + dy * dy;
+          if (distSq < 16900) {
+            const k = 1 - Math.sqrt(distSq) / 130;
             y -= k * k * 18;
             boost = k;
           }
         }
-        const alpha = Math.min(0.95, fadeX * (0.26 + (r / rows) * 0.25 + boost * 0.55));
-        const rad = 0.9 + (r / rows) * 0.65 + boost * 1.4;
+        const alpha = Math.min(0.95, fadeX * (0.28 + (r / rows) * 0.24 + boost * 0.52));
+        const rad = 0.95 + (r / rows) * 0.6 + boost * 1.35;
         ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(x, y, rad, 0, Math.PI * 2);
         ctx.fill();
       }
     }
-
-    if (!reduced && !document.hidden) {
-      t += 0.016;
-      raf = window.requestAnimationFrame(drawFrame);
-    }
   };
 
-  drawFrame();
-  return () => {
+  const tick = () => {
+    if (!running || destroyed || document.hidden) { running = false; return; }
+    drawFrame();
+    t += 0.016;
+    raf = window.requestAnimationFrame(tick);
+  };
+
+  const resume = () => {
+    if (destroyed) return;
+    resize();
+    if (reduced) { drawFrame(); return; }
+    if (!running) { running = true; raf = window.requestAnimationFrame(tick); }
+  };
+  const pause = () => {
+    running = false;
     window.cancelAnimationFrame(raf);
-    host.removeEventListener('pointermove', onMove);
-    host.removeEventListener('pointerleave', onLeave);
-    window.removeEventListener('resize', resize);
+  };
+  const onVis = () => { if (document.hidden) pause(); else if (!canvas.closest('#view-home')?.classList.contains('hidden')) resume(); };
+  document.addEventListener('visibilitychange', onVis);
+
+  resize();
+  resume();
+  return {
+    pause,
+    resume,
+    destroy() {
+      destroyed = true;
+      pause();
+      document.removeEventListener('visibilitychange', onVis);
+      host.removeEventListener('pointermove', onMove);
+      host.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('resize', resize);
+    },
   };
 }

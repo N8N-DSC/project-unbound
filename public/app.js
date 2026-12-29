@@ -19,10 +19,14 @@ const state = {
   pendingVerifyToken: '',
   pendingResetToken: '',
   pendingMagicToken: '',
+  pendingGhCode: '',
+  pendingGhState: '',
+  contribFilter: 'ALL',
+  cache: { proposals: null, showcase: null, prs: null },
   lastTriggerProjectId: null,
   ghOAuthConfigured: false,
   journeyTab: 'discover',
-  heroUnmount: null,
+  heroFx: null,
 };
 
 const ROLE_ORDER = ['VISITOR', 'CONTRIBUTOR', 'TRUSTED_CONTRIBUTOR', 'MODULE_COORDINATOR', 'REVIEWER', 'PROJECT_LEAD', 'MAINTAINER', 'ORG_ADMIN'];
@@ -145,7 +149,7 @@ function renderUnifiedProjectCard(p, { showJoin = false, showLeave = false } = {
     <article class="feat-card">
       <button type="button" data-open="${esc(p.id)}" style="display:flex;flex-direction:column;flex:1;text-align:left;width:100%;">
         <div class="feat-art">
-          <img src="${vis.img}" alt="" loading="lazy" />
+          <img src="${vis.img}" alt="" loading="lazy" decoding="async" />
           <div class="feat-art-scrim"></div>
           <div class="feat-badge-row">
             <span class="feat-icon-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">${vis.icon}</svg></span>
@@ -183,6 +187,12 @@ function navigate(target) {
   document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
   document.getElementById(`view-${target}`)?.classList.remove('hidden');
   document.querySelectorAll('[data-nav]').forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === target));
+
+  // Pause hero animation canvas whenever away from Home (zero lag on other pages!)
+  if (state.heroFx) {
+    if (target === 'home') state.heroFx.resume();
+    else state.heroFx.pause();
+  }
 
   if (target === 'home') renderHome();
   if (target === 'discover') renderChordGraph(document.getElementById('chord-map-host'), state.projects, openProjectDetail);
@@ -256,8 +266,10 @@ async function loadMe() {
 
 // ── HOME ──────────────────────────────────────────────────────────────
 function renderHome() {
-  if (!state.heroUnmount) {
-    state.heroUnmount = mountHeroFx(document.getElementById('hero-fx'));
+  if (!state.heroFx) {
+    state.heroFx = mountHeroFx(document.getElementById('hero-fx'));
+  } else {
+    state.heroFx.resume();
   }
   const totalContribs = state.projects.reduce((s, p) => s + Number(p.contributions_count || 0), 0) || (state.me?.contributions?.length || 0);
   document.getElementById('stat-projects').textContent = String(state.health?.counts?.projects ?? state.projects.length ?? '--');
@@ -359,68 +371,75 @@ const JOURNEY_STEPS = {
 
 async function renderCommunityView() {
   const el = document.getElementById('community-content');
+  const paint = (actItems, propItems, shwItems) => {
+    const j = JOURNEY_STEPS[state.journeyTab] || JOURNEY_STEPS.discover;
+    el.innerHTML = `
+      <div class="comm-hero">
+        <div class="comm-hero-bg" aria-hidden="true"><img src="/assets/hero-eclipse.jpg" alt="" decoding="async" /><div class="comm-hero-scrim"></div></div>
+        <div class="comm-hero-inner">
+          <div class="hero-kicker">[&nbsp;&nbsp;N8N-DSC &middot; COMMUNITY&nbsp;&nbsp;]</div>
+          <h1>One shared vision. Many contributors.</h1>
+          <p><strong>N8N-DSC</strong> is a student-led data science &amp; open engineering community. <strong>PROJECT: UNBOUND</strong> is our home for building real, recoverable, ₹0/month software and AI/ML systems — in parallel, with transparent governance and credit for every kind of work.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn-solid-white" data-nav="projects">Explore 17 Projects &rarr;</button>
+            <button type="button" class="btn-outline" data-nav="proposals">Pitch an Idea (${propItems.length})</button>
+            <button type="button" class="btn-outline" data-nav="showcase">Showcase (${shwItems.length})</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card" style="margin-bottom:16px;">
+        <h2 class="card-section-title">How PROJECT: UNBOUND Works</h2>
+        <div class="journey-tabs" role="tablist" aria-label="Contributor journey">
+          ${Object.entries(JOURNEY_STEPS).map(([k, v]) => `<button type="button" class="j-tab ${state.journeyTab === k ? 'active' : ''}" data-jtab="${k}">${esc(v.title.split('·')[0].trim())} ${esc(k.toUpperCase())}</button>`).join('')}
+        </div>
+        <div class="safety-box" style="margin:0;">
+          <strong>${esc(j.title)}</strong>
+          <p style="margin:6px 0 10px;color:var(--fg-dim);">${esc(j.body)}</p>
+          <button type="button" class="btn-solid-white sm" data-nav="${esc(j.nav)}">${esc(j.cta)}</button>
+        </div>
+      </div>
+
+      <div class="surface-card" style="margin-bottom:16px;">
+        <h2 class="card-section-title">12 Recognized Ways to Contribute (Never Commit Count Alone)</h2>
+        <div class="credit-grid">
+          ${ALL_CONTRIB_KINDS.map((k) => `<div class="credit-tile"><i class="fp-dot" style="background:${KIND_COLORS[k]}"></i><span>${esc(k.replaceAll('_', ' '))}</span></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="home-mid-grid">
+        <div class="surface-card">
+          <h2 class="card-section-title">Student FAQ</h2>
+          <div class="faq-grid" style="margin-top:8px;">
+            <div class="faq-card"><h3>Do I need to be an expert?</h3><p>No. Start with docs, synthetic test data, UI polish, or small issues. Participation is open without competitive shortlisting.</p></div>
+            <div class="faq-card"><h3>Does it cost anything?</h3><p>₹0/month target. Free tiers only — no credit card required, no auto-billing, and AI is strictly optional.</p></div>
+            <div class="faq-card"><h3>Why are there 0 repos right now?</h3><p>We refuse to create 17 empty repos prematurely. Each repo provisions cleanly only after its spec &amp; Gate 0 review are approved.</p></div>
+            <div class="faq-card"><h3>Can AI approve my PR?</h3><p>Never. AI can give read-only suggestions, but humans approve merges, roles, and governance decisions.</p></div>
+          </div>
+        </div>
+        <div class="surface-card">
+          <h2 class="card-section-title">Live Community Activity (${actItems.length})</h2>
+          ${actItems.length ? actItems.map((a) => `<div class="activity-row"><span>${esc(a.title)}</span><span class="activity-time">${esc(relativeTime(a.timestamp))}</span></div>`).join('') : '<p class="muted-note">No public PRs, showcase items, or approved ADRs yet — zero fabricated events. Everything here pulls straight from D1.</p>'}
+        </div>
+      </div>`;
+    el.querySelectorAll('[data-nav]').forEach((b) => b.onclick = () => navigate(b.dataset.nav));
+    el.querySelectorAll('[data-jtab]').forEach((b) => b.onclick = () => {
+      state.journeyTab = b.dataset.jtab;
+      paint(state.activity, state.cache.proposals?.items || [], state.cache.showcase?.items || []);
+    });
+  };
+
+  // Paint INSTANTLY from cache, refresh silently in background (zero lag!)
+  paint(state.activity, state.cache.proposals?.items || [], state.cache.showcase?.items || []);
   const [act, props, shw] = await Promise.all([
-    api('/api/public/activity.json').catch(() => ({ items: [] })),
-    api('/api/proposals').catch(() => ({ items: [] })),
-    api('/api/showcase').catch(() => ({ items: [] })),
+    api('/api/public/activity.json').catch(() => ({ items: state.activity })),
+    api('/api/proposals').catch(() => state.cache.proposals || { items: [] }),
+    api('/api/showcase').catch(() => state.cache.showcase || { items: [] }),
   ]);
-  const j = JOURNEY_STEPS[state.journeyTab] || JOURNEY_STEPS.discover;
-
-  el.innerHTML = `
-    <div class="comm-hero">
-      <div class="comm-hero-bg" aria-hidden="true"><img src="/assets/hero-eclipse.jpg" alt="" /><div class="comm-hero-scrim"></div></div>
-      <div class="comm-hero-inner">
-        <div class="hero-kicker">[&nbsp;&nbsp;N8N-DSC &middot; COMMUNITY&nbsp;&nbsp;]</div>
-        <h1>One shared vision. Many contributors.</h1>
-        <p><strong>N8N-DSC</strong> is a student-led data science &amp; open engineering community. <strong>PROJECT: UNBOUND</strong> is our home for building real, recoverable, ₹0/month software and AI/ML systems — in parallel, with transparent governance and credit for every kind of work.</p>
-        <div class="hero-actions">
-          <button type="button" class="btn-solid-white" data-nav="projects">Explore 17 Projects &rarr;</button>
-          <button type="button" class="btn-outline" data-nav="proposals">Pitch an Idea (${(props.items || []).length})</button>
-          <button type="button" class="btn-outline" data-nav="showcase">Showcase (${(shw.items || []).length})</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="surface-card" style="margin-bottom:16px;">
-      <h2 class="card-section-title">How PROJECT: UNBOUND Works</h2>
-      <div class="journey-tabs" role="tablist" aria-label="Contributor journey">
-        ${Object.entries(JOURNEY_STEPS).map(([k, v]) => `<button type="button" class="j-tab ${state.journeyTab === k ? 'active' : ''}" data-jtab="${k}">${esc(v.title.split('·')[0].trim())} ${esc(k.toUpperCase())}</button>`).join('')}
-      </div>
-      <div class="safety-box" style="margin:0;">
-        <strong>${esc(j.title)}</strong>
-        <p style="margin:6px 0 10px;color:var(--fg-dim);">${esc(j.body)}</p>
-        <button type="button" class="btn-solid-white sm" data-nav="${esc(j.nav)}">${esc(j.cta)}</button>
-      </div>
-    </div>
-
-    <div class="surface-card" style="margin-bottom:16px;">
-      <h2 class="card-section-title">12 Recognized Ways to Contribute (Never Commit Count Alone)</h2>
-      <div class="credit-grid">
-        ${ALL_CONTRIB_KINDS.map((k) => `<div class="credit-tile"><i class="fp-dot" style="background:${KIND_COLORS[k]}"></i><span>${esc(k.replaceAll('_', ' '))}</span></div>`).join('')}
-      </div>
-    </div>
-
-    <div class="home-mid-grid">
-      <div class="surface-card">
-        <h2 class="card-section-title">Student FAQ</h2>
-        <div class="faq-grid" style="margin-top:8px;">
-          <div class="faq-card"><h3>Do I need to be an expert?</h3><p>No. Start with docs, synthetic test data, UI polish, or small issues. Participation is open without competitive shortlisting.</p></div>
-          <div class="faq-card"><h3>Does it cost anything?</h3><p>₹0/month target. Free tiers only — no credit card required, no auto-billing, and AI is strictly optional.</p></div>
-          <div class="faq-card"><h3>Why are there 0 repos right now?</h3><p>We refuse to create 17 empty repos prematurely. Each repo provisions cleanly only after its spec &amp; Gate 0 review are approved.</p></div>
-          <div class="faq-card"><h3>Can AI approve my PR?</h3><p>Never. AI can give read-only suggestions, but humans approve merges, roles, and governance decisions.</p></div>
-        </div>
-      </div>
-      <div class="surface-card">
-        <h2 class="card-section-title">Live Community Activity (${(act.items || []).length})</h2>
-        ${(act.items || []).length ? act.items.map((a) => `<div class="activity-row"><span>${esc(a.title)}</span><span class="activity-time">${esc(relativeTime(a.timestamp))}</span></div>`).join('') : '<p class="muted-note">No public PRs, showcase items, or approved ADRs yet — zero fabricated events. Everything here pulls straight from D1.</p>'}
-      </div>
-    </div>`;
-
-  el.querySelectorAll('[data-nav]').forEach((b) => b.onclick = () => navigate(b.dataset.nav));
-  el.querySelectorAll('[data-jtab]').forEach((b) => b.onclick = () => {
-    state.journeyTab = b.dataset.jtab;
-    renderCommunityView();
-  });
+  state.activity = act.items || [];
+  state.cache.proposals = props;
+  state.cache.showcase = shw;
+  if (state.view === 'community') paint(state.activity, props.items || [], shw.items || []);
 }
 
 // ── 1) MY DASHBOARD (Dedicated Command Center) ────────────────────────
@@ -556,11 +575,11 @@ async function renderDashboardPage() {
   };
 }
 
-// ── 2) MY CONTRIBUTIONS (Dedicated Heatmap, Footprint & Log Page) ─────
+// ── 2) MY CONTRIBUTIONS (Enhanced Obsidian Contribution Studio) ───────
 async function renderContributionsPage() {
   const el = document.getElementById('contributions-content');
   if (!state.me) {
-    el.innerHTML = renderSignedOutCard('My Contributions', 'Track your 26-week activity heatmap, streaks, and credit across all 12 contribution kinds.');
+    el.innerHTML = renderSignedOutCard('My Contributions', 'Track your 26-week activity heatmap, streaks, and impact across all 12 contribution kinds.');
     document.getElementById('gate-signin-btn').onclick = () => openAuthModal('magic');
     return;
   }
@@ -570,70 +589,130 @@ async function renderContributionsPage() {
     const day = String(c.created_at || '').slice(0, 10);
     if (day) dayCounts.set(day, (dayCounts.get(day) || 0) + 1);
   }
-  const cells = [];
+  // Build 26 aligned weeks (Sunday -> Saturday) with month labels
   const today = new Date();
+  const startOffset = 25 * 7 + today.getUTCDay();
+  const startDay = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - startOffset));
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthLabels = [];
+  const cells = [];
+  let prevMonth = -1;
   let streak = 0;
   let longest = 0;
   let cur = 0;
-  for (let i = 181; i >= 0; i -= 1) {
-    const d = new Date(today.getTime() - i * 86_400_000).toISOString().slice(0, 10);
-    const n = dayCounts.get(d) || 0;
-    if (n > 0) { cur += 1; longest = Math.max(longest, cur); } else { cur = 0; }
-    if (i === 0) streak = cur;
-    const lvl = n === 0 ? '' : n === 1 ? 'l1' : n === 2 ? 'l2' : n <= 4 ? 'l3' : 'l4';
-    cells.push(`<div class="hm-cell ${lvl}" title="${d}: ${n} contribution(s)"></div>`);
+
+  for (let w = 0; w < 26; w += 1) {
+    const wDate = new Date(startDay.getTime() + w * 7 * 86_400_000);
+    const m = wDate.getUTCMonth();
+    monthLabels.push(`<span>${m !== prevMonth ? monthNames[m] : ''}</span>`);
+    prevMonth = m;
+    for (let d = 0; d < 7; d += 1) {
+      const cellDate = new Date(startDay.getTime() + (w * 7 + d) * 86_400_000);
+      const iso = cellDate.toISOString().slice(0, 10);
+      const isFuture = cellDate > today;
+      const n = isFuture ? 0 : (dayCounts.get(iso) || 0);
+      if (!isFuture) {
+        if (n > 0) { cur += 1; longest = Math.max(longest, cur); } else { cur = 0; }
+        if (iso === today.toISOString().slice(0, 10)) streak = cur;
+      }
+      const lvl = n === 0 ? '' : n === 1 ? 'l1' : n === 2 ? 'l2' : n <= 4 ? 'l3' : 'l4';
+      cells.push(`<div class="hm-cell ${lvl}" style="${isFuture ? 'opacity:0.25' : ''}" title="${iso}: ${n} contribution${n === 1 ? '' : 's'}"></div>`);
+    }
   }
+
   const byKind = state.me.contributionSummary || {};
+  const maxKind = Math.max(1, ...Object.values(byKind));
   const totalKinds = Object.values(byKind).reduce((a, b) => a + b, 0) || 1;
-  const kindEntries = Object.entries(byKind).sort((a, b) => b[1] - a[1]);
+  const activeKindsCount = Object.keys(byKind).length;
   const activeMemberships = (state.me.memberships || []).filter((m) => m.state === 'ACTIVE');
+  const filteredContribs = state.contribFilter === 'ALL' ? contribs : contribs.filter((c) => c.kind === state.contribFilter);
 
   el.innerHTML = `
-    <div class="page-head row-head">
-      <div><h1>My Contributions</h1><p>Every kind of work matters — code, research, docs, tests, reviews, design, and mentoring.</p></div>
-      <span class="pill ok-pill">${contribs.length} total recorded</span>
-    </div>
-    <div class="stats-4">
-      <div class="stat-tile"><div><strong>${contribs.length}</strong><span>Total Contributions</span></div></div>
-      <div class="stat-tile"><div><strong>${streak}d</strong><span>Current Streak</span></div></div>
-      <div class="stat-tile"><div><strong>${longest}d</strong><span>Longest Streak</span></div></div>
-      <div class="stat-tile"><div><strong>${kindEntries.length}</strong><span>Kinds Active</span></div></div>
+    <div class="contrib-hero">
+      <div>
+        <div class="hero-kicker">[&nbsp;&nbsp;CONTRIBUTION STUDIO&nbsp;&nbsp;]</div>
+        <h1>My Contributions</h1>
+        <p>Verified, multi-kind credit ledger — code, research, docs, tests, design, reviews, and mentoring all count equally.</p>
+      </div>
+      <div class="head-actions">
+        <span class="pill ok-pill">✓ ${contribs.length} verified record${contribs.length === 1 ? '' : 's'}</span>
+      </div>
     </div>
 
-    <div class="surface-card heatmap-lg" style="margin-bottom:14px;">
-      <div class="section-head" style="margin-bottom:4px;"><h2>Contribution Activity (Last 26 Weeks)</h2><span class="pill">${dayCounts.size} active day(s)</span></div>
-      <div class="heatmap-grid">${cells.join('')}</div>
-      <div class="hm-foot">
-        <span>Real timestamps from your UNBOUND contribution ledger</span>
+    <div class="stats-4">
+      <div class="stat-tile kpi-accent"><div><strong>${contribs.length}</strong><span>Total Contributions</span></div></div>
+      <div class="stat-tile kpi-accent"><div><strong class="ok-txt">${streak}d</strong><span>Current Streak</span></div></div>
+      <div class="stat-tile kpi-accent neutral"><div><strong>${longest}d</strong><span>Longest Streak</span></div></div>
+      <div class="stat-tile kpi-accent neutral"><div><strong>${activeKindsCount}<span style="font-size:13px;color:var(--fg-muted)">/12</span></strong><span>Kinds Active</span></div></div>
+    </div>
+
+    <div class="surface-card" style="margin-bottom:14px;">
+      <div class="section-head" style="margin-bottom:10px;">
+        <h2>Activity Matrix (Last 26 Weeks)</h2>
+        <span class="pill">${dayCounts.size} active day${dayCounts.size === 1 ? '' : 's'}</span>
+      </div>
+      <div class="hm-wrap">
+        <div class="hm-months">${monthLabels.join('')}</div>
+        <div class="hm-body">
+          <div class="hm-days"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+          <div class="hm-cols">${cells.join('')}</div>
+        </div>
+      </div>
+      <div class="hm-foot" style="margin-top:10px;">
+        <span>Real UTC timestamps from your UNBOUND ledger</span>
         <div class="hm-legend"><span>Less</span><span class="hm-cell"></span><span class="hm-cell l1"></span><span class="hm-cell l2"></span><span class="hm-cell l3"></span><span class="hm-cell l4"></span><span>More</span></div>
       </div>
     </div>
 
     <div class="profile-top-grid">
       <div class="surface-card">
-        <h2 class="card-section-title">Contribution Footprint</h2>
-        <div class="fp-bar">${kindEntries.length ? kindEntries.map(([k, v]) => `<div class="fp-seg" style="width:${((v / totalKinds) * 100).toFixed(1)}%;background:${KIND_COLORS[k] || '#a1a1aa'}"></div>`).join('') : '<div class="fp-seg" style="width:100%;background:#232327"></div>'}</div>
-        <div class="contrib-kind-grid">
-          ${kindEntries.length ? kindEntries.map(([k, v]) => `<div class="kind-stat-card"><strong style="color:${KIND_COLORS[k] || '#fff'}">${v}</strong><span>${esc(k)} &middot; ${Math.round((v / totalKinds) * 100)}%</span></div>`).join('') : '<p class="muted-note">No contributions logged yet.</p>'}
+        <h2 class="card-section-title">12-Kind Impact Breakdown</h2>
+        <div class="kind-bars">
+          ${ALL_CONTRIB_KINDS.map((k) => {
+            const v = byKind[k] || 0;
+            const pct = v ? Math.max(4, Math.round((v / maxKind) * 100)) : 0;
+            return `<div class="kb-row">
+              <span class="kb-label"><i class="fp-dot" style="background:${KIND_COLORS[k]}"></i>${esc(k.replaceAll('_', ' '))}</span>
+              <div class="kb-track"><div class="kb-fill" style="width:${pct}%;background:${KIND_COLORS[k]}"></div></div>
+              <span class="kb-val">${v} <span style="color:var(--fg-muted)">${v ? `${Math.round((v / totalKinds) * 100)}%` : ''}</span></span>
+            </div>`;
+          }).join('')}
         </div>
       </div>
 
       <div class="surface-card">
         <h2 class="card-section-title">Log a Contribution</h2>
         ${activeMemberships.length ? `<form id="direct-contrib-form" class="stack-form">
+          <label for="dc-proj">Project</label>
           <select id="dc-proj">${activeMemberships.map((m) => `<option value="${esc(m.project_id)}">${esc(m.project_name)}</option>`).join('')}</select>
+          <label for="dc-kind">Contribution Kind</label>
           <select id="dc-kind">${ALL_CONTRIB_KINDS.map((k) => `<option>${k}</option>`).join('')}</select>
-          <input id="dc-summary" required minlength="4" maxlength="500" placeholder="Short evidence-backed summary" />
+          <label for="dc-summary">Evidence-backed Summary</label>
+          <textarea id="dc-summary" required minlength="4" maxlength="500" rows="3" placeholder="What concrete outcome did you ship or review?"></textarea>
           <button type="submit" class="btn-solid-white sm">Record Contribution</button>
-        </form>` : '<p class="muted-note">Join a project first inside <strong>My Projects</strong> to record contributions.</p>'}
+        </form>` : '<p class="muted-note">Join any project inside <strong>My Projects</strong> to start logging contributions.</p>'}
       </div>
     </div>
 
     <div class="surface-card">
-      <h2 class="card-section-title">Chronological History (${contribs.length})</h2>
-      ${contribs.length ? contribs.map((c) => `<div class="activity-row"><span><span class="pill" style="margin-right:8px;">${esc(c.kind)}</span>${esc(c.summary)}</span><span class="activity-time">${esc(relativeTime(c.created_at))}</span></div>`).join('') : '<p class="muted-note">Your future contributions across all projects will appear here chronologically.</p>'}
+      <div class="section-head" style="margin-bottom:10px;">
+        <h2>Contribution Timeline (${filteredContribs.length})</h2>
+        <select id="contrib-kind-filter" aria-label="Filter timeline by kind">
+          <option value="ALL" ${state.contribFilter === 'ALL' ? 'selected' : ''}>All kinds</option>
+          ${ALL_CONTRIB_KINDS.map((k) => `<option value="${k}" ${state.contribFilter === k ? 'selected' : ''}>${esc(k.replaceAll('_', ' '))}</option>`).join('')}
+        </select>
+      </div>
+      ${filteredContribs.length ? `<div class="timeline-rail">${filteredContribs.map((c) => `
+        <div class="tl-item" style="--tl-color:${KIND_COLORS[c.kind] || '#3fb950'}">
+          <span><span class="pill" style="margin-right:8px;">${esc(c.kind)}</span>${esc(c.summary)}</span>
+          <span class="activity-time">${esc(relativeTime(c.created_at))}</span>
+        </div>`).join('')}</div>` : '<p class="muted-note">No matching contributions yet — record your first entry above.</p>'}
     </div>`;
 
+  document.getElementById('contrib-kind-filter')?.addEventListener('change', (e) => {
+    state.contribFilter = e.target.value;
+    renderContributionsPage();
+  });
   document.getElementById('direct-contrib-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
@@ -1093,7 +1172,13 @@ document.getElementById('reset-filters-btn').onclick = () => {
 
 const initParams = new URLSearchParams(window.location.search);
 const linkToken = initParams.get('token');
-if (linkToken) {
+const ghCode = initParams.get('gh_code');
+const ghState = initParams.get('gh_state');
+if (ghCode && ghState) {
+  state.pendingGhCode = ghCode;
+  state.pendingGhState = ghState;
+  window.history.replaceState({}, document.title, '/');
+} else if (linkToken) {
   if (window.location.pathname.includes('magic-link')) state.pendingMagicToken = linkToken;
   else if (window.location.pathname.includes('verify-email')) state.pendingVerifyToken = linkToken;
   else if (window.location.pathname.includes('reset-password')) state.pendingResetToken = linkToken;
@@ -1101,7 +1186,22 @@ if (linkToken) {
 }
 
 await Promise.all([loadBootstrap(), loadMe()]);
-if (state.pendingMagicToken) {
+if (state.pendingGhCode && state.pendingGhState) {
+  if (state.token) {
+    try {
+      const res = await api('/api/me/github-link', { method: 'POST', body: JSON.stringify({ code: state.pendingGhCode, state: state.pendingGhState }) });
+      await loadMe();
+      navigate('portal');
+      showStatus(`GitHub account @${res.username || 'linked'} connected successfully.`);
+    } catch (err) {
+      navigate('portal');
+      showStatus(`GitHub link failed: ${err.message}`, true);
+    }
+  } else {
+    renderHome();
+    showStatus('Sign in first, then click Link GitHub again.', true);
+  }
+} else if (state.pendingMagicToken) {
   try {
     const sess = await api('/api/auth/magic-link', { method: 'POST', body: JSON.stringify({ token: state.pendingMagicToken }) });
     state.token = sess.token;

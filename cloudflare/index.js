@@ -494,24 +494,39 @@ async function handleApi(request, env) {
       return json({ reset: true, userId: row.user_id });
     }
 
-    // GitHub OAuth
+    // GitHub OAuth (trim secrets to prevent %0D%0A breaking authorize URLs; explicit redirect_uri)
     if (method === 'GET' && pathname === '/api/auth/github/status') {
-      return json({ configured: Boolean(env.GITHUB_OAUTH_CLIENT_ID && env.GITHUB_OAUTH_CLIENT_SECRET) });
+      return json({ configured: Boolean(String(env.GITHUB_OAUTH_CLIENT_ID ?? '').trim() && String(env.GITHUB_OAUTH_CLIENT_SECRET ?? '').trim()) });
     }
     if (method === 'GET' && pathname === '/api/auth/github/start') {
       const user = await requireAuth(db, request, secret);
-      if (!env.GITHUB_OAUTH_CLIENT_ID || !env.GITHUB_OAUTH_CLIENT_SECRET) throw new HttpError(503, 'OAUTH_NOT_CONFIGURED', 'GitHub OAuth not configured.');
+      const ghClientId = String(env.GITHUB_OAUTH_CLIENT_ID ?? '').trim();
+      const ghSecret = String(env.GITHUB_OAUTH_CLIENT_SECRET ?? '').trim();
+      if (!ghClientId || !ghSecret) throw new HttpError(503, 'OAUTH_NOT_CONFIGURED', 'GitHub OAuth not configured.');
       const payload = btoa(JSON.stringify({ sub: user.id, exp: Math.floor(Date.now() / 1000) + 600 })).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
       const state = `${payload}.${await hmacSha256Base64url(payload, secret)}`;
+      const base = String(env.PUBLIC_BASE_URL ?? url.origin).trim().replace(/\/+$/, '');
       const u = new URL('https://github.com/login/oauth/authorize');
-      u.searchParams.set('client_id', env.GITHUB_OAUTH_CLIENT_ID);
+      u.searchParams.set('client_id', ghClientId);
+      u.searchParams.set('redirect_uri', `${base}/api/auth/github/callback`);
       u.searchParams.set('scope', 'read:user');
       u.searchParams.set('state', state);
       return json({ authorizeUrl: u.toString(), state });
     }
     if (method === 'GET' && pathname === '/api/auth/github/callback') {
-      if (!env.GITHUB_OAUTH_CLIENT_ID || !env.GITHUB_OAUTH_CLIENT_SECRET) throw new HttpError(503, 'OAUTH_NOT_CONFIGURED', 'GitHub OAuth not configured.');
-      if (!url.searchParams.get('code') || !url.searchParams.get('state')) throw new HttpError(400, 'INVALID_OAUTH_CALLBACK', 'Missing code or state.');
+      const ghClientId = String(env.GITHUB_OAUTH_CLIENT_ID ?? '').trim();
+      const ghSecret = String(env.GITHUB_OAUTH_CLIENT_SECRET ?? '').trim();
+      if (!ghClientId || !ghSecret) throw new HttpError(503, 'OAUTH_NOT_CONFIGURED', 'GitHub OAuth not configured.');
+      const code = url.searchParams.get('code') ?? '';
+      const st = url.searchParams.get('state') ?? '';
+      if (!code || !st) throw new HttpError(400, 'INVALID_OAUTH_CALLBACK', 'Missing code or state.');
+      // Browser redirect completes linking automatically inside the SPA; JSON callers keep structured contract.
+      if ((request.headers.get('accept') ?? '').includes('text/html')) {
+        const dest = new URL('/', url.origin);
+        dest.searchParams.set('gh_code', code);
+        dest.searchParams.set('gh_state', st);
+        return Response.redirect(dest.toString(), 302);
+      }
       return json({ status: 'CODE_RECEIVED', nextStep: 'Submit code and state via authenticated POST /api/me/github-link.' });
     }
 
