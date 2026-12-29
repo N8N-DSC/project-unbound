@@ -20,6 +20,7 @@
       </div>
       <nav aria-label="Primary" class="nav-links">
         <button type="button" class="nav-btn active" data-view="catalogue">Catalogue</button>
+        <button type="button" class="nav-btn" data-view="community">Community</button>
         <button type="button" class="nav-btn" data-view="portal">Contributor Portal</button>
         <button type="button" class="nav-btn" data-view="governance">Governance &amp; Status</button>
         <button type="button" class="nav-btn" id="auth-toggle-btn">Sign In / Join</button>
@@ -67,6 +68,10 @@
         <button type="button" id="reset-filters-btn">Reset</button>
       </div>
       <div id="project-grid" class="project-grid" aria-live="polite"></div>
+    </section>
+
+    <section id="view-community" class="view hidden" aria-label="Community Showcase, Proposals and Voting">
+      <div id="community-content"></div>
     </section>
 
     <section id="view-portal" class="view hidden" aria-label="Contributor Portal">

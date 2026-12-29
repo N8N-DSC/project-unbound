@@ -5,9 +5,7 @@ import crypto from 'node:crypto';
 import { openSqliteDb } from './core/db.js';
 import { runMigrations } from './core/migrate.js';
 import { syncRegistryToDb } from './core/registry.js';
-import { drainOutbox, runJobBatch, createDefaultJobHandlers } from './modules/orchestration.js';
-import { sweepStaleClaims } from './modules/collaboration.js';
-import { expireStaleRoleGrants } from './modules/governance.js';
+import { runAllScheduledMaintenance } from './modules/phase9-ops.js';
 import { createApiHandler, resolveRootDir, SECURITY_HEADERS } from './api/router.js';
 
 const ROOT = resolveRootDir();
@@ -46,39 +44,27 @@ const db = openSqliteDb(DB_PATH);
 runMigrations(db, path.join(ROOT, 'db', 'migrations'));
 syncRegistryToDb(db, path.join(ROOT, 'registry', 'projects.json'), ROOT);
 
-const jobHandlers = createDefaultJobHandlers(db);
 const handleApi = createApiHandler({
   db,
   rootDir: ROOT,
   config: { ...process.env, SESSION_SECRET },
 });
 
-// Single-node background dispatcher: uses the EXACT same handler registry as POST /api/admin/jobs/run.
+// Persistent, idempotent maintenance loop backed by `scheduled_runs` table.
+// Also runnable externally via `node scripts/run-maintenance.js` (cron / Task Scheduler).
 let dispatching = false;
 const dispatchTimer = setInterval(async () => {
   if (dispatching) return;
   dispatching = true;
   try {
-    drainOutbox(db, { limit: 25 });
-    await runJobBatch(db, { workerId: `server-${process.pid}`, handlers: jobHandlers, maxJobs: 20 });
+    await runAllScheduledMaintenance(db);
   } catch (err) {
-    console.error('Dispatcher error:', err.message);
+    console.error('Maintenance error:', err.message);
   } finally {
     dispatching = false;
   }
-}, 5_000);
+}, 60_000);
 dispatchTimer.unref();
-
-// Periodic hygiene sweep (hourly): inactivity reminders, expired claim handover, expired temp role revocation.
-const hygieneTimer = setInterval(() => {
-  try {
-    sweepStaleClaims(db);
-    expireStaleRoleGrants(db);
-  } catch (err) {
-    console.error('Hygiene sweep error:', err.message);
-  }
-}, 3_600_000);
-hygieneTimer.unref();
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -157,7 +143,6 @@ const server = http.createServer(async (req, res) => {
 
 function shutdown() {
   clearInterval(dispatchTimer);
-  clearInterval(hygieneTimer);
   server.close(() => {
     db.close();
     process.exit(0);

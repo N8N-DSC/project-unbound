@@ -39,6 +39,23 @@ import {
   createIncident,
   transitionIncident,
 } from '../modules/governance.js';
+import {
+  requestEmailVerification,
+  verifyEmailWithToken,
+  requestPasswordReset,
+  resetPasswordWithToken,
+  runAllScheduledMaintenance,
+  linkGithubIdentityViaOAuth,
+} from '../modules/phase9-ops.js';
+import {
+  submitShowcaseProject,
+  listShowcaseProjects,
+  reviewShowcaseProject,
+  createProposal,
+  listProposals,
+  castProposalVote,
+  decideProposal,
+} from '../modules/community.js';
 import { buildContextExport } from '../modules/context-export.js';
 import { runAdvisoryAi } from '../modules/ai.js';
 import { listNotifications, notifyUser } from '../modules/notifications.js';
@@ -284,6 +301,129 @@ export function createApiHandler({ db, rootDir, config = {} }) {
       if (method === 'POST' && pathname === '/api/auth/logout') {
         const user = requireAuth(db, request, sessionSecret);
         return json(logoutContributor(db, user.id));
+      }
+
+      // Phase 9: Automated email verification & password recovery (SHA-256 hashed one-time tokens)
+      if (method === 'POST' && pathname === '/api/auth/request-verification') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
+        const user = requireAuth(db, request, sessionSecret);
+        const emailConfigured = String(config.EMAIL_PROVIDER ?? 'none') !== 'none';
+        return json(requestEmailVerification(db, { userId: user.id, emailConfigured }));
+      }
+      if (method === 'POST' && pathname === '/api/auth/verify-email') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
+        const body = await readJson(request);
+        return json(verifyEmailWithToken(db, { rawToken: body.token }));
+      }
+      if (method === 'POST' && pathname === '/api/auth/request-password-reset') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
+        const body = await readJson(request);
+        const emailConfigured = String(config.EMAIL_PROVIDER ?? 'none') !== 'none';
+        return json(requestPasswordReset(db, { email: body.email, emailConfigured }));
+      }
+      if (method === 'POST' && pathname === '/api/auth/reset-password') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
+        const body = await readJson(request);
+        return json(await resetPasswordWithToken(db, { rawToken: body.token, newPassword: body.newPassword }));
+      }
+
+      // Phase 9: GitHub OAuth status & identity linking
+      if (method === 'GET' && pathname === '/api/auth/github/status') {
+        return json({ configured: Boolean(config.GITHUB_OAUTH_CLIENT_ID && config.GITHUB_OAUTH_CLIENT_SECRET) });
+      }
+      if (method === 'POST' && pathname === '/api/me/github-link') {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        return json(await linkGithubIdentityViaOAuth(db, { userId: user.id, code: body.code, config }));
+      }
+
+      // Phase 9: Community Project Showcase (separate from canonical 17 projects)
+      if (method === 'GET' && pathname === '/api/showcase') {
+        const user = getBearerUser(db, request, sessionSecret);
+        const isAdmin = user && hasRole(db, { userId: user.id, scopeType: 'org', minRole: 'MAINTAINER' });
+        return json({ items: listShowcaseProjects(db, { includeUnfeatured: Boolean(isAdmin) }) });
+      }
+      if (method === 'POST' && pathname === '/api/showcase') {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        return json({
+          showcase: submitShowcaseProject(db, {
+            userId: user.id,
+            title: body.title,
+            summary: body.summary,
+            category: body.category,
+            repoUrl: body.repoUrl,
+            demoUrl: body.demoUrl ?? null,
+            techStack: body.techStack ?? [],
+            safetyNotes: body.safetyNotes ?? '',
+          }),
+        }, 201);
+      }
+      const showcaseReviewMatch = pathname.match(/^\/api\/showcase\/([a-z0-9_]+)\/review$/);
+      if (method === 'POST' && showcaseReviewMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'MAINTAINER' });
+        const body = await readJson(request);
+        return json({
+          showcase: reviewShowcaseProject(db, {
+            showcaseId: showcaseReviewMatch[1],
+            reviewerId: user.id,
+            status: body.status,
+            reviewNote: body.reviewNote ?? '',
+          }),
+        });
+      }
+
+      // Phase 9: Idea Pitching, Roadmap Proposals & Evidence-Based Voting
+      if (method === 'GET' && pathname === '/api/proposals') {
+        return json(listProposals(db, {
+          status: url.searchParams.get('status') || null,
+          targetProjectId: url.searchParams.get('projectId') || null,
+        }));
+      }
+      if (method === 'POST' && pathname === '/api/proposals') {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        return json({
+          proposal: createProposal(db, {
+            authorId: user.id,
+            proposalType: body.proposalType,
+            targetProjectId: body.targetProjectId ?? null,
+            title: body.title,
+            problemStatement: body.problemStatement,
+            proposedSolution: body.proposedSolution,
+            technicalValueRationale: body.technicalValueRationale,
+            riskNotes: body.riskNotes ?? '',
+          }),
+        }, 201);
+      }
+      const propVoteMatch = pathname.match(/^\/api\/proposals\/([a-z0-9_]+)\/vote$/);
+      if (method === 'POST' && propVoteMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        return json({
+          proposal: castProposalVote(db, {
+            proposalId: propVoteMatch[1],
+            userId: user.id,
+            vote: body.vote,
+            rationale: body.rationale ?? '',
+          }),
+        });
+      }
+      const propDecideMatch = pathname.match(/^\/api\/proposals\/([a-z0-9_]+)\/decide$/);
+      if (method === 'POST' && propDecideMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        const body = await readJson(request);
+        return json({
+          proposal: decideProposal(db, {
+            proposalId: propDecideMatch[1],
+            deciderId: user.id,
+            status: body.status,
+            decisionNote: body.decisionNote,
+            emergencySecurityReason: body.emergencySecurityReason ?? null,
+          }),
+        });
       }
 
       // Contributor portal & self-service profile edit
@@ -661,6 +801,19 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
         const { limit, offset } = parsePagination(url.searchParams);
         return json({ items: listAuditEvents(db, { limit, offset }) });
+      }
+
+      if (method === 'POST' && pathname === '/api/admin/maintenance/run') {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        const summary = await runAllScheduledMaintenance(db);
+        return json(summary);
+      }
+
+      if (method === 'GET' && pathname === '/api/admin/scheduled-runs') {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        return json({ items: db.all('SELECT * FROM scheduled_runs ORDER BY started_at DESC LIMIT 50') });
       }
 
       if (method === 'POST' && pathname === '/api/admin/jobs/run') {

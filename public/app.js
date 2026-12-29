@@ -38,12 +38,13 @@ async function api(path, opts = {}) {
 }
 
 function switchView(name) {
-  for (const v of ['catalogue', 'portal', 'governance']) {
+  for (const v of ['catalogue', 'community', 'portal', 'governance']) {
     document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
   }
   document.querySelectorAll('.nav-btn[data-view]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === name);
   });
+  if (name === 'community') renderCommunity();
   if (name === 'portal') renderPortal();
   if (name === 'governance') renderGovernance();
 }
@@ -347,6 +348,108 @@ async function loadMe() {
   }
 }
 
+async function renderCommunity() {
+  const el = document.getElementById('community-content');
+  const [showcase, proposals] = await Promise.all([
+    api('/api/showcase').catch(() => ({ items: [] })),
+    api('/api/proposals').catch(() => ({ governancePrinciple: '', items: [] })),
+  ]);
+  const verified = Boolean(state.me?.user?.email_verified);
+  el.innerHTML = `
+    <div class="safety-box"><strong>GOVERNANCE PRINCIPLE:</strong> ${esc(proposals.governancePrinciple || 'Community votes guide roadmap review, but popularity is never the sole measure of technical value. Removal/archive proposals always include a fair improvement window.')}</div>
+    <div class="panel">
+      <h2>Community Project Showcase (${showcase.items.length})</h2>
+      ${showcase.items.length ? `<ul class="mono-list">${showcase.items.map((s) => `<li><strong>${esc(s.title)}</strong> [${esc(s.status)}] &mdash; ${esc(s.summary)}</li>`).join('')}</ul>` : '<p class="honest-note">No featured showcase projects yet. Submit yours below!</p>'}
+      ${state.token ? `
+        <details style="margin-top:10px;"><summary><strong>Submit Project to Showcase</strong></summary>
+          <form id="showcase-form" class="stack-form" style="margin-top:8px;">
+            <label for="shw-title">Title</label><input id="shw-title" required minlength="3" maxlength="140" />
+            <label for="shw-cat">Category</label><input id="shw-cat" required minlength="2" maxlength="80" />
+            <label for="shw-repo">Repository URL (https://)</label><input id="shw-repo" required type="url" />
+            <label for="shw-summary">Summary</label><textarea id="shw-summary" required minlength="10" rows="2"></textarea>
+            <button type="submit" class="btn-primary">Submit Showcase Entry</button>
+          </form>
+        </details>` : '<p class="honest-note">Sign in to submit a project to the showcase.</p>'}
+    </div>
+    <div class="panel">
+      <h2>Idea Pitching &amp; Roadmap Proposals (${proposals.items.length})</h2>
+      ${proposals.items.length ? proposals.items.map((p) => `
+        <article class="card" style="margin-bottom:10px;">
+          <div class="card-head"><h3>${esc(p.title)}</h3><span class="badge">${esc(p.proposal_type)}</span></div>
+          <div class="badges"><span class="badge dark">${esc(p.status)}</span>${p.target_project_id ? `<span class="badge">${esc(p.target_project_id)}</span>` : ''}<span class="badge">SUPPORT:${p.tally.SUPPORT} IMPROVE:${p.tally.IMPROVE} CONCERN:${p.tally.CONCERN} ABSTAIN:${p.tally.ABSTAIN}</span></div>
+          <p class="card-desc"><strong>Problem:</strong> ${esc(p.problem_statement)}<br/><strong>Technical Value:</strong> ${esc(p.technical_value_rationale)}</p>
+          ${p.improvement_window_ends_at ? `<p class="honest-note">Fair improvement window open until: ${esc(p.improvement_window_ends_at)}</p>` : ''}
+          ${state.token && ['OPEN', 'IMPROVEMENT_WINDOW', 'UNDER_REVIEW'].includes(p.status) ? `
+            <div class="card-actions" style="flex-wrap:wrap;">
+              ${verified ? ['SUPPORT', 'IMPROVE', 'CONCERN', 'ABSTAIN'].map((v) => `<button type="button" data-vote="${esc(p.id)}" data-choice="${v}">${v}</button>`).join('') : '<span class="honest-note">Verify your email in Contributor Portal to vote.</span>'}
+            </div>` : ''}
+        </article>`).join('') : '<p class="honest-note">No proposals yet — pitch the first idea or roadmap proposal below!</p>'}
+      ${state.token ? `
+        <details style="margin-top:10px;"><summary><strong>Pitch an Idea / Roadmap Proposal</strong></summary>
+          <form id="proposal-form" class="stack-form" style="margin-top:8px;">
+            <label for="prp-type">Proposal Type</label>
+            <select id="prp-type"><option>NEW_PROJECT</option><option>FEATURE</option><option>RESEARCH_TRACK</option><option>IMPROVEMENT</option><option>RETAIN</option><option>PAUSE</option><option>ARCHIVE</option><option>REMOVAL_REVIEW</option></select>
+            <label for="prp-target">Target Project ID (optional for NEW_PROJECT)</label><input id="prp-target" placeholder="e.g. fine-print-assassin" />
+            <label for="prp-title">Title</label><input id="prp-title" required minlength="4" maxlength="180" />
+            <label for="prp-prob">Problem Statement</label><textarea id="prp-prob" required minlength="8" rows="2"></textarea>
+            <label for="prp-sol">Proposed Solution</label><textarea id="prp-sol" required minlength="8" rows="2"></textarea>
+            <label for="prp-val">Technical Value Rationale (why it matters beyond popularity)</label><textarea id="prp-val" required minlength="8" rows="2"></textarea>
+            <button type="submit" class="btn-primary">Submit Proposal</button>
+          </form>
+        </details>` : '<p class="honest-note">Sign in to pitch a proposal.</p>'}
+    </div>
+  `;
+  el.querySelectorAll('[data-vote]').forEach((btn) => {
+    btn.onclick = async () => {
+      try {
+        await api(`/api/proposals/${encodeURIComponent(btn.dataset.vote)}/vote`, { method: 'POST', body: JSON.stringify({ vote: btn.dataset.choice }) });
+        showStatus(`Recorded vote: ${btn.dataset.choice}.`);
+        renderCommunity();
+      } catch (err) { showStatus(err.message, true); }
+    };
+  });
+  const shwForm = document.getElementById('showcase-form');
+  if (shwForm) {
+    shwForm.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/showcase', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('shw-title').value,
+            category: document.getElementById('shw-cat').value,
+            repoUrl: document.getElementById('shw-repo').value,
+            summary: document.getElementById('shw-summary').value,
+          }),
+        });
+        showStatus('Showcase entry submitted for review.');
+        renderCommunity();
+      } catch (err) { showStatus(err.message, true); }
+    };
+  }
+  const prpForm = document.getElementById('proposal-form');
+  if (prpForm) {
+    prpForm.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/proposals', {
+          method: 'POST',
+          body: JSON.stringify({
+            proposalType: document.getElementById('prp-type').value,
+            targetProjectId: document.getElementById('prp-target').value.trim() || null,
+            title: document.getElementById('prp-title').value,
+            problemStatement: document.getElementById('prp-prob').value,
+            proposedSolution: document.getElementById('prp-sol').value,
+            technicalValueRationale: document.getElementById('prp-val').value,
+          }),
+        });
+        showStatus('Proposal submitted.');
+        renderCommunity();
+      } catch (err) { showStatus(err.message, true); }
+    };
+  }
+}
+
 async function renderPortal() {
   const el = document.getElementById('portal-content');
   if (!state.me) {
@@ -364,6 +467,7 @@ async function renderPortal() {
       <p class="honest-note">ID: <code>${esc(state.me.user.id)}</code> &middot; Email Verified: ${state.me.user.email_verified ? 'YES' : 'NO (pending OAuth/email)'} &middot; External Links: ${(state.me.externalIdentities || []).length}</p>
       <div class="card-actions" style="flex-wrap:wrap;">
         <button type="button" id="logout-btn">Sign Out (Revoke Session)</button>
+        ${state.me.user.email_verified ? '' : '<button type="button" id="verify-email-btn">Request Email Verification</button>'}
       </div>
       <details style="margin-top:10px;">
         <summary><strong>Edit Profile</strong></summary>
@@ -441,6 +545,15 @@ async function renderPortal() {
       showStatus('Profile updated.');
     } catch (err) { showStatus(err.message, true); }
   };
+  const verBtn = document.getElementById('verify-email-btn');
+  if (verBtn) {
+    verBtn.onclick = async () => {
+      try {
+        const res = await api('/api/auth/request-verification', { method: 'POST', body: '{}' });
+        showStatus(res.emailConfigured ? 'Verification email queued.' : 'Dev mode: no email provider configured; check notification/dev token flow.');
+      } catch (err) { showStatus(err.message, true); }
+    };
+  }
   document.getElementById('logout-btn').onclick = async () => {
     try { await api('/api/auth/logout', { method: 'POST' }); } catch { /* ignore if already expired */ }
     state.token = null;
