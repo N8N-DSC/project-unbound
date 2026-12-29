@@ -16,7 +16,7 @@ PROJECT: UNBOUND is an open, automation-first, **₹0/month** multi-project engi
 - **Runtime Target (ADR-0002, Active Cloud Deployment):** Cloudflare Workers + D1 (`APAC/SIN`, `project-unbound-db`, 48 tables) + Workers Static Assets + Cron Triggers (`*/15 * * * *`) — **zero personal-PC dependency**.
 - **Local / Historical Compatibility (ADR-0001):** Node.js 24 + SQLite (`node:sqlite`, zero runtime npm dependencies). Both ADRs are preserved intact.
 - **Repository Visibility:** **`PRIVATE`** (do not change visibility until final human validation & explicit release authorisation).
-- **Launch Gate Status:** **Gate 0 `OPEN`** (technical implementation complete; human sign-offs `G0-H1`–`G0-H5` deferred until final human validation). See [docs/LAUNCH_GATE_STATUS.md](docs/LAUNCH_GATE_STATUS.md) and [docs/PUBLIC_RELEASE_READINESS.md](docs/PUBLIC_RELEASE_READINESS.md).
+- **Launch Gate Status:** **Gate 0 `CLOSED` (`2026-12-30`) — Ready for Gate F (14-day controlled pilot); Gate G (public launch) `LOCKED`.** See [GATE0_FINAL_CLOSURE_REPORT.md](GATE0_FINAL_CLOSURE_REPORT.md) and [docs/LAUNCH_GATE_STATUS.md](docs/LAUNCH_GATE_STATUS.md).
 - **Project Repositories Created:** **0 of 17** (none created prematurely; `fine-print-assassin` is **not** activated).
 - **Uploads:** `UPLOADS_ENABLED=false` enforced until a secure, card-free storage backend is approved (`GAP-009`).
 - **AI:** `AI_ENABLED=false` on Workers Free; optional HTTP adapters (`Gemini`, `Groq`, `Cloudflare Workers AI`, dev-only `NVIDIA NIM`) never gate core workflows and never approve/merge PRs.

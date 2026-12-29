@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-30 (IST)
 **Live Org Cloud URL:** `https://project-unbound.project-unbound.workers.dev` (account: `n8ndatasciencecommunityevents@gmail.com`)
-**Overall Verdict:** **`GATE 0 OPEN — TECHNICALLY VERIFIED (50/50 TESTS + LIVE E2E); BLOCKED ON MISSING HUMAN/RIGHTS/PRIVACY EVIDENCE`** (see [`../GATE0_FINAL_CLOSURE_REPORT.md`](../GATE0_FINAL_CLOSURE_REPORT.md))
+**Overall Verdict:** **`GATE 0 CLOSED (2026-12-30) — READY FOR GATE F (14-DAY CONTROLLED PILOT); GATE G PUBLIC LAUNCH LOCKED`** (see [`../GATE0_FINAL_CLOSURE_REPORT.md`](../GATE0_FINAL_CLOSURE_REPORT.md))
 
 ---
 
@@ -34,11 +34,11 @@ Run against the **live org Worker + remote D1** (all synthetic rows deleted afte
 | Gate | Requirement Summary | Technical State | Human / External Blocker | Gate Status |
 |---|---|---|---|---|
 | **A — Governance** | Open participation, scoped roles, IP/licence, DPDP, disputes | `MIT` + `DCO v1.1` + `IP-2`/`IP-3` + all 5 roles (`@Mrityunjai-hue`, `@iamdeveshk`) attested (`2026-12-30`); internal privacy approval recorded | External DPDP counsel review recommended before public PII at scale | **`PASS (INTERNAL) / PILOT READY`** |
-| **B — Security** | Threat model, auth, authz, minimal GitHub App, webhook HMAC, uploads gate, backup guard | **Verified live:** `two_factor_requirement_enabled: true`, `members_can_change_repo_visibility: false`, `members_can_create_repositories: false`, `members?filter=2fa_disabled: []`, `401` forged webhook x10, `uploadsEnabled: false`, private-repo backup guard green (`52596753128`), `50/50` tests, offline `.pem` attested | Final confirmation to keep `UPLOADS_ENABLED=false` (`G0-H5`) | **`VERIFIED / G0-H5 CONFIRMATION PENDING`** |
+| **B — Security** | Threat model, auth, authz, minimal GitHub App, webhook HMAC, uploads gate, backup guard | **Verified live:** `two_factor_requirement_enabled: true`, `members_can_change_repo_visibility: false`, `members_can_create_repositories: false`, `members?filter=2fa_disabled: []`, `401` forged webhook x10, `uploadsEnabled: false` (**confirmed `2026-12-30`**), private-repo backup guard green (`52596753128`), `50/50` tests, offline `.pem` attested | None for Gate 0 / Pilot | **`VERIFIED (GATE 0 CLOSED)`** |
 | **C — Reliability** | D1 migrations, replay dedup, crash recovery, independent encrypted backup + restore | Verified live (`47` tables, `staleMs` recovery, **`d1-backup-and-health` `52596753128` + `ci` `52596434067` green**) | None | **`VERIFIED`** |
 | **D — Collaboration** | Concurrent claims, overlaps, ADRs, PR reviews/overlaps, attribution, leave history | Verified live (`[409,201,409,409,409]`, overlaps, ADR self-approve `403`, full parity, live E2E 8-tab workspace `PASS`) | First PR run of `dco.yml` + real human PR merge/conflict drill in Phase 10 pilot | **`AUTOMATED VERIFIED / PILOT PENDING`** |
 | **E — Operations** | Independent hosting, monitoring, Cron (`*/15`), quotas, load resilience, runbooks | Live on org Cloudflare (`₹0/mo`); **Phase 12 load (`health-50`, `catalogue-25`, `projects-25`, `webhook-10` — `0` unexpected errors)** + **static A11y/XSS `13/13 PASS`** | Assign named incident commander (`G0-H2`); custom Brevo SPF/DKIM domain; redeploy `workers.dev` static bundle for `7f014f0` UI updates | **`VERIFIED TECHNICALLY / OWNER PENDING`** |
-| **F — Pilot (Phase 10)** | 1 activated project (`fine-print-assassin`), 3–5 real students, 14-day trial | Synthetic 19-step rehearsal **PASSED**; `fine-print-assassin` **not** activated yet | Close Gate 0 (`G0-H1`–`H5`), then run real 14-day human trial | **`NOT STARTED (GATE 0 OPEN)`** |
+| **F — Pilot (Phase 10)** | 1 activated project (`fine-print-assassin`), 3–5 real students, 14-day trial | **Gate 0 `CLOSED` (`2026-12-30`)**; synthetic 19-step rehearsal **PASSED**; `fine-print-assassin` **not** yet activated | Initiate 14-day real contributor pilot (3–5 students, human PR merge/conflict drill + `dco.yml` first run) | **`READY TO START`** |
 | **G — Public Launch (Phase 11)** | Zero critical bugs, all gates A–F passed | Core + parity APIs live | Gates A, B, D, E, F must pass first | **`LOCKED`** |
 
 ---

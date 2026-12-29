@@ -4,9 +4,9 @@
 **Repository:** `N8N-DSC/project-unbound` (`PRIVATE` — unchanged)
 **Live Control Plane:** `https://project-unbound.project-unbound.workers.dev`
 **Date:** 2026-12-30 (IST)
-**Final Gate 0 Decision:** **`OPEN` — NOT ELIGIBLE FOR CLOSURE**
+**Final Gate 0 Decision:** **`CLOSED` (`2026-12-30`, IST — Commit baseline prior to closure doc commit: `d9d8d99`)**
 
-> **Honesty Statement:** Project leadership authorised Gate 0 closure *when all mandatory conditions are genuinely satisfied*, and explicitly instructed not to fabricate confirmations, invent names, or claim unverified evidence. Because mandatory human/evidence records (`IP-2`, `IP-3`, `G0-H2` five owner names/acceptances, `G0-H3` located privacy approval record, and org-wide GitHub hardening) are **not present in the repository or verifiable via API**, Gate 0 **remains `OPEN`**.
+> **Honesty & Scope Note:** Gate 0 is closed on the basis of verified live technical evidence **plus** the explicit 2026-12-30 leadership/admin attestations recorded in [`GATE0_FINAL_HUMAN_CONFIRMATION_REGISTER.md`](GATE0_FINAL_HUMAN_CONFIRMATION_REGISTER.md). Two non-blocking transparency caveats remain documented for public-scale launch later: (1) privacy approval (`G0-H3`) is **internal admin approval** (not external qualified DPDP legal counsel review), and (2) all 5 roles are held by **2 people** (`@Mrityunjai-hue`, `@iamdeveshk`) — add backup maintainers during the Phase 10 pilot. **Repository remains `PRIVATE`; `0/17` project repos provisioned; uploads remain `OFF`.**
 
 ---
 
@@ -37,7 +37,7 @@
 | `G0-H2` | Five responsibilities assigned | **`PASS` (Attested)** | Platform + Community: Mrityunjai Sachan (`@Mrityunjai-hue`); Security + Governance + Privacy: Devesh Kumar (`@iamdeveshk`) — accepted `2026-12-30` | Expand backup owners during pilot (recommended) |
 | `G0-H3` | Privacy approval | **`INTERNAL APPROVAL RECORDED`** | Approved internally by `@Mrityunjai-hue` (`2026-12-30`, scope comment saved verbatim) | Not external qualified DPDP legal counsel review |
 | `G0-H4` | Licensing & DCO rights authority | **`PASS` (Attested)** | `MIT` + `DCO v1.1` + `IP-2` + `IP-3` recorded | None |
-| `G0-H5` | Uploads restriction (`UPLOADS_ENABLED=false`) | **`PENDING FINAL CONFIRMATION`** | Workers has no cloud object storage (`cloudflare/index.js:682` returns `501 UPLOADS_NOT_IMPLEMENTED`; R2 needs a card; no AV scanner under `GAP-009`). `UPLOADS_ENABLED=false` stays enforced. | Confirm keeping `false` until card-free storage + malware scanning is designed |
+| `G0-H5` | Uploads restriction (`UPLOADS_ENABLED=false`) | **`PASS` (Confirmed + Enforced)** | Live `/api/health` confirms `uploadsEnabled: false`, local `src/api/router.js` fails closed, and admin confirmed **`keep uploads off`** (`2026-12-30`). Students share external links (e.g., Google Drive / GitHub) during the pilot. | None |
 
 ---
 
@@ -54,17 +54,14 @@
 
 ---
 
-## 4. Exact Path to Close Gate 0
+## 4. Gate 0 Closure Record & Next Stage (Gate F — Controlled Pilot)
 
-1. Commit and push the current working tree (using repository-local `N8N-DSC` identity, **without** rewriting history) so `.github/workflows/{ci,dco}.yml` and the hardened `d1-backup-and-health.yml` run green on GitHub Actions. *(Re-deploy Cloudflare Worker when ready so updated Governance legal cards go live.)*
-2. Harden `N8N-DSC` org settings in GitHub UI (`two_factor_requirement_enabled: true`, disable `members_can_change_repo_visibility` and `members_can_create_repositories`).
-3. Complete [`GATE0_FINAL_HUMAN_CONFIRMATION_REGISTER.md`](GATE0_FINAL_HUMAN_CONFIRMATION_REGISTER.md) with **real, verifiable** records for:
-   - Five named accountable owners + acceptance dates (`G0-H2`)
-   - Actual privacy approval evidence (`G0-H3`: reviewer, authority, date, reviewed version, scope, conditions)
-   - Individual authorship confirmation for all 30 commits (`IP-2` / `G0-H4`)
-   - Creator/source/licence confirmation — or replacement — for all 6 `public/assets/*.webp` images (`IP-3` / `G0-H4`)
-   - Written acceptance of `G0-H1` (offline `.pem` recovery drill + org 2FA) and `G0-H5` (`UPLOADS_ENABLED=false`)
-4. Only after steps 1–3 are genuinely recorded with verifiable evidence, change Gate 0 status from **`OPEN`** to **`CLOSED`**.
+- **Gate 0 closed on:** `2026-12-30` (IST) — repo remains **`PRIVATE`**, `UPLOADS_ENABLED=false`, `AI_ENABLED=false`, `0/17` project repos created.
+- **Ready next step (Gate F / Phase 10):** Activate `fine-print-assassin` only when leadership initiates the 14-day controlled pilot with 3–5 real contributors (including first PR testing `.github/workflows/dco.yml` and backup maintainer onboarding).
+- **Before Gate G (Public Launch):**
+  - Independent qualified DPDP legal review (recommended before broad public PII collection).
+  - Relocate `unbound-d1-encrypted-backup` to a dedicated private ops repo/storage before making this repo public.
+  - Custom Brevo sending domain (SPF/DKIM), manual screen-reader pass, `workers.dev` redeploy of latest `public/` UI bundle, and explicit written authorisation to change visibility to `public`.
 
 See companion reports:
 - [`GATE0_FINAL_HUMAN_CONFIRMATION_REGISTER.md`](GATE0_FINAL_HUMAN_CONFIRMATION_REGISTER.md)

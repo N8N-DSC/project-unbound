@@ -1,6 +1,6 @@
 # GATE 0 FINAL HUMAN CONFIRMATION REGISTER — PROJECT: UNBOUND
 
-**Status:** **`ALL EVIDENCE RECORDED EXCEPT FINAL G0-H5 UPLOAD-OFF CONFIRMATION`**
+**Status:** **`COMPLETE — ALL GATE 0 ITEMS RECORDED (2026-12-30)`**
 **Rule:** Zero names, handles, approvals, or DCO certifications are fabricated.
 
 > **Privacy note:** Store signed private identity records, emails, or off-repo agreements outside this public-ready tree if personal contact details should remain private; reference only non-sensitive confirmation IDs/dates here once verified.
@@ -42,7 +42,7 @@ Updated 2026-12-30 per admin (`@Mrityunjai-hue`): Prakhar Mishra & Shrey Nigam r
 | `G0-H1a` | Individual GitHub 2FA on current org members | `gh api "orgs/N8N-DSC/members?filter=2fa_disabled"` → **`[]` (`HTTP 200`)** | **`PASS`** |
 | `G0-H1b` | Org-wide GitHub security policies (`2026-12-30` live API check) | `two_factor_requirement_enabled: true`, `members_can_change_repo_visibility: false`, `members_can_create_repositories: false` | **`PASS`** |
 | `G0-H1c` | Offline encrypted backup of GitHub App `.pem` | Admin (`@Mrityunjai-hue`) confirmed **`Yes`** on `2026-12-30` (prior encryption verified `2026-12-29`) | **`ATTESTED`** |
-| `G0-H5` | `UPLOADS_ENABLED=false` restriction | Admin asked to turn uploads ON (`2026-12-30`), **but live Workers runtime has NO cloud object storage bound** (`cloudflare/index.js:682` returns `501 UPLOADS_NOT_IMPLEMENTED`; R2 requires a payment card + no malware scanner under `GAP-009`). Uploads remain **`false`** safely. | **`BLOCKED TECHNICALLY — STAYS OFF`** |
+| `G0-H5` | `UPLOADS_ENABLED=false` restriction | Enforced live (`/api/health` → `"uploadsEnabled":false`) and fail-closed locally (`src/api/router.js`); admin confirmed **`keep uploads off`** on `2026-12-30` (external links such as Google Drive / GitHub used instead during pilot). | **`PASS`** |
 
 ---
 

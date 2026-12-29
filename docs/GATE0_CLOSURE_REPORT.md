@@ -1,7 +1,7 @@
 # GATE 0 CLOSURE REPORT — PROJECT: UNBOUND
 
 **Organisation:** N8N-DSC (`n8ndatasciencecommunityevents@gmail.com`)
-**Gate 0 Status:** **`OPEN — technical implementation complete; human/evidence blockers documented (see GATE0_FINAL_CLOSURE_REPORT.md)`**
+**Gate 0 Status:** **`CLOSED (2026-12-30 — see GATE0_FINAL_CLOSURE_REPORT.md)`**
 **Updated:** 2026-12-30 (IST)
 **Policy:** No Phase 12 feature development, no real contributor invitations, no activation of `fine-print-assassin`, and no creation of the 17 project repositories until every blocking row below is closed and genuinely signed.
 
@@ -39,7 +39,7 @@
 | G0-H2 | **Named accountable roles (`GAP-004`)** | Platform + Community: Mrityunjai Sachan (`@Mrityunjai-hue`); Security + Governance + Privacy: Devesh Kumar (`@iamdeveshk`) — all accepted `2026-12-30` | **PASS (ATTESTED)** | Add backup maintainers during pilot |
 | G0-H3 | **Privacy approval (`GAP-005`)** | Internal approval recorded by `@Mrityunjai-hue` (`2026-12-30`, scope comment saved verbatim) — **NOT external legal counsel** | **INTERNAL APPROVAL RECORDED** | Qualified DPDP legal review recommended before collecting public PII at scale. |
 | G0-H4 | **Repository licence & DCO (`GAP-006`)** | `MIT` + `DCO v1.1` + contributor copyright (`LICENSE`); `@Mrityunjai-hue` confirmed all 30 commits (`IP-2`) & AI-generated free status for 6 WebP images (`IP-3`) on `2026-12-30` | **PASS (ATTESTED)** | Archive AI image tool name/terms if desired prior to public release. |
-| G0-H5 | **Upload security / AV policy (`GAP-009`)** | Admin asked to turn uploads ON (`2026-12-30`), **blocked technically:** Workers has no cloud object storage (`501 UPLOADS_NOT_IMPLEMENTED`, R2 needs a card, no AV scanner). `UPLOADS_ENABLED=false` stays enforced. | **STAYS OFF (BLOCKED TECHNICALLY)** | Confirm keeping disabled until card-free storage + malware scanning is designed. |
+| G0-H5 | **Upload security / AV policy (`GAP-009`)** | Enforced live (`uploadsEnabled: false`) and fail-closed locally; admin confirmed **`keep uploads off`** (`2026-12-30`) | **PASS (CLOSED)** | None (revisit only via storage + AV ADR). |
 
 ### C. Verified Independent Org Cloud Stack & Remaining Caveats
 - **Independent Org Cloud (ADR-0002, zero personal-PC dependency):** **`https://project-unbound.project-unbound.workers.dev`** under `n8ndatasciencecommunityevents@gmail.com` (`e2a90f88cf30d17ad90bc964791f9f3d`) + D1 `project-unbound-db` (`570573b0-4a2e-445e-9e9d-55a8f856bf80`, `APAC/SIN`, `47` tables, `17` projects, `88` modules). Tailscale Funnel (`mj.tail6ae32a.ts.net`) is **OFF** and local PC daemon is stopped.

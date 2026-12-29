@@ -5,7 +5,7 @@
 **Tagline:** *Build beyond the obvious.*
 **Report Date:** 2026-12-30 (IST)
 **Repository Visibility:** **`PRIVATE` (NO visibility change performed)**
-**Gate 0 Status:** **`OPEN`** *(all technically resolvable open-source preparation tasks are complete; waiting on rights-holder decisions and final human validation)*
+**Gate 0 Status:** **`CLOSED` (`2026-12-30` — see [`../GATE0_FINAL_CLOSURE_REPORT.md`](../GATE0_FINAL_CLOSURE_REPORT.md)); ready for Gate F (controlled pilot). Repository remains `PRIVATE` and Gate G (public launch) remains `LOCKED`.**
 
 ---
 
