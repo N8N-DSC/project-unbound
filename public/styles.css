@@ -660,8 +660,29 @@ select { padding-right: 26px !important; }
 .kind-stat-card span { font-size: 11px; color: var(--fg-muted); font-family: var(--mono); }
 .feat-card-actions { display: flex; gap: 6px; padding: 0 14px 12px; }
 
+/* ── Site Footer ─────────────────────────────────────────────────────── */
+.site-footer {
+  margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--border);
+  font-size: 12.5px; color: var(--fg-dim);
+}
+.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 24px; margin-bottom: 22px; }
+.footer-logo { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--white); letter-spacing: 0.06em; margin-bottom: 8px; }
+.footer-brand p { margin: 0 0 10px; font-size: 12.5px; color: var(--fg-muted); max-width: 300px; line-height: 1.5; }
+.footer-mail { font-family: var(--mono); font-size: 11.5px; color: var(--fg-dim); }
+.footer-mail:hover { color: var(--white); }
+.footer-col { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.footer-col h4 { margin: 0 0 4px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
+.footer-col a, .footer-col button { font-size: 12.5px; color: var(--fg-dim); text-align: left; }
+.footer-col a:hover, .footer-col button:hover { color: var(--white); text-decoration: underline; }
+.footer-bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+  padding-top: 14px; border-top: 1px solid #1b1b20;
+  font-family: var(--mono); font-size: 11px; color: var(--fg-muted);
+}
+
 /* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 1120px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
   .home-mid-grid, .home-bottom-grid, .profile-top-grid, .profile-mid-grid, .docs-hero, .chord-body-grid { grid-template-columns: 1fr; }
   .chord-side { border-left: none; border-top: 1px solid var(--border); }
   .pillars-grid, .stats-4 { grid-template-columns: repeat(2, 1fr); }
@@ -680,6 +701,7 @@ select { padding-right: 26px !important; }
   .filter-bar { grid-template-columns: 1fr; }
   .featured-grid, .kanban-board, .sot-grid, .docs-grid, .onboarding-steps { grid-template-columns: 1fr; }
   .auth-split { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
   .auth-art { display: none; }
   .heatmap-grid { grid-template-columns: repeat(13, 1fr); }
 }
