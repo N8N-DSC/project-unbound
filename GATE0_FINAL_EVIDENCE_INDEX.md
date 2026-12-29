@@ -55,19 +55,31 @@ Executed via automated headless/DevTools Chrome session (strictly **read-only**,
 | `EV-G1` | Repository visibility & licence | `private: true`, `visibility: "private"`, `license: MIT`, `topics: []`, `0` additional project repos created (`orgs/N8N-DSC/repos` has only `project-unbound`) |
 | `EV-G2` | Installed GitHub Apps | **1** app: `n8n-dsc-unbound-bot` (`app_id: 6446300`, `id: 198899153`, **no `workflows: write`**); no external DCO app installed |
 | `EV-G3` | Repo Actions secrets (names only) | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `UNBOUND_BACKUP_PASSPHRASE`, `UNBOUND_PUBLIC_URL` |
-| `EV-G4` | Remote workflow runs | `d1-backup-and-health`: **`success`** on `2026-12-29T19:01:18Z` (`schedule`, `7078ab8`) and **`success`** on `2026-12-29T14:24:32Z` (`workflow_dispatch`, `831ad39`). **Note:** new `ci.yml`, `dco.yml`, and hardened `d1-backup-and-health.yml` are uncommitted locally and **not yet executed remotely** |
+| `EV-G4` | Remote workflow runs | **`ci` (`52596434067`, `7f014f0`):** **`success`** (zero deps, registry, syntax/secret, MIT/DCO, 442-blob history scan, catalogue freshness, `50/50` tests). **`d1-backup-and-health` (`52596753128`, `7f014f0`):** **`success`** (strict private-repo guard, AES-256-GCM export + real restore verify, `if: always()` SQL cleanup, private artifact upload, `/api/health` probe). **`dco`:** active (awaits first PR). |
 | `EV-G5` | Org members & 2FA filter | 2 members (`Mrityunjai-hue`, `n8n-dsc-admin`); `members?filter=2fa_disabled` → **`[]` (`HTTP 200`, 0 members without 2FA)** |
 | `EV-G6` | Org hardening settings | **`two_factor_requirement_enabled: false`**, **`members_can_change_repo_visibility: true`**, **`members_can_create_repositories: true`** *(action required)* |
 | `EV-G7` | Branch rulesets | `HTTP 403` (GitHub Free limitation on private repositories) |
 
 ---
 
-## 5. Missing Evidence (Why Gate 0 Remains `OPEN`)
+## 5. Phase 12 Edge Load, Burst & Static A11y Evidence (2026-12-30)
+
+| Ref | Test | Result | Exact Metrics |
+| --- | --- | --- | --- |
+| `EV-L1` | `GET /api/health` (50 concurrent) | **PASS** | `50/50` `200 OK`, `0` errors, `min 1050 ms`, `p50 1476 ms`, `p95 6420 ms`, `max 7528 ms` |
+| `EV-L2` | `GET /api/public/catalogue.json` (25 concurrent) | **PASS** | `25/25` `200 OK`, `0` errors, `min 653 ms`, `p50 806 ms`, `p95 3777 ms`, `max 4057 ms` |
+| `EV-L3` | `GET /api/projects` (25 concurrent) | **PASS** | `25/25` `200 OK`, `0` errors, `min 651 ms`, `p50 752 ms`, `p95 1832 ms`, `max 2653 ms` |
+| `EV-L4` | Forged `POST /api/webhooks/github` (10 concurrent) | **PASS** | `10/10` `401 INVALID_WEBHOOK_SIGNATURE`, `0` accepted, `p50 496 ms`, `max 1191 ms` |
+| `EV-A1` | Static A11y & XSS audit (`public/`) | **PASS (13/13)** | `lang="en"`, skip-link, `<main>`, 3 `<nav aria-label>`, 3 `<dialog>`, `0` inline scripts, `0` inline handlers, `0` `eval`/`new Function`, `0` missing `alt`, `0` missing button `type`, `:focus-visible`, `prefers-reduced-motion`, `@media` |
+
+---
+
+## 6. Missing Evidence (Why Gate 0 Remains `OPEN`)
 
 - `MISS-01`: Individual human author confirmations for all 30 historical commits (`IP-2`).
 - `MISS-02`: Original source, creator, and licence documentation for 6 `public/assets/*.webp` images (`IP-3`; WebP headers verified `VP8` bitstream only).
 - `MISS-03`: Names, GitHub handles, and written acceptances for the 5 selected accountable owners (`G0-H2`).
 - `MISS-04`: Underlying privacy approval document / reviewer / date / reviewed version / scope (`G0-H3`).
-- `MISS-05`: Remote execution proof for uncommitted `.github/workflows/{ci,dco}.yml` and updated `d1-backup-and-health.yml`.
+- `MISS-05`: Remote PR execution proof for `.github/workflows/dco.yml` (awaits first pull request).
 - `MISS-06`: Org-wide GitHub 2FA enforcement & visibility/repo-creation restriction (`G0-H1b`) + re-verified offline `.pem` custody (`G0-H1c`).
 - `MISS-07`: Written Security owner acceptance of `UPLOADS_ENABLED=false` (`G0-H5`).
