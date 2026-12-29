@@ -3,9 +3,8 @@
 > **Warning:** Free-tier limits change over time and are NOT guaranteed unlimited capacity or uptime. Re-verify exact quotas on each provider's official pricing page before provisioning.
 
 ## Tracked Quotas (Verify Before Provisioning)
-- **Cloudflare Workers Free:** Daily request limit and per-request CPU limit apply; enforce concise handlers and caching on public GET endpoints.
-- **Cloudflare D1 Free:** Daily rows read/written and total DB storage limits apply; always paginate queries and index lookup columns.
-- **Cloudflare Queues:** Check current plan requirement before binding; default architecture uses the portable SQLite/D1 `automation_jobs` + `outbox_events` tables so no paid plan is required.
+- **Authoritative runtime (ADR-0001):** Node.js 24 + SQLite (WAL) with persistent `automation_jobs`, `outbox_events`, and `scheduled_runs` tables — requires ₹0/month in managed database or queue plans.
+- **Cloudflare Workers / D1 / Queues (DEFERRED):** Not used in the active runtime; re-verify pricing/quotas before ever adopting via a future ADR.
 - **GitHub API / Actions:** Authenticated API rate limits apply; use conditional requests/ETags, webhook-driven sync instead of polling, and dedup deliveries.
 - **AI Free Tiers:** Rate-limited and may carry data-usage terms; never route private user PII or confidential repos to unapproved tiers. **NVIDIA NIM is restricted to `dev_only` evaluation.**
 
@@ -17,4 +16,4 @@
 
 ## Infrastructure Migration Portability
 - Domain logic (`src/core/`, `src/modules/`, `src/api/router.js`) uses standard Web Fetch API + ANSI SQLite SQL.
-- Migrating off Cloudflare Workers to Node/VPS/Fly/Deno requires only swapping `src/worker.js` for `src/server.js`, exporting `registry/projects.json`, and restoring the verified SQLite snapshot.
+- Migrating between Node hosts/VPS/containers requires copying the repo, running `npm start` with `.env.pilot`, exporting `registry/projects.json`, and restoring a verified SQLite snapshot via `scripts/restore-db.js`.

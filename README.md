@@ -20,7 +20,7 @@ npm start
 
 - `registry/` — Canonical 17-project JSON registry & schema (zero fabricated metrics)
 - `specs/` — Versioned project specifications (`fine-print-assassin.md` v1.0.0 drafted; template for remaining 16)
-- `db/migrations/` — D1/SQLite-compatible schema (39 tables, FKs, unique claim constraint, optimistic concurrency)
+- `db/migrations/` — SQLite schema (47 tables across 4 migrations, FKs, unique claim constraint, append-only audit triggers, optimistic concurrency)
 - `src/core/` — DB adapter, migrations, auth (`scrypt` + HMAC sessions), scoped RBAC, audit, registry validator
 - `src/modules/` — Participation, collaboration (atomic claiming & overlap detection), GitHub webhook/provisioning saga, orchestration/DLQ, governance/disputes/incidents, optional AI adapters, allowlisted context exports, uploads, backup/restore, notifications
 - `src/api/router.js` — Standard Fetch `Request -> Response` router

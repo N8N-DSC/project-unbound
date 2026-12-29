@@ -36,10 +36,19 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); fon
   padding: 7px 12px;
   cursor: pointer;
 }
-.nav-btn:hover, button:hover { background: var(--surface); }
+.nav-btn:hover, button:hover:not(:disabled) { background: var(--surface); }
 .nav-btn.active, .btn-primary { background: var(--fg); color: var(--bg); }
-.btn-primary:hover { background: #262626; }
+.btn-primary:hover:not(:disabled) { background: #262626; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.table-scroll { overflow-x: auto; }
+.inline-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.inline-row input, .inline-row select { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); padding: 6px 8px; background: var(--bg); color: var(--fg); }
+.status-banner { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--surface); padding: 10px 12px; font-family: var(--mono); font-size: 12px; margin: 12px 0; }
+.status-banner.error { background: var(--fg); color: var(--bg); border-width: 2px; }
+.status-banner.error button { background: var(--fg); color: var(--bg); border-color: var(--bg); }
+.unread-item { border-left: 3px solid var(--fg); padding-left: 8px; }
+.divider { border: 0; border-top: 1px solid var(--line-soft); margin: 12px 0; }
 
 .hero { padding: 20px 0 12px; border-bottom: 1px solid var(--line-soft); margin-bottom: 20px; }
 .ascii-bar { font-family: var(--mono); font-size: 11px; margin: 0 0 14px; overflow-x: auto; color: var(--fg); }

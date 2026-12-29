@@ -5,11 +5,11 @@ Target operating cost: **₹0/month**. No paid dependencies, no auto-upgrades, n
 | Component | Planned Provider | Tier | Estimated Cost | Paid Fallback Allowed? | Notes / Unverified Conditions |
 |---|---|---|---|---|---|
 | Source & CI | GitHub (Org/Repos/Actions) | Free | ₹0 | No | Public repos get generous Actions minutes; private repos capped |
-| Static Public Site | Cloudflare Pages / GitHub Pages | Free | ₹0 | No | Bandwidth/build limits apply |
-| API Backend | Cloudflare Workers (or Node self-host) | Free | ₹0 | No | CPU time & daily request caps apply |
-| Database | Cloudflare D1 (or SQLite local) | Free | ₹0 | No | Read/write row & storage caps apply |
-| Job Queue | D1/SQLite Outbox + Cron (default) / Cloudflare Queues | Free / Check | ₹0 | No | **Verify Cloudflare Queues free-tier availability before enabling (GAP-003)** |
+| Static Public Site | Self-hosted Node 24 (`public/`) or GitHub Pages | Free | ₹0 | No | Existing `n8n-dsc-netlify.app` remains untouched |
+| API Backend | Node.js 24 (`src/server.js`, zero npm deps) | Self-host / Free | ₹0 | No | Cloudflare Workers deferred per ADR-0001 |
+| Database | SQLite (`node:sqlite`, WAL mode, 47 tables) | Built-in | ₹0 | No | Cloudflare D1 deferred per ADR-0001 |
+| Job Queue | SQLite Outbox + `scheduled_runs` + Cron/Task Scheduler | Built-in | ₹0 | No | Zero paid queue service needed |
 | Optional AI | Gemini / Groq / CF Workers AI | Free Dev Tiers | ₹0 | No | Strictly optional; core works with `AI_ENABLED=false`. NIM = `dev_only` |
-| Email Notifications | None (in-app default) | N/A | ₹0 | No | Deferred until free provider verified (GAP-010) |
+| Email Notifications | **Brevo** (HTTP v3 API, selected provider) | Free Tier | ₹0 | No | Adapter implemented & mock-tested; live key/domain pending (`GAP-010`) |
 
 See also `FREE_TIER_LIMITS.md`, `BILLING_AND_USAGE_POLICY.md`, and `INFRASTRUCTURE_MIGRATION.md`.

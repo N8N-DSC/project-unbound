@@ -8,15 +8,13 @@
 ## 1. Architectural Strategy
 
 PROJECT: UNBOUND is a separate application from `https://n8n-dsc-netlify.app/` (which remains untouched).
-It uses a **portable, zero-dependency, Fetch-API-standard core** so the exact same modular router and domain services run:
-1. **Locally / self-hosted** on Node.js 24 (`src/server.js` + `node:sqlite`).
-2. **At the edge** on Cloudflare Workers (`src/worker.js` + D1 + Queues/Cron), subject to free-tier verification.
+- **Architecture (ADR-0001):** **Node.js 24 + SQLite** (`node:sqlite`, WAL mode) is the sole active runtime and database model. Cloudflare Workers/D1 is **deferred** — revisiting edge-serverless deployment requires a separate async/batch migration ADR.
 
 ## 2. Modular Boundaries
 
 | Module | File | Responsibility |
 |---|---|---|
-| Core DB Adapter | `src/core/db.js` | Portable interface over Node `node:sqlite` and Cloudflare D1 |
+| Core DB Adapter | `src/core/db.js` | Node.js 24 `node:sqlite` (WAL mode, `BEGIN IMMEDIATE`, nested `SAVEPOINT`s) per ADR-0001 |
 | Migration Runner | `src/core/migrate.js` | Versioned SQL migrations, SHA-256 checksums, expand-and-contract discipline |
 | Auth & Scoped RBAC | `src/core/auth.js` | `scrypt` password hashing, HMAC-SHA256 stateless session tokens, scoped project/org roles, least privilege, temporary elevation |
 | Audit Trail | `src/core/audit.js` | Append-only audit events recording actor, action, resource, authz, prev/new state, result, correlation ID |
@@ -27,7 +25,8 @@ It uses a **portable, zero-dependency, Fetch-API-standard core** so the exact sa
 | GitHub Integration | `src/modules/github.js` | HMAC-SHA256 webhook verification, replay deduplication, idempotent repo provisioning saga (read-back verified, no auto-delete), PR/issue sync & reconciliation |
 | Event & Job Orchestration | `src/modules/orchestration.js` | Outbox/inbox events, leased jobs, retries with exponential backoff + jitter, DLQ, saga recovery |
 | Governance & Ledger | `src/modules/governance.js` | Multi-type contribution ledger (never commit-only), outcomes, disputes, incidents, governance decisions |
-| Optional AI Adapters | `src/modules/ai.js` | Gemini / Groq / Cloudflare Workers AI / NIM (dev-only guard), strict output validation, deterministic fallback, zero paid fallback |
+| Email Adapter | `src/modules/email.js` | Brevo v3 HTTP adapter (zero-dep, direct auth-token send, API-key redaction, no paid fallback) |
+| Optional AI Adapters | `src/modules/ai.js` | Gemini / Groq / Cloudflare Workers AI / NIM (dev-only guard) HTTP adapters, strict output validation, deterministic fallback, zero paid fallback |
 | Context Export | `src/modules/context-export.js` | Explicit allowlist Markdown/JSON/starter-prompt/role/issue bundles with hashes & staleness warnings |
 | File Upload Guard | `src/modules/uploads.js` | Size limits, MIME + magic-byte checks, extension mismatch rejection, private-by-default isolation |
 | Backup & Recovery | `src/modules/backup.js` | Consistent SQLite snapshot, SHA-256 manifest, real restore + integrity verification |
@@ -44,7 +43,7 @@ flowchart LR
   GH["GitHub App & Webhooks"] -->|"HMAC-SHA256 + Dedup"| API
   API --> Auth["Scoped RBAC & Auth"]
   Auth --> Modules["Domain Modules (Participation, Collab, Governance, Exports, Uploads)"]
-  Modules --> DB[("SQLite / Cloudflare D1 (39 tables)")]
+  Modules --> DB[("SQLite WAL (47 tables, 4 migrations)")]
   Modules --> Outbox["Outbox / Leased Job Queue"]
   Outbox --> Worker["Async Runner / DLQ / Reconciler"]
   Worker --> GH
@@ -55,7 +54,7 @@ flowchart LR
 ## 4. Source-of-Truth Separation
 
 GitHub is authoritative for code, branches, commits, PRs, reviews, CI results, releases, and actual repository permissions.
-Platform DB (D1/SQLite) is authoritative for contributor accounts, profiles, internal memberships, scoped role grants, governance decisions, job/audit/incident history.
+Platform DB (SQLite per ADR-0001) is authoritative for contributor accounts, profiles, internal memberships, scoped role grants, governance decisions, job/audit/incident history.
 Version-controlled `registry/projects.json` is authoritative for the public project catalogue; versioned `specs/*.md` is authoritative for approved project specifications.
 See `docs/SOURCE_OF_TRUTH_MATRIX.md` for full reconciliation metadata requirements.
 
@@ -73,4 +72,4 @@ Every project tracks 5 orthogonal dimensions (never collapsed into one status):
 - **Zero paid fallback:** When AI or external providers fail/unset, core workflows continue deterministically.
 - **No silent overwrites:** Optimistic concurrency (`version` columns) and atomic transactions protect claims, memberships, and synced projections.
 - **No destructive auto-rollback:** Failed repository provisioning moves to `NEEDS_APPROVAL`/`DEAD_LETTER` and never deletes a repository automatically.
-- **Local vs. Cloud gap:** Local SQLite + in-process job runner are verified; production Cloudflare D1/Queues, real GitHub App webhooks, OAuth, and multi-region durability require external account provisioning.
+- **Local vs. Cloud gap:** Node.js 24 + SQLite + Brevo/AI HTTP adapters (mock-tested) are verified; live Brevo credentials, optional GitHub OAuth callback host, webhook HTTPS tunnel/host, and multi-region scaling require external provisioning. Cloudflare Workers/D1 is deferred (ADR-0001).

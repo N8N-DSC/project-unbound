@@ -89,6 +89,7 @@
           <li><strong>Open participation:</strong> ordinary contributors join without competitive shortlisting.</li>
           <li><strong>AI policy:</strong> strictly optional, read-only advisory, zero paid fallback.</li>
           <li><strong>Target operating cost:</strong> ₹0/month (free tiers only; no auto-upgrades or overages).</li>
+          <li><strong>Public Showcase Feed:</strong> <a href="/api/public/showcase.json" target="_blank" rel="noopener noreferrer">/api/public/showcase.json</a> (FEATURED entries only, zero internal user IDs)</li>
           <li><strong>Contact:</strong> n8ndatasciencecommunityevents@gmail.com (volunteer best-effort; no 24/7 SLA).</li>
         </ul>
       </div>
@@ -113,17 +114,25 @@
       <div class="tabs" role="tablist" aria-label="Authentication mode">
         <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-auth-tab="login">Sign In</button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-auth-tab="register">Register</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-auth-tab="reset">Reset Password</button>
       </div>
       <form id="auth-form" class="stack-form">
         <div id="register-only" class="hidden">
           <label for="auth-name">Display Name</label>
           <input id="auth-name" type="text" autocomplete="name" />
         </div>
+        <div id="reset-only" class="hidden">
+          <label for="auth-reset-token">One-Time Reset Token (leave blank to request one)</label>
+          <input id="auth-reset-token" type="text" autocomplete="off" />
+        </div>
         <label for="auth-email">Email</label>
         <input id="auth-email" type="email" required autocomplete="email" />
-        <label for="auth-password">Password (min 8 chars)</label>
-        <input id="auth-password" type="password" required minlength="8" autocomplete="current-password" />
+        <div id="password-group">
+          <label for="auth-password" id="auth-password-label">Password (min 8 chars)</label>
+          <input id="auth-password" type="password" required minlength="8" autocomplete="current-password" />
+        </div>
         <p id="auth-error" class="error-text" role="alert"></p>
+        <p id="auth-success" class="safety-box hidden" role="status"></p>
         <button type="submit" class="btn-primary" id="auth-submit">Sign In</button>
       </form>
     </div>

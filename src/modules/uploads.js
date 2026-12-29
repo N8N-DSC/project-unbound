@@ -213,3 +213,18 @@ export function listProjectUploads(db, projectId) {
     [safeProjectId],
   );
 }
+
+export function readValidatedUploadFile(db, { projectId, uploadId, uploadsDir }) {
+  const safeProjectId = requireSlug(projectId, 'projectId');
+  const upload = db.get(
+    `SELECT * FROM file_uploads WHERE id = ? AND project_id = ?`,
+    [uploadId, safeProjectId],
+  );
+  if (!upload) throw new AppError(404, 'UPLOAD_NOT_FOUND', 'Upload not found in this project.');
+  const filePath = assertContainedRealPath(uploadsDir, path.resolve(uploadsDir, upload.stored_key));
+  if (!fs.existsSync(filePath)) {
+    throw new AppError(404, 'UPLOAD_FILE_MISSING', 'Stored upload file is missing on disk.');
+  }
+  const buffer = fs.readFileSync(filePath);
+  return { upload, buffer };
+}

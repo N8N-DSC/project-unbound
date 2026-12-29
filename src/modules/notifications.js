@@ -1,4 +1,4 @@
-import { newId } from '../core/errors.js';
+import { AppError, newId, nowIso } from '../core/errors.js';
 
 /**
  * In-app notifications are preserved as the reliable fallback when email is unconfigured.
@@ -39,4 +39,13 @@ export function listNotifications(db, userId, { limit = 50 } = {}) {
     `SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT ?`,
     [userId, limit],
   );
+}
+
+export function markNotificationRead(db, { notificationId, userId }) {
+  const row = db.get('SELECT * FROM notifications WHERE id = ? AND user_id = ?', [notificationId, userId]);
+  if (!row) throw new AppError(404, 'NOTIFICATION_NOT_FOUND', 'Notification not found.');
+  if (!row.read_at) {
+    db.run('UPDATE notifications SET read_at = ? WHERE id = ? AND user_id = ?', [nowIso(), notificationId, userId]);
+  }
+  return db.get('SELECT * FROM notifications WHERE id = ? AND user_id = ?', [notificationId, userId]);
 }

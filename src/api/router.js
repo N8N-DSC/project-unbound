@@ -1,9 +1,10 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { AppError } from '../core/errors.js';
 import { verifySessionToken, hasRole, requireRole, getAuthUser } from '../core/auth.js';
 import { listAuditEvents } from '../core/audit.js';
 import { parsePagination, requireSafeHttpUrl, requireStringArray } from '../core/validation.js';
-import { detectSpecDrift } from '../core/registry.js';
+import { detectSpecDrift, resolveSafeSpecPath } from '../core/registry.js';
 import {
   registerContributorAsync,
   loginContributorAsync,
@@ -27,7 +28,7 @@ import {
   sweepStaleClaims,
   getProjectMaintainerReport,
 } from '../modules/collaboration.js';
-import { ingestGithubWebhook, detectPrFileOverlaps } from '../modules/github.js';
+import { ingestGithubWebhook, detectPrFileOverlaps, listProjectPullRequests, recordPullRequestReview } from '../modules/github.js';
 import { drainOutbox, runJobBatch, createDefaultJobHandlers } from '../modules/orchestration.js';
 import {
   recordContribution,
@@ -45,6 +46,7 @@ import {
   sendPasswordReset,
   resetPasswordWithToken,
   runAllScheduledMaintenance,
+  retryNotificationDeliveries,
   buildGithubOAuthStart,
   linkGithubIdentityViaOAuth,
 } from '../modules/phase9-ops.js';
@@ -59,9 +61,9 @@ import {
   decideProposal,
 } from '../modules/community.js';
 import { buildContextExport } from '../modules/context-export.js';
-import { runAdvisoryAi } from '../modules/ai.js';
-import { listNotifications, notifyUser } from '../modules/notifications.js';
-import { storeValidatedUpload, listProjectUploads } from '../modules/uploads.js';
+import { runAdvisoryAi, createAiProviderFn } from '../modules/ai.js';
+import { listNotifications, notifyUser, markNotificationRead } from '../modules/notifications.js';
+import { storeValidatedUpload, listProjectUploads, readValidatedUploadFile } from '../modules/uploads.js';
 
 export const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -162,7 +164,7 @@ function requireActiveProjectMember(db, userId, projectId) {
   }
 }
 
-export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = globalThis.fetch }) {
+export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = globalThis.fetch, aiFetchFn = globalThis.fetch }) {
   const sessionSecret = config.SESSION_SECRET ?? '';
   const uploadsDir = path.resolve(rootDir, config.UPLOADS_DIR ?? 'uploads');
   const maxUploadBytes = Number(config.MAX_UPLOAD_BYTES ?? 10 * 1024 * 1024);
@@ -172,6 +174,7 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
   const jobHandlers = createDefaultJobHandlers(db);
   const emailAdapter = createEmailAdapter(config, { fetchFn: emailFetchFn });
   const emailDeliveryFn = createNotificationDeliveryFn(db, emailAdapter);
+  const aiProviderFn = createAiProviderFn(config, { fetchFn: aiFetchFn });
 
   return async function handleApiRequest(request, meta = {}) {
     const url = new URL(request.url);
@@ -261,6 +264,23 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
         return json({ project: { ...project, contributor_count: members }, modules, issues, adrs, contributions, specDrift: drift, prOverlaps });
       }
 
+      // Project specification content (realpath-contained, read-only)
+      const specMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/spec$/);
+      if (method === 'GET' && specMatch) {
+        const project = db.get('SELECT id, name, spec_path, spec_version FROM projects WHERE id = ?', [specMatch[1]]);
+        if (!project) throw new AppError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
+        const safeSpec = resolveSafeSpecPath(rootDir, project.spec_path);
+        if (!fs.existsSync(safeSpec)) {
+          throw new AppError(404, 'SPEC_NOT_FOUND', 'Project specification file not found.');
+        }
+        return json({
+          projectId: project.id,
+          specVersion: project.spec_version,
+          specPath: project.spec_path,
+          content: fs.readFileSync(safeSpec, 'utf8'),
+        });
+      }
+
       // Context export (allowlisted, full-payload secret scan; DB row only persisted for authed requests)
       const exportMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/export$/);
       if (method === 'GET' && exportMatch) {
@@ -348,6 +368,23 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
       if (method === 'GET' && pathname === '/api/auth/github/start') {
         const user = requireAuth(db, request, sessionSecret);
         return json(buildGithubOAuthStart({ userId: user.id, config, sessionSecret }));
+      }
+      if (method === 'GET' && pathname === '/api/auth/github/callback') {
+        if (!config.GITHUB_OAUTH_CLIENT_ID || !config.GITHUB_OAUTH_CLIENT_SECRET) {
+          throw new AppError(503, 'OAUTH_NOT_CONFIGURED', 'GitHub OAuth credentials are not configured yet.');
+        }
+        const code = url.searchParams.get('code') ?? '';
+        const state = url.searchParams.get('state') ?? '';
+        if (!code || !state) {
+          throw new AppError(400, 'INVALID_OAUTH_CALLBACK', 'Missing code or state parameter.');
+        }
+        // Returns JSON handoff only (never executes scripts or exposes credentials/tokens).
+        return json({
+          status: 'CODE_RECEIVED',
+          nextStep: 'Submit code and state via authenticated POST /api/me/github-link to verify CSRF state and link your GitHub identity.',
+          codePresent: true,
+          statePresent: true,
+        });
       }
       if (method === 'POST' && pathname === '/api/me/github-link') {
         const user = requireAuth(db, request, sessionSecret);
@@ -608,6 +645,40 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
         }, 201);
       }
 
+      // Mark own notification read
+      const notifReadMatch = pathname.match(/^\/api\/notifications\/([a-z0-9_]+)\/read$/);
+      if (method === 'POST' && notifReadMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        return json({ notification: markNotificationRead(db, { notificationId: notifReadMatch[1], userId: user.id }) });
+      }
+
+      // PR list, review recording, and PR-to-issue linking
+      const prListMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/prs$/);
+      if (method === 'GET' && prListMatch) {
+        const project = db.get('SELECT id FROM projects WHERE id = ?', [prListMatch[1]]);
+        if (!project) throw new AppError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
+        return json({
+          items: listProjectPullRequests(db, prListMatch[1]),
+          overlaps: detectPrFileOverlaps(db, prListMatch[1]),
+        });
+      }
+      const prReviewMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/prs\/([a-z0-9_]+)\/reviews$/);
+      if (method === 'POST' && prReviewMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'project', projectId: prReviewMatch[1], minRole: 'REVIEWER', allowOrgAdmin: true });
+        const body = await readJson(request);
+        return json({
+          review: recordPullRequestReview(db, {
+            projectId: prReviewMatch[1],
+            prId: prReviewMatch[2],
+            reviewerId: user.id,
+            verdict: body.verdict,
+            summary: body.summary ?? '',
+            commitSha: body.commitSha ?? null,
+          }),
+        }, 201);
+      }
+
       // PR-to-issue linking
       const prLinkMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/prs\/([a-z0-9_]+)\/link$/);
       if (method === 'POST' && prLinkMatch) {
@@ -720,6 +791,7 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
         return json({ items: listProjectUploads(db, uploadMatch[1]) });
       }
       if (method === 'POST' && uploadMatch) {
+        checkSqlRateLimit(db, { key: clientKey(request, 'upload', meta, config), max: Number(config.UPLOAD_RATE_LIMIT ?? 20) });
         const user = requireAuth(db, request, sessionSecret);
         requireActiveProjectMember(db, user.id, uploadMatch[1]);
         const body = await readJson(request, MAX_UPLOAD_BODY_BYTES);
@@ -737,6 +809,47 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
           maxBytes: maxUploadBytes,
         });
         return json({ upload }, 201);
+      }
+
+      const uploadDownloadMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/uploads\/([a-z0-9_]+)\/download$/);
+      if (method === 'GET' && uploadDownloadMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireActiveProjectMember(db, user.id, uploadDownloadMatch[1]);
+        const { upload, buffer } = readValidatedUploadFile(db, {
+          projectId: uploadDownloadMatch[1],
+          uploadId: uploadDownloadMatch[2],
+          uploadsDir,
+        });
+        const safeDlName = String(upload.original_name || 'file.bin').replace(/[^a-zA-Z0-9._-]/g, '_');
+        return new Response(buffer, {
+          status: 200,
+          headers: {
+            'Content-Type': upload.mime_type || 'application/octet-stream',
+            'Content-Disposition': `attachment; filename="${safeDlName}"`,
+            'Cache-Control': 'no-store',
+            ...SECURITY_HEADERS,
+          },
+        });
+      }
+
+      // Project-scoped disputes & incidents listing
+      const projDisputesMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/disputes$/);
+      if (method === 'GET' && projDisputesMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const projectId = projDisputesMatch[1];
+        requireActiveProjectMember(db, user.id, projectId);
+        const isLeadOrAdmin = hasRole(db, { userId: user.id, scopeType: 'project', projectId, minRole: 'PROJECT_LEAD', allowOrgAdmin: true });
+        const items = isLeadOrAdmin
+          ? db.all('SELECT * FROM contribution_disputes WHERE project_id = ? ORDER BY created_at DESC LIMIT 100', [projectId])
+          : db.all('SELECT * FROM contribution_disputes WHERE project_id = ? AND (raised_by = ? OR against_user_id = ?) ORDER BY created_at DESC LIMIT 100', [projectId, user.id, user.id]);
+        return json({ items });
+      }
+      const projIncidentsMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/incidents$/);
+      if (method === 'GET' && projIncidentsMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireActiveProjectMember(db, user.id, projIncidentsMatch[1]);
+        const items = db.all('SELECT * FROM incidents WHERE project_id = ? ORDER BY created_at DESC LIMIT 100', [projIncidentsMatch[1]]);
+        return json({ items });
       }
 
       // Disputes (project membership required when targeting a project)
@@ -822,6 +935,7 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
 
       // Optional AI advisory endpoint (always safe fallback when disabled)
       if (method === 'POST' && pathname === '/api/ai/advise') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'ai', meta, config), max: Number(config.AI_RATE_LIMIT ?? 10) });
         requireAuth(db, request, sessionSecret);
         const body = await readJson(request);
         const out = await runAdvisoryAi({
@@ -829,7 +943,8 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
           task: body.task ?? 'summary',
           inputText: body.inputText ?? '',
           classification: body.classification ?? 'PUBLIC',
-          envMode: config.ENVIRONMENT ?? 'development',
+          envMode: config.NODE_ENV ?? config.ENVIRONMENT ?? process.env.NODE_ENV ?? 'development',
+          providerFn: aiProviderFn,
         });
         return json(out);
       }
@@ -863,6 +978,58 @@ export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = glob
         const staleClaims = sweepStaleClaims(db);
         const expiredRoles = expireStaleRoleGrants(db);
         return json({ outbox, jobs, staleClaims, expiredRoles });
+      }
+
+      if (method === 'POST' && pathname === '/api/admin/notifications/retry') {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        return json(await retryNotificationDeliveries(db, { deliveryFn: emailDeliveryFn }));
+      }
+
+      if (method === 'GET' && pathname === '/api/admin/monitoring') {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        const integrity = db.get('PRAGMA integrity_check;')?.integrity_check ?? 'unknown';
+        const migrationsCount = db.get('SELECT COUNT(*) AS c FROM schema_migrations;')?.c ?? 0;
+        const dbFileBytes = db.path && db.path !== ':memory:' && fs.existsSync(db.path) ? fs.statSync(db.path).size : null;
+        const walPath = db.path && db.path !== ':memory:' ? `${db.path}-wal` : null;
+        const walFileBytes = walPath && fs.existsSync(walPath) ? fs.statSync(walPath).size : 0;
+        const backupDir = path.resolve(rootDir, config.BACKUP_DIR ?? 'backups');
+        let backupsCount = 0;
+        let latestBackup = null;
+        if (fs.existsSync(backupDir)) {
+          const manifests = fs.readdirSync(backupDir).filter((f) => f.endsWith('.manifest.json')).sort();
+          backupsCount = manifests.length;
+          latestBackup = manifests.length ? manifests[manifests.length - 1] : null;
+        }
+        return json({
+          status: integrity === 'ok' ? 'healthy' : 'degraded',
+          runtime: 'node-sqlite',
+          nodeEnv: String(config.NODE_ENV ?? process.env.NODE_ENV ?? 'development'),
+          db: { integrity, migrationsCount, dbFileBytes, walFileBytes },
+          backups: { count: backupsCount, latestManifest: latestBackup },
+          queues: {
+            pendingJobs: db.get(`SELECT COUNT(*) AS c FROM automation_jobs WHERE state IN ('PENDING','QUEUED','RETRY_WAIT')`).c,
+            deadLetterJobs: db.get(`SELECT COUNT(*) AS c FROM automation_jobs WHERE state = 'DEAD_LETTER'`).c,
+            needsApprovalJobs: db.get(`SELECT COUNT(*) AS c FROM automation_jobs WHERE state = 'NEEDS_APPROVAL'`).c,
+            unpublishedOutbox: db.get(`SELECT COUNT(*) AS c FROM outbox_events WHERE published = 0`).c,
+          },
+          notifications: {
+            pending: db.get(`SELECT COUNT(*) AS c FROM notification_deliveries WHERE state = 'PENDING'`).c,
+            failed: db.get(`SELECT COUNT(*) AS c FROM notification_deliveries WHERE state = 'FAILED'`).c,
+            deferred: db.get(`SELECT COUNT(*) AS c FROM notification_deliveries WHERE state = 'DEFERRED'`).c,
+          },
+          integrations: {
+            emailProvider: emailAdapter.provider,
+            emailConfigured: emailAdapter.configured,
+            aiEnabled: String(config.AI_ENABLED ?? 'false') === 'true',
+            aiProvider: String(config.AI_PROVIDER ?? 'none'),
+            aiKeyConfigured: Boolean(aiProviderFn),
+            githubOAuthConfigured: Boolean(config.GITHUB_OAUTH_CLIENT_ID && config.GITHUB_OAUTH_CLIENT_SECRET),
+          },
+          rateLimitBuckets: db.get('SELECT COUNT(*) AS c FROM rate_limit_buckets;').c,
+          openIncidents: db.get(`SELECT COUNT(*) AS c FROM incidents WHERE state NOT IN ('RESOLVED','FALSE_POSITIVE')`).c,
+        });
       }
 
       if (method === 'GET' && pathname === '/api/admin/overview') {

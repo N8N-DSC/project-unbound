@@ -354,3 +354,43 @@ export function detectPrFileOverlaps(db, projectId) {
   }
   return overlaps;
 }
+
+export const PR_REVIEW_VERDICTS = ['COMMENT', 'APPROVE', 'CHANGES_REQUESTED', 'AI_ADVISORY'];
+
+export function listProjectPullRequests(db, projectId) {
+  const prs = db.all(
+    `SELECT * FROM pull_requests WHERE project_id = ? ORDER BY updated_at DESC LIMIT 100`,
+    [projectId],
+  );
+  return prs.map((pr) => ({
+    ...pr,
+    changed_files: JSON.parse(pr.changed_files_json || '[]'),
+    reviews: db.all(
+      `SELECT id, reviewer_id, verdict, summary, commit_sha, created_at FROM pull_request_reviews WHERE pull_request_id = ? ORDER BY created_at DESC`,
+      [pr.id],
+    ),
+  }));
+}
+
+export function recordPullRequestReview(db, { projectId, prId, reviewerId, verdict, summary = '', commitSha = null }) {
+  if (!PR_REVIEW_VERDICTS.includes(verdict)) {
+    throw new AppError(400, 'INVALID_VERDICT', `verdict must be one of: ${PR_REVIEW_VERDICTS.join(', ')}`);
+  }
+  const pr = db.get('SELECT * FROM pull_requests WHERE id = ? AND project_id = ?', [prId, projectId]);
+  if (!pr) throw new AppError(404, 'PR_NOT_FOUND', 'Pull request not found in this project.');
+  const id = newId('prv');
+  const cleanSummary = String(summary ?? '').trim().slice(0, 2000);
+  db.run(
+    `INSERT INTO pull_request_reviews (id, pull_request_id, reviewer_id, verdict, summary, commit_sha)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [id, prId, verdict === 'AI_ADVISORY' ? null : reviewerId, verdict, cleanSummary, commitSha ? String(commitSha).slice(0, 64) : pr.head_sha],
+  );
+  recordAudit(db, {
+    actorId: reviewerId,
+    action: 'PR_REVIEW_RECORDED',
+    resourceType: 'pull_request',
+    resourceId: prId,
+    newState: { verdict, commitSha: commitSha ?? pr.head_sha },
+  });
+  return db.get('SELECT * FROM pull_request_reviews WHERE id = ?', [id]);
+}

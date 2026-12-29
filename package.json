@@ -13,7 +13,11 @@
     "validate:registry": "node scripts/validate-registry.js",
     "quality": "node scripts/quality-check.js",
     "seed": "node scripts/seed.js",
-    "export:context": "node scripts/export-context.js"
+    "export:context": "node scripts/export-context.js",
+    "maintenance": "node --env-file-if-exists=.env scripts/run-maintenance.js",
+    "backup": "node --env-file-if-exists=.env scripts/backup-db.js",
+    "restore": "node scripts/restore-db.js",
+    "preflight": "node scripts/pilot-preflight.js"
   },
   "license": "MIT"
 }

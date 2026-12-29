@@ -72,3 +72,110 @@ function deterministicFallback(task, inputText, reason) {
     suggestions: snippet ? [`Review input manually (${snippet.length} chars previewed).`] : [],
   };
 }
+
+function parseJsonAdvisory(text) {
+  const cleaned = String(text ?? '').trim().replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+  try {
+    const parsed = JSON.parse(cleaned);
+    if (parsed && typeof parsed.summary === 'string') return parsed;
+  } catch { /* fall through to plain text summary */ }
+  if (!cleaned) return null;
+  return { summary: cleaned.slice(0, 2000), suggestions: [] };
+}
+
+/**
+ * Zero-dependency HTTP provider factory for approved optional AI providers.
+ * Returns null when credentials are absent so runAdvisoryAi falls back deterministically.
+ * Zero paid fallbacks; key material is stripped from any error message.
+ */
+export function createAiProviderFn(config = {}, { fetchFn = globalThis.fetch, timeoutMs = 10_000 } = {}) {
+  const provider = String(config.AI_PROVIDER ?? 'none').toLowerCase();
+  const promptFor = (task, inputText) =>
+    `You are a read-only advisory assistant for PROJECT: UNBOUND. You cannot approve, merge, or grant roles.\nTask: ${String(task).slice(0, 120)}\nReturn JSON with {"summary": string, "suggestions": string[]}.\nInput:\n${String(inputText ?? '').slice(0, 4000)}`;
+
+  const postJson = async (url, headers, body, secretToRedact) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(1000, Math.min(30_000, Number(timeoutMs) || 10_000)));
+    try {
+      const res = await fetchFn(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = String(data?.error?.message ?? data?.errors?.[0]?.message ?? `HTTP ${res.status}`)
+          .replaceAll(secretToRedact || '__NONE__', '[REDACTED]')
+          .slice(0, 160);
+        throw new Error(`AI provider ${provider} failed (${res.status}): ${msg}`);
+      }
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  if (provider === 'gemini') {
+    const key = String(config.GEMINI_API_KEY ?? '').trim();
+    if (!key) return null;
+    const model = String(config.GEMINI_MODEL ?? 'gemini-2.0-flash').replace(/[^a-zA-Z0-9._-]/g, '');
+    return async ({ task, inputText }) => {
+      const data = await postJson(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        { 'x-goog-api-key': key },
+        { contents: [{ parts: [{ text: promptFor(task, inputText) }] }], generationConfig: { responseMimeType: 'application/json' } },
+        key,
+      );
+      return parseJsonAdvisory(data?.candidates?.[0]?.content?.parts?.[0]?.text);
+    };
+  }
+
+  if (provider === 'groq') {
+    const key = String(config.GROQ_API_KEY ?? '').trim();
+    if (!key) return null;
+    const model = String(config.GROQ_MODEL ?? 'llama-3.1-8b-instant').trim();
+    return async ({ task, inputText }) => {
+      const data = await postJson(
+        'https://api.groq.com/openai/v1/chat/completions',
+        { Authorization: `Bearer ${key}` },
+        { model, messages: [{ role: 'user', content: promptFor(task, inputText) }], temperature: 0.2 },
+        key,
+      );
+      return parseJsonAdvisory(data?.choices?.[0]?.message?.content);
+    };
+  }
+
+  if (provider === 'cloudflare-workers-ai') {
+    const accountId = String(config.CLOUDFLARE_AI_ACCOUNT_ID ?? '').trim();
+    const token = String(config.CLOUDFLARE_AI_API_TOKEN ?? '').trim();
+    if (!accountId || !token || !/^[a-f0-9]{16,64}$/i.test(accountId)) return null;
+    const model = String(config.CLOUDFLARE_AI_MODEL ?? '@cf/meta/llama-3.1-8b-instruct').trim();
+    return async ({ task, inputText }) => {
+      const data = await postJson(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`,
+        { Authorization: `Bearer ${token}` },
+        { messages: [{ role: 'user', content: promptFor(task, inputText) }] },
+        token,
+      );
+      return parseJsonAdvisory(data?.result?.response);
+    };
+  }
+
+  if (provider === 'nvidia-nim') {
+    const key = String(config.NVIDIA_NIM_API_KEY ?? '').trim();
+    if (!key) return null;
+    const model = String(config.NVIDIA_NIM_MODEL ?? 'meta/llama-3.1-8b-instruct').trim();
+    return async ({ task, inputText }) => {
+      const data = await postJson(
+        'https://integrate.api.nvidia.com/v1/chat/completions',
+        { Authorization: `Bearer ${key}` },
+        { model, messages: [{ role: 'user', content: promptFor(task, inputText) }], temperature: 0.2 },
+        key,
+      );
+      return parseJsonAdvisory(data?.choices?.[0]?.message?.content);
+    };
+  }
+
+  return null;
+}

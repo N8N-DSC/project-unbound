@@ -6,7 +6,7 @@
 1. Public Internet ↔ Public Static Platform & API Router
 2. Authenticated Contributor ↔ Scoped Project APIs
 3. Maintainer / Org Admin ↔ Privileged Governance, Role Grants, Provisioning
-4. API Router ↔ SQLite/D1 Database & Outbox/Job Queue
+4. API Router ↔ SQLite Database (WAL) & Outbox/Job Queue
 5. GitHub Webhooks ↔ Signature Verification & Inbox Deduplication
 6. Platform ↔ External AI Adapters (strictly optional, untrusted output)
 7. Contributor Uploads ↔ File Validation & Isolated Private Storage
@@ -17,9 +17,9 @@
 |---|---|---|---|
 | **S**poofing | Forged GitHub webhooks | HMAC-SHA256 verification using `crypto.timingSafeEqual` on raw payload + delivery dedup | Secret rotation runbook required before prod |
 | **S**poofing | Credential stuffing / weak passwords / fake sessions | `scrypt` salted password hashes, HMAC-SHA256 signed expiring tokens, timing-safe signature compare | Add Cloudflare Turnstile/edge rate limiting & GitHub OAuth before public launch |
-| **T**ampering | Race condition / double issue claiming | SQLite `BEGIN IMMEDIATE` + partial unique index on active claim | Verify D1 batch/transaction semantics when deployed to Cloudflare D1 |
+| **T**ampering | Race condition / double issue claiming | SQLite `BEGIN IMMEDIATE` + partial unique index on active claim | Single-node SQLite per ADR-0001; re-audit if migrating DB engines |
 | **T**ampering | Malicious SQL / XSS / path traversal | Parameterised queries only, HTML escaping in `public/app.js`, strict filename/slug allowlists | Add CSP header enforcement audit on deployed host |
-| **T**ampering | Untrusted PR stealing CI secrets | `templates/project-repo/.github/workflows/ci.yml` restricts `permissions: contents: read`, forbids `pull_request_target` secret exposure | Pin all third-party actions to immutable SHAs (GAP-008) |
+| **T**ampering | Untrusted PR stealing CI secrets | `templates/project-repo/.github/workflows/ci.yml` restricts `permissions: contents: read`, forbids `pull_request_target` secret exposure | `actions/checkout` SHA-pinned (`GAP-008` VERIFIED) |
 | **R**epudiation | Silent role change, claim override, dispute resolution | Append-only `audit_events` table recording actor, prev/new state, authz reason | Ship periodic off-DB immutable audit log backup for production |
 | **I**nformation Disclosure | Cross-project access or private upload leak | Project-scoped RBAC checks on every write/private read; private-by-default uploads | Add real object-storage bucket isolation (e.g. R2 private bucket) before prod |
 | **I**nformation Disclosure | Secrets leaked into context export | Explicit allowlist + regex secret redaction/blocking in `src/modules/context-export.js` | Human review recommended for custom free-text specs |
