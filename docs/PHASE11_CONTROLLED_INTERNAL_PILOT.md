@@ -5,20 +5,18 @@
 
 ---
 
-## 1. Hard Pre-Entry Gate 0 Sign-Off (Do NOT Invite Members Until Checked)
-- [ ] **2FA + offline recovery codes** confirmed on `n8n-dsc-admin`
-- [ ] **Encrypted offline backup** of `<LOCAL_SECRETS_DIR>/unbound-app.pem`
-- [ ] **Named owners (`GAP-004`):**
-  - Pilot Lead: `________________`
-  - Backup Maintainer: `________________`
-  - Security Maintainer: `________________`
-  - Privacy / Grievance Owner: `________________`
-  - Incident Commander: `________________`
-- [ ] **DPDP legal review (`GAP-005`)** completed for pilot participant data (consent notice, retention, deletion/pseudonymisation)
-- [ ] **License & contributor agreement (`GAP-006`)** approved (MIT / Apache-2.0 + DCO)
-- [ ] **Upload AV / quarantine policy (`GAP-009`)** confirmed (recommended for pilot: keep public uploads disabled / synthetic text-only)
-- [ ] **Email provider (`GAP-010`)** configured *or* explicitly run pilot with trusted members + manual in-person verification (never leak `devToken` when `NODE_ENV=production`)
-- [ ] Run `node scripts/pilot-preflight.js` and review every `WARN`/`BLOCKED` item
+## 1. Hard Pre-Entry Gate 0 Sign-Off (**`CLOSED` — 2026-12-30, commit `c7f28c4`**)
+- [x] **2FA + offline recovery codes + org hardening** verified live (`two_factor_requirement_enabled: true`, `members_can_change_repo_visibility: false`, `members_can_create_repositories: false`, `members?filter=2fa_disabled: []`)
+- [x] **Encrypted offline backup** of `<LOCAL_SECRETS_DIR>/unbound-app.pem` (attested `Yes`, `2026-12-30`)
+- [x] **Accountable roles (`GAP-004`):**
+  - Platform + Community: Mrityunjai Sachan (`@Mrityunjai-hue`, accepted `2026-12-30`)
+  - Security + Governance + Privacy: Devesh Kumar (`@iamdeveshk`, accepted `2026-12-30`)
+  - Backup Maintainers: *onboard during pilot so roles aren't concentrated on 2 people*
+- [x] **Privacy approval (`GAP-005`)** — internal approval recorded by `@Mrityunjai-hue` (`2026-12-30`; external DPDP counsel review recommended before public scale)
+- [x] **License & contributor agreement (`GAP-006`)** approved (`MIT` + `DCO v1.1`, `IP-2`/`IP-3` attested `2026-12-30`)
+- [x] **Upload policy (`GAP-009`)** confirmed — **keep uploads OFF** (`UPLOADS_ENABLED=false`; students share GitHub/Google Drive links during pilot)
+- [x] **Email provider (`GAP-010`)** Brevo live-verified for pilot (`n8ndatasciencecommunityevents@gmail.com`)
+- [x] Run `node scripts/pilot-preflight.js .env.pilot` (`0` technical blockers)
 
 ---
 
