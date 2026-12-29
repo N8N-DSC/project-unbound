@@ -140,7 +140,7 @@
         <section id="view-home" class="view">
           <div class="hero-card hero-interactive">
             <div class="hero-bg" aria-hidden="true">
-              <img src="/assets/hero-eclipse.jpg" alt="" class="hero-img hero-eclipse-pulse" />
+              <img src="/assets/hero-eclipse.webp" alt="" class="hero-img hero-eclipse-pulse" decoding="async" fetchpriority="high" />
               <canvas id="hero-fx" class="hero-fx-canvas"></canvas>
               <div class="hero-scrim"></div>
             </div>
@@ -473,34 +473,28 @@ npm start</pre>
     <div id="modal-body" class="dialog-body"></div>
   </dialog>
 
-  <!-- Split-Screen Obsidian Auth Modal -->
+  <!-- Iconic Minimal Split-Screen Auth Modal -->
   <dialog id="auth-modal" class="obsidian-dialog auth-split-dialog" aria-labelledby="auth-modal-title">
     <div class="auth-split">
       <div class="auth-art">
-        <img src="/assets/auth-structure.jpg" alt="" class="auth-art-img" />
+        <img src="/assets/auth-structure.webp" alt="" class="auth-art-img" loading="lazy" decoding="async" />
         <div class="auth-art-scrim"></div>
-        <div class="auth-art-brand">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8.2 11.1L15.8 7M8.2 12.9L15.8 17"/></svg>
-          <span>N8N-DSC</span>
+        <div class="auth-terminal-badge">&gt; N8N-DSC // UNBOUND</div>
+        <div class="auth-art-foot">
+          <div class="auth-art-stat">17 open projects &middot; &#8377;0/mo &middot; Zero shortlisting</div>
+          <p class="auth-quote">&ldquo;Build beyond the obvious.&rdquo;</p>
         </div>
-        <blockquote class="auth-quote">
-          &ldquo;One shared vision. Many contributors. Build real engineering systems — beyond the obvious.&rdquo;
-          <cite>PROJECT: UNBOUND &middot; Student-Led Open Community</cite>
-        </blockquote>
       </div>
 
       <div class="auth-pane">
-        <div class="auth-pane-top">
-          <button type="button" class="ghost-link" id="auth-mode-toggle">Password Sign In</button>
-          <button type="button" class="btn-outline-sm" id="auth-close" aria-label="Close dialog">ESC</button>
-        </div>
+        <button type="button" class="auth-x-btn" id="auth-close" aria-label="Close sign in">&times;</button>
 
         <div class="auth-form-wrap">
-          <h2 id="auth-modal-title">Sign in or join</h2>
-          <p class="auth-subtitle" id="auth-subtitle">Enter your email for a passwordless sign-in link</p>
+          <h2 id="auth-modal-title">Continue to UNBOUND</h2>
+          <p class="auth-subtitle" id="auth-subtitle">We&rsquo;ll email you a one-click sign-in link.</p>
 
-          <div class="auth-mini-tabs" role="tablist" aria-label="Sign in method">
-            <button type="button" class="mini-tab active" role="tab" aria-selected="true" data-auth-tab="magic">Email Link</button>
+          <div class="auth-mini-tabs hidden" id="auth-extra-tabs" role="tablist" aria-label="Sign in method">
+            <button type="button" class="mini-tab active" role="tab" aria-selected="true" data-auth-tab="magic">Link</button>
             <button type="button" class="mini-tab" role="tab" aria-selected="false" data-auth-tab="login">Password</button>
             <button type="button" class="mini-tab" role="tab" aria-selected="false" data-auth-tab="register">Register</button>
             <button type="button" class="mini-tab" role="tab" aria-selected="false" data-auth-tab="reset">Reset</button>
@@ -509,32 +503,31 @@ npm start</pre>
           <form id="auth-form" class="auth-stack">
             <div id="register-only" class="hidden">
               <label for="auth-name" class="sr-only">Display Name</label>
-              <input id="auth-name" type="text" placeholder="Your full name or handle" autocomplete="name" />
+              <input id="auth-name" type="text" placeholder="Your name or handle" autocomplete="name" />
             </div>
             <div id="reset-only" class="hidden">
               <label for="auth-reset-token" class="sr-only">One-Time Token</label>
-              <input id="auth-reset-token" type="text" placeholder="One-time reset token (blank to request)" autocomplete="off" />
+              <input id="auth-reset-token" type="text" placeholder="Reset token (leave blank to request)" autocomplete="off" />
             </div>
             <label for="auth-email" class="sr-only">Email</label>
-            <input id="auth-email" type="email" placeholder="name@example.com" required autocomplete="email" />
+            <input id="auth-email" type="email" placeholder="you@example.com" required autocomplete="email" />
             <div id="password-group" class="hidden">
               <label for="auth-password" class="sr-only">Password</label>
-              <input id="auth-password" type="password" placeholder="Password (min 8 characters)" minlength="8" autocomplete="current-password" />
+              <input id="auth-password" type="password" placeholder="Password (min 8 chars)" minlength="8" autocomplete="current-password" />
             </div>
             <p id="auth-error" class="error-text" role="alert"></p>
             <p id="auth-success" class="ok-box hidden" role="status"></p>
-            <button type="submit" class="btn-solid-white full" id="auth-submit">Sign In with Email</button>
+            <button type="submit" class="btn-solid-white full" id="auth-submit">Continue with Email &rarr;</button>
           </form>
 
-          <div class="auth-divider"><span>OR CONTINUE WITH</span></div>
+          <div class="auth-divider"><span>OR</span></div>
           <button type="button" class="btn-github full" id="auth-github-btn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-            <span>GitHub</span>
+            <span>Continue with GitHub</span>
           </button>
 
-          <p class="auth-terms">
-            By continuing, you agree to our <a href="https://github.com/N8N-DSC/project-unbound/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of Conduct</a> and <a href="https://github.com/N8N-DSC/project-unbound/blob/main/docs/PRIVACY_AND_DPDP_REVIEW.md" target="_blank" rel="noopener">Privacy Policy</a>.
-          </p>
+          <button type="button" class="auth-alt-link" id="auth-mode-toggle">Use password or reset instead</button>
+          <p class="auth-terms"><a href="https://github.com/N8N-DSC/project-unbound/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of Conduct</a> &middot; <a href="https://github.com/N8N-DSC/project-unbound/blob/main/docs/PRIVACY_AND_DPDP_REVIEW.md" target="_blank" rel="noopener">Privacy Policy</a></p>
         </div>
       </div>
     </div>

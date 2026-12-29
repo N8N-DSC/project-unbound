@@ -1,8 +1,10 @@
 /**
- * High-Readability Interactive Radial Chord Dependency Wireframe.
- * Features: Summary / Wireframe toggle, crisp dark-halo SVG labels, auto-zoom & pan
- * onto the clicked selection, enlarged pop-up labels for selected + connected nodes,
- * live side inspector, and zero-re-render caching.
+ * Zero-clip, buttery-smooth Architecture Map for PROJECT: UNBOUND.
+ * - Full Radial Map: crisp overview of all 17 projects, shared capability hubs, and interfaces.
+ * - Click ANY node -> switches smoothly into a HUGE, horizontal, 100% readable Ego-Focus view
+ *   (no broken CSS transform clipping, no upside-down rotated text!).
+ * - Summary Mode: clean 3x3 capability grid + documented interface list.
+ * Fixed regex word-boundary bug: "invoice" no longer falsely links to "speech-nlp".
  */
 
 const esc = (s) => String(s ?? '')
@@ -15,14 +17,14 @@ const esc = (s) => String(s ?? '')
 function parseStack(project) {
   const txt = `${project.category} ${project.description} ${project.problem}`.toLowerCase();
   const tags = [];
-  if (/(ocr|pdf|document|clause|invoice|form|marksheet|legal)/.test(txt)) tags.push('docs-ocr');
-  if (/(vision|image|crack|pothole|geotag|street|leak|repair)/.test(txt)) tags.push('cv-media');
-  if (/(forecast|queue|inventory|demand|stock|time)/.test(txt)) tags.push('forecasting');
-  if (/(speech|voice|audio|hindi|indic|asr|diaris)/.test(txt)) tags.push('speech-nlp');
-  if (/(geo|spatial|street|map|location|road)/.test(txt)) tags.push('geospatial');
-  if (/(search|retriev|semantic|citation|archive|eligib)/.test(txt)) tags.push('retrieval');
-  if (/(hardware|arduino|esp32|circuit|sensor|repair)/.test(txt)) tags.push('hardware');
-  if (/(civic|indian|government|scholarship|legal|municipal)/.test(txt)) tags.push('civic-india');
+  if (/\b(ocr|pdf|document|documents|clause|invoice|invoices|form|forms|marksheet|legal)\b/.test(txt)) tags.push('docs-ocr');
+  if (/\b(vision|image|images|crack|cracks|pothole|potholes|geotag|geotagged|leak|leaks|photo|photos)\b/.test(txt)) tags.push('cv-media');
+  if (/\b(forecast|forecasting|queue|inventory|demand|stock|waiting-time|expiry)\b/.test(txt)) tags.push('forecasting');
+  if (/\b(speech|voice|audio|hindi|indic|asr|diarisation|diarization|dialect)\b/.test(txt)) tags.push('speech-nlp');
+  if (/\b(geo|geospatial|spatial|street|road|map|location|geolocation)\b/.test(txt)) tags.push('geospatial');
+  if (/\b(search|retrieval|retrieve|semantic|citation|archive|eligibility)\b/.test(txt)) tags.push('retrieval');
+  if (/\b(hardware|arduino|esp32|circuit|sensor|repair|appliance|equipment)\b/.test(txt)) tags.push('hardware');
+  if (/\b(civic|indian|government|scholarship|scholarships|legal|municipal)\b/.test(txt)) tags.push('civic-india');
   if (!tags.length) tags.push('analytics');
   return tags;
 }
@@ -43,7 +45,6 @@ export function renderChordGraph(container, projects, onSelectProject) {
     container.innerHTML = '<p class="muted-note">Load projects to inspect the architecture map.</p>';
     return;
   }
-  // Cache DOM so tab switching is instant with zero SVG rebuild hitch
   if (container.dataset.chordCount === String(projects.length)) return;
   container.dataset.chordCount = String(projects.length);
 
@@ -74,11 +75,12 @@ export function renderChordGraph(container, projects, onSelectProject) {
 
   const hubNodes = [...hubMap.values()].sort((a, b) => a.label.localeCompare(b.label));
   const nodes = [...projNodes, ...hubNodes];
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
   const total = nodes.length;
   const cx = 360;
   const cy = 360;
-  const r = 215;
-  const labelR = 232;
+  const r = 205;
+  const labelR = 222;
 
   const pos = new Map();
   nodes.forEach((n, i) => {
@@ -87,8 +89,6 @@ export function renderChordGraph(container, projects, onSelectProject) {
     pos.set(n.id, {
       angle,
       deg,
-      cos: Math.cos(angle),
-      sin: Math.sin(angle),
       x: cx + Math.cos(angle) * r,
       y: cy + Math.sin(angle) * r,
       lx: cx + Math.cos(angle) * labelR,
@@ -97,15 +97,14 @@ export function renderChordGraph(container, projects, onSelectProject) {
     });
   });
 
-  const pathsHtml = links.map((l, idx) => {
+  const pathsHtml = links.map((l) => {
     const a = pos.get(l.from);
     const b = pos.get(l.to);
     if (!a || !b) return '';
-    const pull = l.type === 'export' ? 0.12 : 0.28;
+    const pull = l.type === 'export' ? 0.14 : 0.3;
     const ctrlX = cx + ((a.x + b.x) / 2 - cx) * pull;
     const ctrlY = cy + ((a.y + b.y) / 2 - cy) * pull;
-    const cls = l.type === 'export' ? 'chord-edge export' : 'chord-edge dep';
-    return `<path class="${cls}" data-from="${esc(l.from)}" data-to="${esc(l.to)}" data-type="${l.type}" data-idx="${idx}" d="M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${ctrlX.toFixed(1)},${ctrlY.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}" />`;
+    return `<path class="chord-edge ${l.type === 'export' ? 'export' : 'dep'}" data-from="${esc(l.from)}" data-to="${esc(l.to)}" data-type="${l.type}" d="M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${ctrlX.toFixed(1)},${ctrlY.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}" />`;
   }).join('');
 
   const labelsHtml = nodes.map((n) => {
@@ -113,11 +112,10 @@ export function renderChordGraph(container, projects, onSelectProject) {
     const flip = p.deg > 90 || p.deg < -90;
     const rot = flip ? p.deg + 180 : p.deg;
     const anchor = flip ? 'end' : 'start';
-    const cls = n.kind === 'hub' ? 'chord-label hub' : 'chord-label project';
     return `
-      <g class="chord-node" data-node="${esc(n.id)}" data-kind="${n.kind}" tabindex="0" role="button" aria-label="${esc(n.label)}">
+      <g class="chord-node" data-node="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}">
         <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${n.kind === 'hub' ? 3.5 : 4.2}" class="chord-dot ${n.kind}" />
-        <text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" transform="rotate(${rot.toFixed(1)} ${p.lx.toFixed(1)} ${p.ly.toFixed(1)})" text-anchor="${anchor}" dominant-baseline="middle" class="${cls}">${esc(n.label)}</text>
+        <text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" transform="rotate(${rot.toFixed(1)} ${p.lx.toFixed(1)} ${p.ly.toFixed(1)})" text-anchor="${anchor}" dominant-baseline="middle" class="chord-label ${n.kind}">${esc(n.label)}</text>
       </g>`;
   }).join('');
 
@@ -130,7 +128,7 @@ export function renderChordGraph(container, projects, onSelectProject) {
   container.innerHTML = `
     <div class="chord-shell">
       <div class="chord-toolbar">
-        <div class="chord-title"><span class="mono-dim">&gt;</span> wireframe <span class="chord-sub">Click any node to zoom &amp; read related links</span></div>
+        <div class="chord-title"><span class="mono-dim">&gt;</span> wireframe <span class="chord-sub">Click any node for crystal-clear Focus View</span></div>
         <div class="chord-mode-group" role="tablist" aria-label="Wireframe view mode">
           <button type="button" class="wf-mode-btn" data-wf-mode="summary">Summary</button>
           <button type="button" class="wf-mode-btn active" data-wf-mode="wireframe">Wireframe</button>
@@ -139,32 +137,18 @@ export function renderChordGraph(container, projects, onSelectProject) {
 
       <div class="chord-subbar">
         <div class="chord-legend">
-          <button type="button" class="wf-filter active" data-wf-edge="dep"><i class="swatch dep"></i>Shared Domains / Deps</button>
+          <button type="button" class="wf-filter active" data-wf-edge="dep"><i class="swatch dep"></i>Shared Domains</button>
           <button type="button" class="wf-filter active" data-wf-edge="export"><i class="swatch exp"></i>Cross-Project Interfaces</button>
         </div>
-        <div class="chord-actions">
-          <button type="button" class="btn-icon-sm" data-wf-action="reset">Reset View</button>
-          <button type="button" class="btn-icon-sm" data-wf-action="zoom">Zoom +</button>
-        </div>
+        <button type="button" class="btn-icon-sm hidden" data-wf-back>&larr; Full Radial Map</button>
       </div>
 
-      <div class="chord-body-grid" data-wf-panel="wireframe">
-        <div class="chord-stage">
-          <svg viewBox="-165 -115 1050 950" class="chord-svg" role="img" aria-label="Radial dependency map of PROJECT: UNBOUND projects and shared capabilities">
-            <g class="chord-edges">${pathsHtml}</g>
-            <g class="chord-nodes">${labelsHtml}</g>
-          </svg>
-        </div>
-        <aside class="chord-side" aria-live="polite">
-          <span class="pill">INSPECTOR</span>
-          <h3>Click a node to zoom in</h3>
-          <p class="muted-note">Clicking any project or capability zooms smoothly onto its quadrant and enlarges all connected labels so everything reads effortlessly.</p>
-          <div class="wf-kv">
-            <div><strong>${projects.length}</strong><span>Projects</span></div>
-            <div><strong>${hubNodes.length}</strong><span>Capabilities</span></div>
-            <div><strong>${INTERFACE_PAIRS.length}</strong><span>Interfaces</span></div>
-          </div>
-        </aside>
+      <div class="chord-stage" data-wf-panel="wireframe">
+        <svg viewBox="-195 -135 1110 990" class="chord-svg" role="img" aria-label="Radial dependency map of PROJECT: UNBOUND projects">
+          <g class="chord-edges">${pathsHtml}</g>
+          <g class="chord-nodes">${labelsHtml}</g>
+        </svg>
+        <div class="ego-view hidden" data-ego-host aria-live="polite"></div>
       </div>
 
       <div class="wf-summary hidden" data-wf-panel="summary">
@@ -179,113 +163,105 @@ export function renderChordGraph(container, projects, onSelectProject) {
   `;
 
   const svg = container.querySelector('.chord-svg');
-  const side = container.querySelector('.chord-side');
-  const zoomBtn = container.querySelector('[data-wf-action="zoom"]');
+  const ego = container.querySelector('[data-ego-host]');
+  const backBtn = container.querySelector('[data-wf-back]');
   const allEdges = [...container.querySelectorAll('.chord-edge')];
   const allNodes = [...container.querySelectorAll('.chord-node')];
   const activeTypes = new Set(['dep', 'export']);
-  let lockedId = null;
-  let manualZoom = false;
+  let focusedId = null;
 
-  const setTransform = (id) => {
-    if (!id) {
-      svg.style.transform = manualZoom ? 'scale(1.28)' : '';
-      return;
-    }
-    const p = pos.get(id);
-    if (!p) return;
-    // Gently pull the selected quadrant toward the viewport center and zoom for crisp readability
-    const tx = (-p.cos * 14).toFixed(1);
-    const ty = (-p.sin * 14).toFixed(1);
-    svg.style.transform = `scale(1.42) translate(${tx}%, ${ty}%)`;
-  };
-
-  const renderSide = (id) => {
-    const meta = id ? pos.get(id)?.node : null;
-    if (!meta) {
-      side.innerHTML = `<span class="pill">INSPECTOR</span><h3>Click a node to zoom in</h3><p class="muted-note">Clicking any project or capability zooms smoothly onto its quadrant and enlarges all connected labels.</p><div class="wf-kv"><div><strong>${projects.length}</strong><span>Projects</span></div><div><strong>${hubNodes.length}</strong><span>Capabilities</span></div><div><strong>${INTERFACE_PAIRS.length}</strong><span>Interfaces</span></div></div>`;
-      return;
-    }
-    const hits = links.filter((l) => activeTypes.has(l.type) && (l.from === id || l.to === id));
-    const depCount = hits.filter((l) => l.type === 'dep').length;
-    const expCount = hits.filter((l) => l.type === 'export').length;
-    const connList = hits.map((l) => {
-      const otherId = l.from === id ? l.to : l.from;
-      const other = pos.get(otherId)?.node;
-      return `<li><button type="button" class="wf-conn-btn" data-wf-jump="${esc(otherId)}"><span class="${l.type === 'export' ? 'blue-txt' : 'red-txt'}">&bull;</span> <span>${esc(other?.label || otherId)}</span></button>${l.label ? `<em class="wf-conn-note">${esc(l.label)}</em>` : ''}</li>`;
-    }).join('');
-
-    side.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <span class="pill ${meta.kind === 'project' ? `risk-${String(meta.risk || '').toLowerCase()}` : ''}">${meta.kind === 'project' ? esc(meta.risk) : 'CAPABILITY'}</span>
-        ${lockedId ? '<button type="button" class="btn-icon-sm" data-wf-unlock>Back to full</button>' : ''}
-      </div>
-      <h3>${esc(meta.label)}</h3>
-      ${meta.kind === 'project' ? `<p class="muted-note">${esc(meta.project.problem)}</p>` : `<p class="muted-note">Shared across ${meta.count} ${meta.count === 1 ? 'project' : 'projects'}.</p>`}
-      <div class="wf-kv">
-        <div><strong class="red-txt">${depCount}</strong><span>Domains</span></div>
-        <div><strong class="blue-txt">${expCount}</strong><span>Interfaces</span></div>
-      </div>
-      <ul class="wf-conn-list">${connList || '<li class="muted-note">No visible links for active filter.</li>'}</ul>
-      ${meta.kind === 'project' ? `<button type="button" class="btn-solid-white sm full" data-wf-open="${esc(meta.id)}">Open Spec &amp; Tasks &rarr;</button>` : ''}
-    `;
-    side.querySelector('[data-wf-open]')?.addEventListener('click', () => onSelectProject?.(meta.id));
-    side.querySelector('[data-wf-unlock]')?.addEventListener('click', () => { lockedId = null; applyFocus(null); });
-    side.querySelectorAll('[data-wf-jump]').forEach((b) => b.addEventListener('click', () => {
-      lockedId = b.dataset.wfJump;
-      applyFocus(lockedId);
-    }));
-  };
-
-  const applyFocus = (id) => {
+  const hoverHighlight = (id) => {
     if (!id) {
       svg.classList.remove('has-focus');
       allEdges.forEach((e) => e.classList.remove('active'));
       allNodes.forEach((n) => n.classList.remove('active', 'connected'));
-      setTransform(null);
-      renderSide(null);
       return;
     }
     svg.classList.add('has-focus');
-    const connected = new Set([id]);
+    const conn = new Set([id]);
     allEdges.forEach((e) => {
-      const visible = activeTypes.has(e.dataset.type);
-      const hit = visible && (e.dataset.from === id || e.dataset.to === id);
+      const hit = activeTypes.has(e.dataset.type) && (e.dataset.from === id || e.dataset.to === id);
       e.classList.toggle('active', hit);
-      if (hit) {
-        connected.add(e.dataset.from);
-        connected.add(e.dataset.to);
-      }
+      if (hit) { conn.add(e.dataset.from); conn.add(e.dataset.to); }
     });
     allNodes.forEach((n) => {
-      const isActive = n.dataset.node === id;
-      const isConn = connected.has(n.dataset.node) && !isActive;
-      n.classList.toggle('active', isActive);
-      n.classList.toggle('connected', isConn);
+      n.classList.toggle('active', n.dataset.node === id);
+      n.classList.toggle('connected', conn.has(n.dataset.node) && n.dataset.node !== id);
     });
-    // Bring selected & connected labels to front of SVG paint order
-    allNodes.filter((n) => n.classList.contains('connected') || n.classList.contains('active')).forEach((n) => n.parentElement.appendChild(n));
-    setTransform(lockedId);
-    renderSide(id);
+  };
+
+  // Horizontal, crystal-clear, ZERO-CLIP Ego-Focus Zoom View when a node is clicked
+  const openEgoView = (id) => {
+    focusedId = id;
+    const meta = nodeById.get(id);
+    if (!meta) return;
+    const hits = links.filter((l) => activeTypes.has(l.type) && (l.from === id || l.to === id));
+    const depItems = hits.filter((l) => l.type === 'dep').map((l) => nodeById.get(l.from === id ? l.to : l.from)).filter(Boolean);
+    const expItems = hits.filter((l) => l.type === 'export').map((l) => ({
+      node: nodeById.get(l.from === id ? l.to : l.from),
+      label: l.label,
+    })).filter((x) => x.node);
+
+    svg.classList.add('hidden');
+    ego.classList.remove('hidden');
+    backBtn.classList.remove('hidden');
+
+    ego.innerHTML = `
+      <div class="ego-grid">
+        <div class="ego-col">
+          <div class="ego-col-head"><i class="swatch dep"></i>Shared Domains (${depItems.length})</div>
+          ${depItems.length ? depItems.map((n) => `
+            <button type="button" class="ego-node dep" data-ego-jump="${esc(n.id)}">
+              <strong>${esc(n.label)}</strong>
+              <span>${n.kind === 'hub' ? `${n.count} projects` : esc(n.risk)}</span>
+            </button>`).join('') : '<p class="muted-note">No domain links shown.</p>'}
+        </div>
+
+        <div class="ego-center">
+          <span class="pill ${meta.kind === 'project' ? `risk-${String(meta.risk || '').toLowerCase()}` : 'ok-pill'}">${meta.kind === 'project' ? `RISK: ${esc(meta.risk)}` : 'CAPABILITY HUB'}</span>
+          <h2>${esc(meta.label)}</h2>
+          <p>${meta.kind === 'project' ? esc(meta.project.problem) : `Shared across ${meta.count} ${meta.count === 1 ? 'project' : 'projects'}. Click any project pill to inspect it.`}</p>
+          <div class="ego-actions">
+            ${meta.kind === 'project' ? `<button type="button" class="btn-solid-white sm" data-ego-open="${esc(meta.id)}">Open Spec &amp; Tasks &rarr;</button>` : ''}
+            <button type="button" class="btn-outline-sm" data-ego-back>&larr; Full Map</button>
+          </div>
+        </div>
+
+        <div class="ego-col">
+          <div class="ego-col-head"><i class="swatch exp"></i>Cross-Project Interfaces (${expItems.length})</div>
+          ${expItems.length ? expItems.map(({ node, label }) => `
+            <button type="button" class="ego-node exp" data-ego-jump="${esc(node.id)}">
+              <strong>${esc(node.label)}</strong>
+              <span>${esc(label || '')}</span>
+            </button>`).join('') : '<p class="muted-note">Standalone — no documented cross-project interfaces.</p>'}
+        </div>
+      </div>
+    `;
+    ego.querySelector('[data-ego-open]')?.addEventListener('click', () => onSelectProject?.(meta.id));
+    ego.querySelector('[data-ego-back]')?.addEventListener('click', closeEgoView);
+    ego.querySelectorAll('[data-ego-jump]').forEach((b) => b.addEventListener('click', () => openEgoView(b.dataset.egoJump)));
+  };
+
+  const closeEgoView = () => {
+    focusedId = null;
+    ego.classList.add('hidden');
+    backBtn.classList.add('hidden');
+    svg.classList.remove('hidden');
+    hoverHighlight(null);
   };
 
   allNodes.forEach((g) => {
     const id = g.dataset.node;
-    g.addEventListener('mouseenter', () => { if (!lockedId) applyFocus(id); });
-    g.addEventListener('focus', () => applyFocus(id));
-    g.addEventListener('mouseleave', () => { if (!lockedId) applyFocus(null); });
-    g.addEventListener('click', () => {
-      lockedId = lockedId === id ? null : id;
-      applyFocus(lockedId);
-    });
+    g.addEventListener('mouseenter', () => hoverHighlight(id));
+    g.addEventListener('focus', () => hoverHighlight(id));
+    g.addEventListener('mouseleave', () => hoverHighlight(null));
+    g.addEventListener('click', () => openEgoView(id));
     g.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        lockedId = lockedId === id ? null : id;
-        applyFocus(lockedId);
-      }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEgoView(id); }
     });
   });
+
+  backBtn?.addEventListener('click', closeEgoView);
 
   container.querySelectorAll('[data-wf-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -303,19 +279,7 @@ export function renderChordGraph(container, projects, onSelectProject) {
       else activeTypes.add(t);
       btn.classList.toggle('active', activeTypes.has(t));
       allEdges.forEach((e) => e.classList.toggle('hidden-edge', !activeTypes.has(e.dataset.type)));
-      applyFocus(lockedId);
+      if (focusedId) openEgoView(focusedId);
     });
-  });
-
-  container.querySelector('[data-wf-action="reset"]')?.addEventListener('click', () => {
-    lockedId = null;
-    manualZoom = false;
-    zoomBtn.textContent = 'Zoom +';
-    applyFocus(null);
-  });
-  zoomBtn?.addEventListener('click', () => {
-    manualZoom = !manualZoom;
-    zoomBtn.textContent = manualZoom ? 'Zoom −' : 'Zoom +';
-    setTransform(lockedId);
   });
 }

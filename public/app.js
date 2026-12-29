@@ -129,12 +129,12 @@ function projectTags(p) {
 // Curated monochrome editorial header + icon mapping across ALL 17 projects
 function projectVisual(p) {
   const cat = `${p.id} ${p.category || ''}`.toLowerCase();
-  if (p.id === 'fine-print-assassin') return { img: '/assets/proj-01.jpg', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>' };
-  if (p.id === 'repair-gpt') return { img: '/assets/proj-07.jpg', icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>' };
-  if (p.id === 'sadak-eye' || p.id === 'silent-infrastructure-detector') return { img: '/assets/proj-14.jpg', icon: '<path d="m4 20 5-16h6l5 16M12 6v2M12 11v2M12 16v2"/>' };
-  if (/document|legal|insurance|kaagaz|bureaucracy|ghostwriter/.test(cat)) return { img: '/assets/proj-01.jpg', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>' };
-  if (/vision|reality|hardware|jugaad/.test(cat)) return { img: '/assets/proj-07.jpg', icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="3"/>' };
-  return { img: '/assets/proj-analytics.jpg', icon: '<path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/>' };
+  if (p.id === 'fine-print-assassin') return { img: '/assets/proj-01.webp', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>' };
+  if (p.id === 'repair-gpt') return { img: '/assets/proj-07.webp', icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>' };
+  if (p.id === 'sadak-eye' || p.id === 'silent-infrastructure-detector') return { img: '/assets/proj-14.webp', icon: '<path d="m4 20 5-16h6l5 16M12 6v2M12 11v2M12 16v2"/>' };
+  if (/document|legal|insurance|kaagaz|bureaucracy|ghostwriter/.test(cat)) return { img: '/assets/proj-01.webp', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>' };
+  if (/vision|reality|hardware|jugaad/.test(cat)) return { img: '/assets/proj-07.webp', icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="3"/>' };
+  return { img: '/assets/proj-analytics.webp', icon: '<path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/>' };
 }
 
 // SINGLE unified card renderer used identically on Home, Projects, and My Projects!
@@ -375,7 +375,7 @@ async function renderCommunityView() {
     const j = JOURNEY_STEPS[state.journeyTab] || JOURNEY_STEPS.discover;
     el.innerHTML = `
       <div class="comm-hero">
-        <div class="comm-hero-bg" aria-hidden="true"><img src="/assets/hero-eclipse.jpg" alt="" decoding="async" /><div class="comm-hero-scrim"></div></div>
+        <div class="comm-hero-bg" aria-hidden="true"><img src="/assets/hero-eclipse.webp" alt="" decoding="async" /><div class="comm-hero-scrim"></div></div>
         <div class="comm-hero-inner">
           <div class="hero-kicker">[&nbsp;&nbsp;N8N-DSC &middot; COMMUNITY&nbsp;&nbsp;]</div>
           <h1>One shared vision. Many contributors.</h1>
@@ -464,7 +464,7 @@ async function renderDashboardPage() {
   const unread = (state.me.notifications || []).filter((n) => !n.read_at).length;
 
   el.innerHTML = `
-    <div class="profile-hero-row">
+    <div class="dash-hero-card">
       <div class="profile-ident">
         <div class="profile-avatar-lg">${esc(getInitials(state.me.profile?.display_name || state.me.user.email))}</div>
         <div>
@@ -1032,16 +1032,17 @@ async function handleJoin(projectId, btn) {
 function openAuthModal(mode = 'magic') {
   state.authMode = mode;
   const titles = {
-    magic: ['Sign in or join', 'Enter your email for a passwordless sign-in link', 'Sign In with Email', 'Password Sign In'],
-    login: ['Welcome back', 'Sign in with your email and password', 'Sign In', 'Email Link'],
-    register: ['Join UNBOUND', 'Open to all students — no shortlisting', 'Create Account', 'Sign In'],
-    reset: ['Reset password', 'Request a reset link or enter your one-time token', 'Continue', 'Sign In'],
+    magic: ['Continue to UNBOUND', "We'll email you a one-click sign-in link.", 'Continue with Email →', 'Use password or reset instead'],
+    login: ['Sign in with password', 'Enter your email and password', 'Sign In →', '← Back to one-click email link'],
+    register: ['Create your account', 'Open to all students — no shortlisting', 'Create Account →', '← Back to one-click email link'],
+    reset: ['Reset password', 'Leave token blank to receive a reset link', 'Continue →', '← Back to one-click email link'],
   };
   const [h, sub, cta, toggle] = titles[mode] || titles.magic;
   document.getElementById('auth-modal-title').textContent = h;
   document.getElementById('auth-subtitle').textContent = sub;
   document.getElementById('auth-submit').textContent = cta;
   document.getElementById('auth-mode-toggle').textContent = toggle;
+  document.getElementById('auth-extra-tabs')?.classList.toggle('hidden', mode === 'magic');
   document.getElementById('register-only').classList.toggle('hidden', mode !== 'register');
   document.getElementById('reset-only').classList.toggle('hidden', mode !== 'reset');
   document.getElementById('password-group').classList.toggle('hidden', mode === 'magic');
@@ -1108,7 +1109,7 @@ document.getElementById('sidebar-backdrop').onclick = closeMobileSidebar;
 document.getElementById('modal-close').onclick = () => document.getElementById('project-modal').close();
 document.getElementById('auth-close').onclick = () => document.getElementById('auth-modal').close();
 document.querySelectorAll('.mini-tab').forEach((t) => t.onclick = () => openAuthModal(t.dataset.authTab));
-document.getElementById('auth-mode-toggle').onclick = () => openAuthModal(state.authMode === 'login' ? 'magic' : 'login');
+document.getElementById('auth-mode-toggle').onclick = () => openAuthModal(state.authMode === 'magic' ? 'login' : 'magic');
 
 document.getElementById('auth-github-btn').onclick = async () => {
   const errEl = document.getElementById('auth-error');
