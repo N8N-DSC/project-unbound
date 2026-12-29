@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost Opportunity Radar — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Opportunity &amp; Information Retrieval · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#8 Lost Opportunity Radar <span class="tag">MEDIUM</span></h2>
+<div class="meta">
+  <span class="tag muted">Opportunity &amp; Information Retrieval</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (MEDIUM):</strong> Official-source verification required. Flag unverified or fee-charging listings clearly.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Students miss relevant funded opportunities because notices are scattered, unverified, and hard to match against eligibility criteria.</td></tr>
+    <tr><th>Modules</th><td><code>source-verifier</code>, <code>eligibility-rules</code>, <code>deadline-tracker</code>, <code>readiness-checker</code>, <code>ui</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python/Node · Structured Rules · SQLite/D1</td></tr>
+    <tr><th>Evaluation Metrics</th><td>Precision@K · Recall@K · Freshness accuracy</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/lost-opportunity-radar.md">Markdown Context</a> · <a href="../context/lost-opportunity-radar.json">JSON Context</a> · SHA-256 <code>55524bf6fb5e095e</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/lost-opportunity-radar.md</code>)</h3>
+<article><h2>Specification: Lost Opportunity Radar (<code>lost-opportunity-radar</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>MEDIUM</code></p>
+<p><strong>Safety Mandate:</strong> Official-source verification required. Clearly flag unverified, expired, or fee-charging listings to protect students from fraud.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>lost-opportunity-radar</code> (Registry #8) | Category: Opportunity &amp; Information Retrieval | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Students miss scholarships, internships, fellowships, hackathons, and grants because legitimate announcements are scattered across institutional portals while fake/expired listings circulate freely on social media.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Undergraduate/graduate students, researchers, and early-career builders seeking verified opportunities.</li>
+<li>Use cases: ingest official-domain notices → verify domain &amp; deadline freshness → evaluate user profile against deterministic eligibility rules → highlight missing requirements &amp; application readiness.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Store structured opportunity records (<code>title</code>, <code>type</code>, <code>official_url</code>, <code>domain_verified</code>, <code>deadline_utc</code>, <code>eligibility_rules</code>, <code>fee_required</code>, <code>last_checked_at</code>).</li>
+<li><strong>FR2:</strong> Deterministic eligibility matcher returning <code>ELIGIBLE</code>, <code>INELIGIBLE</code>, or <code>NEEDS_CHECK</code> with exact missing-requirement reasons.</li>
+<li><strong>FR3:</strong> Automatic staleness/expiry marking and prominent <code>UNVERIFIED_SOURCE</code> / <code>FEE_WARNING</code> badges.</li>
+<li><strong>FR4:</strong> Readiness checklist export without collecting unnecessary sensitive identity numbers.</li>
+<li><strong>NFR1:</strong> Respect robots.txt and rate limits on any automated fetchers; no aggressive scraping.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>source-verifier</code> → <code>eligibility-rules</code> → <code>deadline-tracker</code> → <code>readiness-checker</code> → <code>ui</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Publicly published official notices only with source URL, checksum, and verification timestamp.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python/Node, structured rule engine, SQLite/D1, scheduled freshness checker, web UI.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>Precision@K</code>, <code>Recall@K</code>, <code>Freshness accuracy</code>, fraudulent/unverified-domain catch rate.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>SSRF guards on URL verification fetchers, strict anti-phishing domain warnings, minimal stored student profile fields.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code>.</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Opportunity JSON schema + official-domain allowlist verifier + synthetic dataset.</li>
+<li><strong>M2:</strong> Deterministic eligibility &amp; missing-requirement matcher + deadline tracker.</li>
+<li><strong>M3:</strong> Public catalogue integration + readiness checklist UI.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>SSRF/invalid-URL rejection tests, timezone deadline tests, eligibility rule matrix tests, stale-listing flagging tests.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, and verified source-verification policy.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

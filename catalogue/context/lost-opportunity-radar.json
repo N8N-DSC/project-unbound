@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "lost-opportunity-radar",
+    "number": 8,
+    "name": "Lost Opportunity Radar",
+    "category": "Opportunity & Information Retrieval",
+    "description": "Opportunity intelligence for scholarships, internships, fellowships, hackathons, and grants with official-source verification, eligibility checks, missing-requirement analysis, and deadline tracking.",
+    "problem": "Students miss relevant funded opportunities because notices are scattered, unverified, and hard to match against eligibility criteria.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/lost-opportunity-radar.md",
+    "spec_sha256": "55524bf6fb5e095e92dbfbc6e1870b7f57765e8a45c0b07375d0c572738fdaf9",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "MEDIUM",
+    "safety_notice": "Official-source verification required. Flag unverified or fee-charging listings clearly.",
+    "evaluation_metrics": [
+      "Precision@K",
+      "Recall@K",
+      "Freshness accuracy"
+    ],
+    "modules": [
+      "source-verifier",
+      "eligibility-rules",
+      "deadline-tracker",
+      "readiness-checker",
+      "ui"
+    ],
+    "tech_stack": [
+      "Python/Node",
+      "Structured Rules",
+      "SQLite/D1"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reverse Insurance — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Document &amp; Consumer Intelligence · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#11 Reverse Insurance <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Document &amp; Consumer Intelligence</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> Evidence-backed explanations only. No claim approval guarantees or unsupported legal interpretations.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Policyholders discover exclusions, sub-limits, and missing claim documents only after a claim is rejected.</td></tr>
+    <tr><th>Modules</th><td><code>policy-parser</code>, <code>exclusion-graph</code>, <code>claim-checklist</code>, <code>citation-ui</code>, <code>evaluation</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · PDF/OCR · Structured Extraction</td></tr>
+    <tr><th>Evaluation Metrics</th><td>Clause extraction Precision/Recall · Citation faithfulness</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/reverse-insurance.md">Markdown Context</a> · <a href="../context/reverse-insurance.json">JSON Context</a> · SHA-256 <code>6577a6c80cb97c5b</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/reverse-insurance.md</code>)</h3>
+<article><h2>Specification: Reverse Insurance (<code>reverse-insurance</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> Evidence-backed explanations only. No claim approval guarantees, legal advice, or unsupported interpretations.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>reverse-insurance</code> (Registry #11) | Category: Document &amp; Consumer Intelligence | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Policyholders routinely discover exclusions, waiting periods, co-pays, sub-limits, and missing claim documents only <em>after</em> a claim is delayed or rejected because policy wordings are long, cross-referenced, and hard to interpret.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Health, motor, travel, and home insurance policyholders, student consumer advocates, and family caretakers.</li>
+<li>Use cases: upload/parse policy schedule &amp; wording → extract coverage/exclusions/deductibles/waiting periods → link every claim to exact page/clause span → generate claim-document readiness checklist.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Parse PDF/OCR policy schedules, wordings, endorsements, and add-on riders while preserving page, section, and clause identifiers.</li>
+<li><strong>FR2:</strong> Build a structured exclusion &amp; coverage graph connecting benefits, sub-limits, deductibles, co-payments, waiting periods, and conditional exclusions.</li>
+<li><strong>FR3:</strong> Generate claim-scenario document checklists explicitly linked to source clauses.</li>
+<li><strong>FR4:</strong> Refuse to emit any explanation without an exact verbatim quote/citation; show <em>&quot;Not stated in provided document&quot;</em> when evidence is absent.</li>
+<li><strong>NFR1:</strong> Policy documents are sensitive personal/financial records — local-first or private-by-default processing with zero implicit external sharing.</li>
+<li><strong>NFR2:</strong> Deterministic clause indexing works without mandatory AI; optional LLM summaries must pass citation-span verification.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>policy-parser</code> → <code>exclusion-graph</code> → <code>claim-checklist</code> → <code>citation-ui</code> → <code>evaluation</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Use synthetic or publicly published IRDAI/insurer specimen policy wordings with stripped personal data for tests and benchmarks.</li>
+<li>Never commit real policyholder names, policy numbers, medical records, or claim letters.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, PDF text/OCR extractor, structured JSON graph schema, citation-first monochrome web UI.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>Clause extraction Precision/Recall</code>, <code>Citation faithfulness</code> (verifiable verbatim span rate), abstention accuracy on missing clauses.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Strict PDF parser isolation, file-size and page-count caps, zero logging of raw policy text, encrypted-at-rest local storage option, mandatory disclaimer banner.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>notebooks/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (public/synthetic specimen PDFs only).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Clause-preserving PDF parser + synthetic specimen policy schema.</li>
+<li><strong>M2:</strong> Coverage/exclusion/deductible graph extractor + abstention guards.</li>
+<li><strong>M3:</strong> Claim-document checklist + verbatim-citation verification UI.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Parser unit tests for nested tables/footnotes, citation faithfulness checks (0 hallucinated clause IDs), missing-clause abstention tests, privacy/no-PII log tests.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, legal-disclaimer review, synthetic corpus readiness, and Gate 0 closure.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

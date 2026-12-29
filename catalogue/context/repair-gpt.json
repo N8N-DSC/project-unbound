@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "repair-gpt",
+    "number": 7,
+    "name": "RepairGPT",
+    "category": "Multimodal Diagnostics",
+    "description": "Repair intelligence analysing photos, videos, symptoms, and quotations to explain possible faults, flag potentially unexplained charges, and compare repair versus replacement trade-offs.",
+    "problem": "Everyday consumers struggle to interpret repair quotes, diagnose symptoms, or tell when replacement beats repair.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/repair-gpt.md",
+    "spec_sha256": "6f9065294ae5f06293a6eaa420b96d0ee7ff7691e9e6ded672e2245ac0560a32",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "HIGH",
+    "safety_notice": "No fabricated prices or certainty from insufficient evidence. Warn on electrical, gas, or structural hazards.",
+    "evaluation_metrics": [
+      "Quote extraction accuracy",
+      "Fault ranking Recall@K",
+      "Uncertainty calibration"
+    ],
+    "modules": [
+      "quote-parser",
+      "symptom-engine",
+      "repair-vs-replace",
+      "safety-filter",
+      "ui"
+    ],
+    "tech_stack": [
+      "Python",
+      "OCR",
+      "Optional Multimodal AI"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

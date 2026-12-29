@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Intelligence AI — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Process Mining &amp; Analytics · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#12 Process Intelligence AI <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Process Mining &amp; Analytics</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> Authorised anonymised datasets only. Never build individual employee surveillance.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Organisations automate the wrong steps because they lack quantitative visibility into event-log bottlenecks and rework loops.</td></tr>
+    <tr><th>Modules</th><td><code>event-log-loader</code>, <code>dfg-builder</code>, <code>bottleneck-analyzer</code>, <code>rework-detector</code>, <code>report-ui</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · Event-Log Analytics · Web Visualisation</td></tr>
+    <tr><th>Evaluation Metrics</th><td>Bottleneck detection Precision/Recall · Re-entry accuracy · Detection delay</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/process-intelligence-ai.md">Markdown Context</a> · <a href="../context/process-intelligence-ai.json">JSON Context</a> · SHA-256 <code>ed80dd56a43f204d</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/process-intelligence-ai.md</code>)</h3>
+<article><h2>Specification: Process Intelligence AI (<code>process-intelligence-ai</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> Authorised anonymised datasets only. Never build individual employee surveillance, scoring, or disciplinary tracking.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>process-intelligence-ai</code> (Registry #12) | Category: Process Mining &amp; Analytics | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Organisations often automate the wrong workflow steps because they lack quantitative visibility into event-log bottlenecks, rework/re-entry loops, exception rates, and manual handoff delays.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Operations analysts, student researchers, NGOs, and open-source maintainers optimising aggregate workflows.</li>
+<li>Use cases: load authorised XES/CSV event logs → construct Directly-Follows Graph (DFG) → detect aggregate bottlenecks &amp; rework loops → surface candidate automation opportunities with uncertainty bounds.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Ingest standard XES and CSV event logs (<code>case_id</code>, <code>activity</code>, <code>timestamp</code>, optional anonymised <code>role_group</code>).</li>
+<li><strong>FR2:</strong> Build Directly-Follows Graphs (DFGs) and variant frequency distributions across aggregate cases.</li>
+<li><strong>FR3:</strong> Detect bottlenecks (p50/p90/p99 transition times), process re-entry/rework loops, and high-error handoffs.</li>
+<li><strong>FR4:</strong> Reject or automatically strip direct individual identifiers (<code>email</code>, <code>employee_name</code>, <code>user_id</code>) and enforce minimum group-size aggregation (<code>k &gt;= 5</code>) to prevent individual profiling.</li>
+<li><strong>NFR1:</strong> Core mining algorithms are fully deterministic and run offline without AI APIs.</li>
+<li><strong>NFR2:</strong> Clearly distinguish correlation/queue delay from root-cause attribution.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>event-log-loader</code> → <code>dfg-builder</code> → <code>bottleneck-analyzer</code> → <code>rework-detector</code> → <code>report-ui</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Use strictly authorised, public benchmark (e.g., BPI Challenge open logs) or synthetic event logs with documented provenance.</li>
+<li>Prohibit any use case that ranks, monitors, or scores individual workers.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, event-log analytics (NumPy/Pandas/PM4Py-compatible schemas), static monochrome DFG &amp; metrics visualisation.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>Bottleneck detection Precision/Recall</code>, <code>Re-entry accuracy</code>, <code>Detection delay</code>, k-anonymity enforcement pass rate.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>CSV formula-injection sanitisation, strict schema validation, memory/row limits to prevent DoS, mandatory PII-column stripping &amp; minimum cohort thresholds.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>notebooks/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (synthetic/open logs only).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Schema-validated XES/CSV loader + k-anonymity &amp; PII stripper.</li>
+<li><strong>M2:</strong> DFG builder + bottleneck &amp; rework-loop analyser on synthetic logs.</li>
+<li><strong>M3:</strong> Monochrome report UI + automation-opportunity prioritisation rubric.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Unit tests for DFG edge counts &amp; cycle detection, privacy tests rejecting unmasked individual tracking, formula-injection tests, benchmark recall checks.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, anti-surveillance policy sign-off, authorised dataset registry, and Gate 0 closure.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

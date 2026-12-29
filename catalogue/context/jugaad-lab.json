@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "jugaad-lab",
+    "number": 17,
+    "name": "JUGAAD LAB",
+    "category": "Hardware & Embedded Engineering",
+    "description": "Engineering problem-to-buildable-solution intelligence translating requirements and constraints into components, circuit diagrams, Arduino/ESP32 code, assembly guidance, and simulation.",
+    "problem": "Student builders struggle to go from a constrained hardware problem statement to verified components, safe wiring, and working firmware.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/jugaad-lab.md",
+    "spec_sha256": "e0c714e6a3caf6098b2b35239f2ea33eab3853e1e9ffb2963703f69a35824873",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "CRITICAL",
+    "safety_notice": "Mandatory human safety review for physical, electrical, thermal, and high-voltage systems before assembly.",
+    "evaluation_metrics": [
+      "BOM constraint validity",
+      "Pinout conflict rate",
+      "Simulation pass rate"
+    ],
+    "modules": [
+      "constraint-spec",
+      "bom-planner",
+      "schematic-gen",
+      "firmware-templates",
+      "safety-review"
+    ],
+    "tech_stack": [
+      "Python",
+      "Arduino/ESP32",
+      "Wokwi/Simulation",
+      "Safety Checklists"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "kaagaz-os",
+    "number": 13,
+    "name": "KAAGAZ OS",
+    "category": "Civic & Document Intelligence",
+    "description": "Indian document intelligence featuring OCR, layout analysis, cross-document mismatch detection, requirement compilation, eligibility and evidence graphs, and document readiness.",
+    "problem": "Cross-document discrepancies across Indian IDs, marksheets, and certificates cause silent rejections across institutions.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/kaagaz-os.md",
+    "spec_sha256": "6f775981f663784f3017489a41489608589439be8b451d3c61777d75e5a43aa7",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "HIGH",
+    "safety_notice": "Human review required on mismatch flags. Never perform silent identity merging or automatic rejection.",
+    "evaluation_metrics": [
+      "OCR CER",
+      "Layout mAP",
+      "Cross-doc mismatch F1"
+    ],
+    "modules": [
+      "layout-analyzer",
+      "ocr-engine",
+      "evidence-graph",
+      "mismatch-detector",
+      "readiness-ui"
+    ],
+    "tech_stack": [
+      "Python",
+      "OCR/Layout ML",
+      "Graph Schema"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

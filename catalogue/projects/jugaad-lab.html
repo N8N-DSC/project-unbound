@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUGAAD LAB — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Hardware &amp; Embedded Engineering · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#17 JUGAAD LAB <span class="tag">CRITICAL</span></h2>
+<div class="meta">
+  <span class="tag muted">Hardware &amp; Embedded Engineering</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (CRITICAL):</strong> Mandatory human safety review for physical, electrical, thermal, and high-voltage systems before assembly.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Student builders struggle to go from a constrained hardware problem statement to verified components, safe wiring, and working firmware.</td></tr>
+    <tr><th>Modules</th><td><code>constraint-spec</code>, <code>bom-planner</code>, <code>schematic-gen</code>, <code>firmware-templates</code>, <code>safety-review</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · Arduino/ESP32 · Wokwi/Simulation · Safety Checklists</td></tr>
+    <tr><th>Evaluation Metrics</th><td>BOM constraint validity · Pinout conflict rate · Simulation pass rate</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/jugaad-lab.md">Markdown Context</a> · <a href="../context/jugaad-lab.json">JSON Context</a> · SHA-256 <code>e0c714e6a3caf609</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/jugaad-lab.md</code>)</h3>
+<article><h2>Specification: JUGAAD LAB (<code>jugaad-lab</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>CRITICAL</code></p>
+<p><strong>Safety Mandate:</strong> Mandatory human safety review for all physical, electrical, thermal, battery, chemical, and mains/high-voltage systems before assembly or energisation.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>jugaad-lab</code> (Registry #17) | Category: Hardware &amp; Embedded Engineering | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Student builders and makers often struggle to translate a constrained real-world engineering problem into verified compatible components, safe wiring diagrams, compilable Arduino/ESP32 firmware, and testable simulations.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Engineering students, campus maker clubs, open-hardware contributors, and prototyping educators.</li>
+<li>Use cases: define problem &amp; constraints (budget, power, sensors, environment) → generate validated Bill of Materials (BOM) → check voltage/pinout/current compatibility → draft schematic + Arduino/ESP32 firmware → run Wokwi/simulation checks → mandatory safety review checklist before physical build.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Structured constraint schema capturing power budget, supply voltage (<code>3.3V</code> / <code>5V</code> / mains-prohibited flag), sensors/actuators, MCU target (<code>Arduino Uno</code>, <code>ESP32</code>), cost ceiling, and operating environment.</li>
+<li><strong>FR2:</strong> Deterministic BOM validator enforcing voltage-level matching, pinout conflict checks, current-draw limits, and pull-up/resistor requirements.</li>
+<li><strong>FR3:</strong> Generate machine-readable wiring netlists/diagrams and compilable Arduino/ESP32 starter firmware templates.</li>
+<li><strong>FR4:</strong> Integrate simulation-first verification (e.g., Wokwi JSON configs / mock sensor harnesses) before recommending hardware assembly.</li>
+<li><strong>FR5:</strong> <strong>Hard Safety Gate:</strong> Automatically block and require qualified human safety review whenever a design mentions mains AC (<code>&gt; 24V AC</code> / <code>&gt; 48V DC</code>), LiPo/lithium charging, heaters, high-current motors, structural loads, pressure, or medical/life-safety use.</li>
+<li><strong>NFR1:</strong> Never fabricate component ratings, datasheet limits, or Indian market prices — cite verified part datasheets or mark values <em>&quot;unverified&quot;</em>.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>constraint-spec</code> → <code>bom-planner</code> → <code>schematic-gen</code> → <code>firmware-templates</code> → <code>safety-review</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Component catalog sourced strictly from manufacturer datasheets and open-hardware libraries with explicit source URLs and revision dates.</li>
+<li>Track open-hardware licence attribution (OSHWA/CC-BY-SA/MIT) for reused footprints or schematics.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, JSON constraint/BOM schemas, Arduino/ESP32 C++ templates, Wokwi/simulation manifests, mandatory safety-checklist engine.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>BOM constraint validity</code>, <code>Pinout conflict rate</code>, <code>Simulation pass rate</code>, <strong>hazard-gate recall</strong> (100% on mains/LiPo/thermal test fixtures).</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Hard-coded safety blocker (never overridable by AI), firmware security defaults (no hardcoded Wi-Fi secrets, safe watchdog/bounds checks), static check for dangerous patterns.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>notebooks/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (verified component specs &amp; simulation fixtures).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Constraint schema + deterministic voltage/pinout/current BOM validator + hard hazard gate.</li>
+<li><strong>M2:</strong> Schematic netlist generator + Arduino/ESP32 firmware templates.</li>
+<li><strong>M3:</strong> Simulation harness (Wokwi-compatible manifests) + mandatory physical safety review workflow.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Unit tests for 3.3V/5V mismatch &amp; pinout conflict detection, adversarial hazard-gate tests (mains/battery/heater triggers), firmware compile checks, BOM datasheet provenance checks.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, <strong>mandatory CRITICAL physical/electrical safety reviewer appointment</strong>, and Gate 0 closure.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

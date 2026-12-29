@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fine Print Assassin — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Document &amp; Consumer Intelligence · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#1 Fine Print Assassin <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Document &amp; Consumer Intelligence</span>
+  <span class="tag muted">GOV: UNDER_REVIEW</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> Distinguish detected anomalies from verified wrongdoing. Never fabricate financial allegations.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Consumers routinely miss hidden fees, silent subscription renewals, and buried adverse clauses inside lengthy financial statements and invoices.</td></tr>
+    <tr><th>Modules</th><td><code>ocr-pipeline</code>, <code>clause-parser</code>, <code>anomaly-detector</code>, <code>api</code>, <code>dashboard</code>, <code>evaluation</code>, <code>documentation</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · SQLite/D1 · OCR · TypeScript/HTML · Optional AI Adapter</td></tr>
+    <tr><th>Evaluation Metrics</th><td>Field accuracy · Extraction precision · Extraction recall · False-positive rate</td></tr>
+    <tr><th>Milestones</th><td>M1: Synthetic fixture &amp; parser schema<br>M2: Recurring &amp; fee-delta detector<br>M3: Evidence-linked report UI</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/fine-print-assassin.md">Markdown Context</a> · <a href="../context/fine-print-assassin.json">JSON Context</a> · SHA-256 <code>f39d556b5f5a3414</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/fine-print-assassin.md</code>)</h3>
+<article><h2>Specification: Fine Print Assassin (<code>fine-print-assassin</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Pilot Candidate (<code>UNDER_REVIEW</code>) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> Always distinguish <em>detected anomalies</em> from <em>verified wrongdoing</em>. Never fabricate financial allegations or accuse an issuer of fraud automatically.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>fine-print-assassin</code> (Registry #1)</li>
+<li>Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem &amp; Vision</h3>
+<p>Consumers miss hidden fees, recurring auto-renewals, and price-jump clauses buried inside bank statements, invoices, insurance notes, and subscription PDFs. Vision: an open, local-first/zero-cost tool that extracts structured charges and clauses with exact page/line evidence so humans can inspect anomalies rapidly.</p>
+<h3>3. Target Users &amp; Journeys</h3>
+<ul>
+<li>Students, households, and consumer-rights volunteers auditing personal monthly statements or vendor invoices.</li>
+<li>Journey: upload/select statement → validate file type &amp; size → parse line items &amp; recurring cadence → flag unexplained deltas/clauses with page citations → human review &amp; export summary.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Parse CSV statements and text/OCR PDF invoices into normalized transactions (<code>date</code>, <code>merchant</code>, <code>amount</code>, <code>currency</code>, <code>source_page</code>, <code>raw_line</code>).</li>
+<li><strong>FR2:</strong> Detect recurring charges, duplicate billings, unexpected price increases, and fee-like keywords using deterministic rules first (AI strictly optional).</li>
+<li><strong>FR3:</strong> Attach exact source snippet + page/line citation to every finding.</li>
+<li><strong>FR4:</strong> Label every finding <code>NEEDS_REVIEW</code> (never <code>FRAUD</code> or <code>ILLEGAL</code>).</li>
+<li><strong>NFR1:</strong> Privacy-by-default — process locally or in isolated private storage; never expose uploaded financial documents publicly.</li>
+<li><strong>NFR2:</strong> Zero paid API fallback; core parser + anomaly detector run offline.</li>
+</ul>
+<h3>5. Scope &amp; Non-Scope</h3>
+<ul>
+<li><strong>In scope:</strong> Synthetic/user-owned CSV &amp; PDF parsing, recurring detection, fee/price-delta flags, evidence citations.</li>
+<li><strong>Out of scope:</strong> Automated legal filings, bank-account credential scraping, credit-score adjudication, fraud accusations.</li>
+</ul>
+<h3>6. Architecture &amp; Modules</h3>
+<ul>
+<li><code>ocr-pipeline</code> (text extraction + OCR fallback adapter)</li>
+<li><code>clause-parser</code> (regex/schema clause &amp; line-item extraction)</li>
+<li><code>anomaly-detector</code> (deterministic recurring/duplicate/delta rules)</li>
+<li><code>api</code> (upload guard + job runner)</li>
+<li><code>dashboard</code> (monochrome review UI with evidence drawer)</li>
+<li><code>evaluation</code> (precision/recall/FPR benchmark harness on synthetic fixtures)</li>
+<li><code>documentation</code> (user guide, safety notice, dataset card)</li>
+</ul>
+<h3>7. Security, Privacy &amp; Datasets</h3>
+<ul>
+<li>Test fixtures MUST be synthetic — never commit real bank statements.</li>
+<li>Enforce file size limits, MIME/magic-byte check, private storage, explicit deletion.</li>
+<li>Redact account numbers before any optional AI explanation request.</li>
+</ul>
+<h3>8. Evaluation Metrics &amp; Acceptance Criteria</h3>
+<ul>
+<li>Field extraction accuracy, anomaly Precision, Recall, False-Positive Rate on documented synthetic benchmark.</li>
+<li>100% of flagged findings include a verifiable <code>source_page</code> + <code>raw_line</code> citation and <code>NEEDS_REVIEW</code> label.</li>
+</ul>
+<h3>9. MVP &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Synthetic CSV/PDF fixtures + deterministic schema parser + unit tests.</li>
+<li><strong>M2:</strong> Recurring charge &amp; price-delta detector + evaluation baseline.</li>
+<li><strong>M3:</strong> Monochrome review UI + allowlisted summary export + pilot review.</li>
+</ul></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

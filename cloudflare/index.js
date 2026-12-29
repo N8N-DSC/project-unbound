@@ -779,10 +779,11 @@ async function handleApi(request, env) {
     }
 
     const parityRes = await handleParityRoutes({
-      request, env, url, pathname, method, db, secret,
-      HttpError, json, readJson, requireText, requireSafeUrl,
-      requireAuth, hasRole, requireRole, requireActiveMember,
+      request, env, url, pathname, method, db, secret, registryData,
+      HttpError, json, readJson, requireText, requireEmail, requireSafeUrl,
+      enforceRateLimit, requireAuth, hasRole, requireRole, requireActiveMember,
       getProposalWithVotesD1, sendBrevoEmail, runMaintenanceCron,
+      randomToken, sha256Hex, signSessionToken,
     });
     if (parityRes) return parityRes;
 
@@ -799,7 +800,7 @@ export default {
     if (url.pathname.toLowerCase().startsWith('/api/')) {
       return handleApi(request, env);
     }
-    if (url.pathname === '/verify-email' || url.pathname === '/reset-password') {
+    if (url.pathname === '/verify-email' || url.pathname === '/reset-password' || url.pathname === '/magic-link') {
       const idx = await env.ASSETS.fetch(new Request(new URL('/', request.url), request));
       const headers = new Headers(idx.headers);
       for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);

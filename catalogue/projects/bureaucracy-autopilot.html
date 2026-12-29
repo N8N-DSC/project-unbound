@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bureaucracy Autopilot — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Civic &amp; Document Intelligence · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#3 Bureaucracy Autopilot <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Civic &amp; Document Intelligence</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> Human-reviewed submissions only. No claims of guaranteed official approval.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Applicants lose scholarships and approvals due to confusing multi-page eligibility rules, document mismatches, and missed deadlines.</td></tr>
+    <tr><th>Modules</th><td><code>requirement-extractor</code>, <code>checklist-engine</code>, <code>mismatch-checker</code>, <code>deadline-tracker</code>, <code>documentation</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · JSON Schemas · OCR · Web UI</td></tr>
+    <tr><th>Evaluation Metrics</th><td>Field accuracy · Mismatch recall · Checklist completeness</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/bureaucracy-autopilot.md">Markdown Context</a> · <a href="../context/bureaucracy-autopilot.json">JSON Context</a> · SHA-256 <code>87958af66d7ed46b</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/bureaucracy-autopilot.md</code>)</h3>
+<article><h2>Specification: Bureaucracy Autopilot (<code>bureaucracy-autopilot</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> Human-reviewed submissions only. No claims of guaranteed official approval or automated government portal filing without user control.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>bureaucracy-autopilot</code> (Registry #3) | Category: Civic &amp; Document Intelligence | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Students and citizens lose scholarships, admissions, and certificates due to dense multi-page eligibility notices, subtle document format/name mismatches, and missed deadlines.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Students applying for scholarships/admissions and citizens compiling Indian government/institutional forms.</li>
+<li>Use cases: parse official notice PDF → extract eligibility &amp; document checklist → check user-provided metadata for mismatches → track verified deadline reminders.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Extract structured requirements (<code>eligibility</code>, <code>required_docs</code>, <code>format_limits</code>, <code>deadline_utc</code>, <code>official_source_url</code>) from official notices.</li>
+<li><strong>FR2:</strong> Generate interactive readiness checklists distinguishing mandatory vs. optional documents.</li>
+<li><strong>FR3:</strong> Detect deterministic mismatches (date-of-birth, spelling variants, expired certificates, file-size/DPI limits).</li>
+<li><strong>FR4:</strong> Require explicit source citation and freshness date on every extracted rule (forms change frequently).</li>
+<li><strong>NFR1:</strong> Local-first handling for identity documents; never upload Aadhaar/PAN/certificates to unapproved third-party APIs.</li>
+<li><strong>NFR2:</strong> Zero paid API requirement for deterministic rules and checklist engine.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>requirement-extractor</code> → <code>checklist-engine</code> → <code>mismatch-checker</code> → <code>deadline-tracker</code> → <code>documentation</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Store only public official notice PDFs/URLs with retrieval timestamps.</li>
+<li>Test fixtures MUST be synthetic — never commit real ID cards, marksheets, or income certificates.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, JSON Schemas, OCR adapter, monochrome web checklist UI, SQLite/D1 for non-PII rule metadata.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>Field accuracy</code>, <code>Mismatch recall</code>, <code>Checklist completeness</code>, stale-notice detection rate.</li>
+<li>Optional AI assists summarisation only; eligibility decisions remain deterministic and human-verified.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Strict PII redaction before optional AI calls, UTC deadline normalization with explicit IST display, local-first storage.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (synthetic fixtures only).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> JSON schema for Indian scholarship/admission notices + synthetic fixture pack.</li>
+<li><strong>M2:</strong> Deterministic mismatch engine + checklist generator + deadline tracker.</li>
+<li><strong>M3:</strong> Freshness warnings + source verification audit + evaluation baseline.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Unit tests for date/name mismatch rules, timezone/IST deadline boundary tests, schema contract validation, extraction accuracy benchmarks.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, DPDP PII-handling sign-off, and regular official-source freshness checks.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

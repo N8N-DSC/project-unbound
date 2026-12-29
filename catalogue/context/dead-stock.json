@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "dead-stock",
+    "number": 4,
+    "name": "DeadStock",
+    "category": "Forecasting & Retail ML",
+    "description": "Retail inventory intelligence covering product recognition, inventory analysis, expiry monitoring, slow-moving stock detection, stockout prediction, and demand forecasting.",
+    "problem": "Small retailers suffer simultaneous losses from expired dead stock and avoidable stockouts of fast-moving items.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/dead-stock.md",
+    "spec_sha256": "465e3cbc0d73cec3a1b3914e415c62a6f44f498269aa65a36a3bda25c6a61d07",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "MEDIUM",
+    "safety_notice": "Store-operator verification required before disposing of or discounting flagged stock.",
+    "evaluation_metrics": [
+      "MAE",
+      "RMSE",
+      "MAPE",
+      "Backtesting leakage checks"
+    ],
+    "modules": [
+      "data-ingestion",
+      "expiry-ocr",
+      "forecasting",
+      "dashboard",
+      "evaluation"
+    ],
+    "tech_stack": [
+      "Python",
+      "Time-Series ML",
+      "SQLite/D1"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

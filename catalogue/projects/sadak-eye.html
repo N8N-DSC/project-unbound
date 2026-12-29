@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SADAK EYE — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Geospatial &amp; Computer Vision · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#14 SADAK EYE <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Geospatial &amp; Computer Vision</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> Protect geolocation privacy. Kept strictly distinct from Silent Infrastructure Detector (event detection vs. temporal visual memory/repair verification).</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Even after road defects are reported, there is no longitudinal visual record proving whether deterioration worsened or repairs actually held up.</td></tr>
+    <tr><th>Modules</th><td><code>geo-matcher</code>, <code>temporal-memory</code>, <code>change-detector</code>, <code>repair-verifier</code>, <code>evaluation</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · Geotagged CV · PostGIS/Spatialite</td></tr>
+    <tr><th>Evaluation Metrics</th><td>Spatial match Precision/Recall · Change-detection IoU · Repair-verification F1</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/sadak-eye.md">Markdown Context</a> · <a href="../context/sadak-eye.json">JSON Context</a> · SHA-256 <code>cd7663eb79db33e5</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/sadak-eye.md</code>)</h3>
+<article><h2>Specification: SADAK EYE (<code>sadak-eye</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> Protect geolocation privacy. Kept strictly distinct from <code>Silent Infrastructure Detector</code> (longitudinal temporal visual memory &amp; repair verification vs. event detection &amp; civic triage).</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>sadak-eye</code> (Registry #14) | Category: Geospatial &amp; Computer Vision | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Even after road and street defects are reported, cities and citizens lack a longitudinal visual memory showing whether a specific location deteriorated over weeks/months or whether a claimed repair actually held up.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Civic auditors, urban researchers, road-safety volunteers, and public infrastructure maintainers.</li>
+<li>Use cases: ingest geotagged road observations over time → match repeat captures to the same physical segment/spot → detect visual change across seasons/lighting → verify whether a reported defect appears patched, unchanged, or worsened.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Match repeat geotagged observations to persistent spatial asset records using GPS proximity, heading/bearing tolerance, and visual descriptor similarity.</li>
+<li><strong>FR2:</strong> Maintain an append-only temporal timeline per road segment/location (<code>baseline</code> → <code>re-observed</code> → <code>repair-claimed</code> → <code>verified</code> / <code>relapsed</code>).</li>
+<li><strong>FR3:</strong> Compute visual change masks between matched pairs with explicit confidence scores and warnings for rain, shadows, occlusion, or camera drift.</li>
+<li><strong>FR4:</strong> Emit probabilistic <strong>repair-verification indicators</strong> (<code>likely_patched</code>, <code>unchanged</code>, <code>deteriorated</code>, <code>inconclusive</code>) — never asserting fraud or legal liability.</li>
+<li><strong>FR5:</strong> Respect strict boundary from <code>Silent Infrastructure Detector</code>: <code>SADAK EYE</code> owns longitudinal visual memory and repair verification rather than initial multi-class complaint triage.</li>
+<li><strong>NFR1:</strong> Strip/blur bystanders, license plates, and exact private-home timestamps; obfuscate contributor route tracks to protect submitter privacy.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>geo-matcher</code> → <code>temporal-memory</code> → <code>change-detector</code> → <code>repair-verifier</code> → <code>evaluation</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Use open street-imagery benchmarks or explicitly consented volunteer road-capture sequences with contributor route-privacy controls.</li>
+<li>Document spatial aggregation and deletion policies for sensitive routes/locations.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, geotagged computer vision (OpenCV/feature matching), PostGIS/Spatialite schema, timeline comparison UI.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>Spatial match Precision/Recall</code>, <code>Change-detection IoU</code>, <code>Repair-verification F1</code>, false-relapse rate under lighting/weather shifts.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>EXIF sanitisation preserving only task-needed coarse heading/coords, contributor ID pseudonymisation so home/work commute patterns cannot be inferred, image-upload validation, mandatory disclaimer.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>notebooks/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (synthetic/open pairs only).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Spatial matching schema + synthetic multi-date road-pair dataset.</li>
+<li><strong>M2:</strong> Visual change detector + temporal memory timeline builder.</li>
+<li><strong>M3:</strong> Repair-verification classifier with <code>inconclusive</code> abstention + evaluation report.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Unit tests for bearing/GPS matching &amp; route obfuscation, change-detection tests across simulated lighting/rain, repair-verification F1 benchmarks, non-overlap check vs. <code>silent-infrastructure-detector</code>.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, geolocation-privacy review, and Gate 0 closure.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

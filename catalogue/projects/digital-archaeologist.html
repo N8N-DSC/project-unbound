@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Archaeologist — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Search &amp; Local-First Systems · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#9 Digital Archaeologist <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Search &amp; Local-First Systems</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> Local-first privacy model. Never upload private indexed archives to external providers implicitly.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>People capture thousands of screenshots, PDFs, and links but cannot recover them from vague partial memories without cloud lock-in.</td></tr>
+    <tr><th>Modules</th><td><code>indexer</code>, <code>text-ocr</code>, <code>embedding-adapter</code>, <code>retrieval-ranker</code>, <code>desktop-ui</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · SQLite FTS5 · Optional Embeddings</td></tr>
+    <tr><th>Evaluation Metrics</th><td>Recall@K · Precision@K · MRR · Query latency</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/digital-archaeologist.md">Markdown Context</a> · <a href="../context/digital-archaeologist.json">JSON Context</a> · SHA-256 <code>5f66af1d4713860b</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/digital-archaeologist.md</code>)</h3>
+<article><h2>Specification: Digital Archaeologist (<code>digital-archaeologist</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> Local-first privacy model. Never upload private indexed archives, screenshots, PDFs, or bookmarks to external providers implicitly.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>digital-archaeologist</code> (Registry #9) | Category: Search &amp; Local-First Systems | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Knowledge workers and students accumulate thousands of screenshots, PDFs, notes, and bookmarks and later remember only vague fragments (&quot;that blue slide from March about caching&quot;) that keyword search fails to find.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Students, researchers, developers, and journalists searching personal local archives privately.</li>
+<li>Use cases: index local folder → OCR screenshots/PDFs → hybrid lexical (<code>FTS5</code>) + optional local/explicitly-consented semantic retrieval → snippet &amp; exact file path results.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Watch/scan user-selected local directories with explicit <code>.ignore</code> allow/deny controls.</li>
+<li><strong>FR2:</strong> Extract text from PDFs, notes, bookmarks, and screenshots (OCR adapter) into a local SQLite <code>FTS5</code> index.</li>
+<li><strong>FR3:</strong> Support hybrid ranking combining BM25 lexical matching, date/type hints, and optional embedding vectors (pluggable adapter — zero mandatory cloud upload).</li>
+<li><strong>FR4:</strong> Support vague memory-based queries with ranked evidence snippets, confidence scores, and exact file location links.</li>
+<li><strong>NFR1:</strong> Zero outbound network calls in default offline mode.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>indexer</code> → <code>text-ocr</code> → <code>embedding-adapter</code> → <code>retrieval-ranker</code> → <code>desktop-ui</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Evaluation benchmarks use synthetic/publicly licensed screenshots, PDFs, and bookmark sets — never private user drives.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, SQLite <code>FTS5</code>, OCR adapter, optional embedding adapter, local CLI / minimal desktop web UI.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>Recall@K</code>, <code>Precision@K</code>, <code>MRR</code>, p95 query latency on 10k-doc synthetic corpus, offline-mode zero-egress test.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Symlink-loop &amp; path-traversal protection during directory crawl, secret-file exclusion defaults (<code>.env</code>, <code><em>.pem</code>, <code></em>.key</code>, SSH dirs), encrypted index option.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (synthetic corpus).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Safe local crawler (with secret/symlink guards) + SQLite <code>FTS5</code> baseline.</li>
+<li><strong>M2:</strong> OCR adapter + hybrid ranker + <code>Recall@K</code>/<code>MRR</code> evaluation harness.</li>
+<li><strong>M3:</strong> Optional embedding adapter + minimal local search UI.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Zero-egress test in default mode, secret-file skip tests, symlink traversal guards, hybrid retrieval ranking benchmarks.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, and verified secret-exclusion defaults.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

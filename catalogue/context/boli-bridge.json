@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "boli-bridge",
+    "number": 15,
+    "name": "BOLI BRIDGE",
+    "category": "Speech & Indic NLP",
+    "description": "Indic-language speech intelligence covering ASR, Hindi-English code-switching, dialect support, diarisation, intent/entity/commitment extraction, and low-bandwidth/offline feasibility.",
+    "problem": "Most speech systems fail on real Indic dialects and Hindi-English code-switching under low-bandwidth conditions.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/boli-bridge.md",
+    "spec_sha256": "2770715982c33d777aad90cf219f2c790497a691f8ac0daa1b79b53a18f7ab34",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "HIGH",
+    "safety_notice": "Use consented datasets only. Measure and report WER, CER, and task-specific F1 honestly.",
+    "evaluation_metrics": [
+      "WER",
+      "CER",
+      "Diarisation DER",
+      "Intent F1",
+      "Entity F1"
+    ],
+    "modules": [
+      "audio-prep",
+      "asr-adapter",
+      "diarisation",
+      "code-switch-nlu",
+      "offline-benchmark"
+    ],
+    "tech_stack": [
+      "Python",
+      "Speech ML",
+      "Edge/Offline Eval"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

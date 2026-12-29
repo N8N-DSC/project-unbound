@@ -696,3 +696,14 @@ CREATE TABLE IF NOT EXISTS proposal_votes (
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   UNIQUE (proposal_id, user_id)
 );
+
+-- 0005_magic_links.sql
+CREATE TABLE IF NOT EXISTS magic_link_tokens (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_magic_link_user_used ON magic_link_tokens(user_id, used_at);

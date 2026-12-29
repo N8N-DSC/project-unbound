@@ -4,7 +4,7 @@
   "initiative": "PROJECT: UNBOUND",
   "tagline": "Build beyond the obvious.",
   "source_of_truth_note": "Zero fabricated metrics. Contributor, issue, PR, repo, demo, and release fields remain 0/null until real approved activity exists.",
-  "updated_at": "2026-12-29T08:18:00Z",
+  "updated_at": "2026-12-29T14:43:54Z",
   "projects": [
     {
       "id": "fine-print-assassin",
@@ -23,16 +23,46 @@
       "participation_status": "PILOT_READY",
       "risk_class": "HIGH",
       "safety_notice": "Distinguish detected anomalies from verified wrongdoing. Never fabricate financial allegations.",
-      "evaluation_metrics": ["Field accuracy", "Extraction precision", "Extraction recall", "False-positive rate"],
+      "evaluation_metrics": [
+        "Field accuracy",
+        "Extraction precision",
+        "Extraction recall",
+        "False-positive rate"
+      ],
       "contributor_count": 0,
-      "modules": ["ocr-pipeline", "clause-parser", "anomaly-detector", "api", "dashboard", "evaluation", "documentation"],
-      "tech_stack": ["Python", "SQLite/D1", "OCR", "TypeScript/HTML", "Optional AI Adapter"],
+      "modules": [
+        "ocr-pipeline",
+        "clause-parser",
+        "anomaly-detector",
+        "api",
+        "dashboard",
+        "evaluation",
+        "documentation"
+      ],
+      "tech_stack": [
+        "Python",
+        "SQLite/D1",
+        "OCR",
+        "TypeScript/HTML",
+        "Optional AI Adapter"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Synthetic fixture & parser schema", "M2: Recurring & fee-delta detector", "M3: Evidence-linked report UI"],
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Synthetic fixture & parser schema",
+        "M2: Recurring & fee-delta detector",
+        "M3: Evidence-linked report UI"
+      ],
       "updated_at": "2026-12-29T08:18:00Z"
     },
     {
@@ -42,8 +72,8 @@
       "description": "Computer vision for physical deterioration. Detects wall cracks, leaks, visible infrastructure issues, and appliance/vehicle/equipment wear, comparing repeated images to track deterioration over time.",
       "problem": "Minor physical damage often escalates unnoticed because users lack repeatable visual comparison tools over time.",
       "category": "Computer Vision",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/reality-check.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -52,17 +82,42 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "No safety certification or replacement of qualified structural, mechanical, or electrical inspection.",
-      "evaluation_metrics": ["mAP", "IoU", "Change-detection F1"],
+      "evaluation_metrics": [
+        "mAP",
+        "IoU",
+        "Change-detection F1"
+      ],
       "contributor_count": 0,
-      "modules": ["image-alignment", "damage-detector", "temporal-diff", "api", "frontend", "evaluation"],
-      "tech_stack": ["Python", "OpenCV/PyTorch", "REST API"],
+      "modules": [
+        "image-alignment",
+        "damage-detector",
+        "temporal-diff",
+        "api",
+        "frontend",
+        "evaluation"
+      ],
+      "tech_stack": [
+        "Python",
+        "OpenCV/PyTorch",
+        "REST API"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "bureaucracy-autopilot",
@@ -71,8 +126,8 @@
       "description": "Indian application assistance for scholarships, admissions, certificates, and government forms. Extracts requirements, generates document checklists, detects mismatches, and tracks deadlines.",
       "problem": "Applicants lose scholarships and approvals due to confusing multi-page eligibility rules, document mismatches, and missed deadlines.",
       "category": "Civic & Document Intelligence",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/bureaucracy-autopilot.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -81,17 +136,42 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "Human-reviewed submissions only. No claims of guaranteed official approval.",
-      "evaluation_metrics": ["Field accuracy", "Mismatch recall", "Checklist completeness"],
+      "evaluation_metrics": [
+        "Field accuracy",
+        "Mismatch recall",
+        "Checklist completeness"
+      ],
       "contributor_count": 0,
-      "modules": ["requirement-extractor", "checklist-engine", "mismatch-checker", "deadline-tracker", "documentation"],
-      "tech_stack": ["Python", "JSON Schemas", "OCR", "Web UI"],
+      "modules": [
+        "requirement-extractor",
+        "checklist-engine",
+        "mismatch-checker",
+        "deadline-tracker",
+        "documentation"
+      ],
+      "tech_stack": [
+        "Python",
+        "JSON Schemas",
+        "OCR",
+        "Web UI"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "dead-stock",
@@ -100,8 +180,8 @@
       "description": "Retail inventory intelligence covering product recognition, inventory analysis, expiry monitoring, slow-moving stock detection, stockout prediction, and demand forecasting.",
       "problem": "Small retailers suffer simultaneous losses from expired dead stock and avoidable stockouts of fast-moving items.",
       "category": "Forecasting & Retail ML",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/dead-stock.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -110,17 +190,42 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "MEDIUM",
       "safety_notice": "Store-operator verification required before disposing of or discounting flagged stock.",
-      "evaluation_metrics": ["MAE", "RMSE", "MAPE", "Backtesting leakage checks"],
+      "evaluation_metrics": [
+        "MAE",
+        "RMSE",
+        "MAPE",
+        "Backtesting leakage checks"
+      ],
       "contributor_count": 0,
-      "modules": ["data-ingestion", "expiry-ocr", "forecasting", "dashboard", "evaluation"],
-      "tech_stack": ["Python", "Time-Series ML", "SQLite/D1"],
+      "modules": [
+        "data-ingestion",
+        "expiry-ocr",
+        "forecasting",
+        "dashboard",
+        "evaluation"
+      ],
+      "tech_stack": [
+        "Python",
+        "Time-Series ML",
+        "SQLite/D1"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "invisible-queue",
@@ -129,8 +234,8 @@
       "description": "Waiting-time intelligence for hospitals, labs, banks, and government offices with historical and live reporting, ML forecasts, and explicit confidence and uncertainty bounds.",
       "problem": "Citizens waste hours in unpredictable queues without reliable waiting-time estimates or uncertainty reporting.",
       "category": "Forecasting & Civic Systems",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/invisible-queue.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -139,17 +244,41 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "MEDIUM",
       "safety_notice": "Display sample recency and uncertainty bands. Never use for emergency medical triage.",
-      "evaluation_metrics": ["MAE", "RMSE", "Interval coverage"],
+      "evaluation_metrics": [
+        "MAE",
+        "RMSE",
+        "Interval coverage"
+      ],
       "contributor_count": 0,
-      "modules": ["crowd-reporting", "queue-forecaster", "uncertainty-engine", "frontend", "evaluation"],
-      "tech_stack": ["Python", "Workers/D1", "Time-Series Forecasting"],
+      "modules": [
+        "crowd-reporting",
+        "queue-forecaster",
+        "uncertainty-engine",
+        "frontend",
+        "evaluation"
+      ],
+      "tech_stack": [
+        "Python",
+        "Workers/D1",
+        "Time-Series Forecasting"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "ghostwriter-for-reality",
@@ -158,8 +287,8 @@
       "description": "Commitment intelligence that extracts promises from emails, screenshots, and voice notes into a commitment ledger, tracks promised actions, schedules reminders, and drafts follow-ups.",
       "problem": "Important verbal, screenshot, and email commitments fall through the cracks without structured owner and deadline tracking.",
       "category": "Productivity & NLP",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/ghostwriter-for-reality.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -168,17 +297,41 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "MEDIUM",
       "safety_notice": "Human confirmation required for extracted attribution and before sending any follow-up.",
-      "evaluation_metrics": ["Entity F1", "Commitment Precision/Recall", "Due-date accuracy"],
+      "evaluation_metrics": [
+        "Entity F1",
+        "Commitment Precision/Recall",
+        "Due-date accuracy"
+      ],
       "contributor_count": 0,
-      "modules": ["ingestion-parsers", "commitment-extractor", "ledger", "reminder-scheduler", "drafting"],
-      "tech_stack": ["Python/Node", "OCR/ASR Adapters", "SQLite"],
+      "modules": [
+        "ingestion-parsers",
+        "commitment-extractor",
+        "ledger",
+        "reminder-scheduler",
+        "drafting"
+      ],
+      "tech_stack": [
+        "Python/Node",
+        "OCR/ASR Adapters",
+        "SQLite"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "repair-gpt",
@@ -187,8 +340,8 @@
       "description": "Repair intelligence analysing photos, videos, symptoms, and quotations to explain possible faults, flag potentially unexplained charges, and compare repair versus replacement trade-offs.",
       "problem": "Everyday consumers struggle to interpret repair quotes, diagnose symptoms, or tell when replacement beats repair.",
       "category": "Multimodal Diagnostics",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/repair-gpt.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -197,17 +350,41 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "No fabricated prices or certainty from insufficient evidence. Warn on electrical, gas, or structural hazards.",
-      "evaluation_metrics": ["Quote extraction accuracy", "Fault ranking Recall@K", "Uncertainty calibration"],
+      "evaluation_metrics": [
+        "Quote extraction accuracy",
+        "Fault ranking Recall@K",
+        "Uncertainty calibration"
+      ],
       "contributor_count": 0,
-      "modules": ["quote-parser", "symptom-engine", "repair-vs-replace", "safety-filter", "ui"],
-      "tech_stack": ["Python", "OCR", "Optional Multimodal AI"],
+      "modules": [
+        "quote-parser",
+        "symptom-engine",
+        "repair-vs-replace",
+        "safety-filter",
+        "ui"
+      ],
+      "tech_stack": [
+        "Python",
+        "OCR",
+        "Optional Multimodal AI"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "lost-opportunity-radar",
@@ -216,8 +393,8 @@
       "description": "Opportunity intelligence for scholarships, internships, fellowships, hackathons, and grants with official-source verification, eligibility checks, missing-requirement analysis, and deadline tracking.",
       "problem": "Students miss relevant funded opportunities because notices are scattered, unverified, and hard to match against eligibility criteria.",
       "category": "Opportunity & Information Retrieval",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/lost-opportunity-radar.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -226,17 +403,41 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "MEDIUM",
       "safety_notice": "Official-source verification required. Flag unverified or fee-charging listings clearly.",
-      "evaluation_metrics": ["Precision@K", "Recall@K", "Freshness accuracy"],
+      "evaluation_metrics": [
+        "Precision@K",
+        "Recall@K",
+        "Freshness accuracy"
+      ],
       "contributor_count": 0,
-      "modules": ["source-verifier", "eligibility-rules", "deadline-tracker", "readiness-checker", "ui"],
-      "tech_stack": ["Python/Node", "Structured Rules", "SQLite/D1"],
+      "modules": [
+        "source-verifier",
+        "eligibility-rules",
+        "deadline-tracker",
+        "readiness-checker",
+        "ui"
+      ],
+      "tech_stack": [
+        "Python/Node",
+        "Structured Rules",
+        "SQLite/D1"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "digital-archaeologist",
@@ -245,8 +446,8 @@
       "description": "Local-first semantic archive search across screenshots, PDFs, bookmarks, and notes supporting semantic retrieval, visual retrieval, and vague memory-based search.",
       "problem": "People capture thousands of screenshots, PDFs, and links but cannot recover them from vague partial memories without cloud lock-in.",
       "category": "Search & Local-First Systems",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/digital-archaeologist.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -255,17 +456,42 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "Local-first privacy model. Never upload private indexed archives to external providers implicitly.",
-      "evaluation_metrics": ["Recall@K", "Precision@K", "MRR", "Query latency"],
+      "evaluation_metrics": [
+        "Recall@K",
+        "Precision@K",
+        "MRR",
+        "Query latency"
+      ],
       "contributor_count": 0,
-      "modules": ["indexer", "text-ocr", "embedding-adapter", "retrieval-ranker", "desktop-ui"],
-      "tech_stack": ["Python", "SQLite FTS5", "Optional Embeddings"],
+      "modules": [
+        "indexer",
+        "text-ocr",
+        "embedding-adapter",
+        "retrieval-ranker",
+        "desktop-ui"
+      ],
+      "tech_stack": [
+        "Python",
+        "SQLite FTS5",
+        "Optional Embeddings"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "silent-infrastructure-detector",
@@ -274,8 +500,8 @@
       "description": "Civic infrastructure issue detection covering potholes, streetlights, garbage, and drainage with geospatial clustering, duplicate detection, severity/recurrence analysis, and privacy masking.",
       "problem": "Municipal defect reports are duplicated, unstructured, and frequently expose bystander faces or license plates.",
       "category": "Geospatial & Computer Vision",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/silent-infrastructure-detector.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -284,17 +510,41 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "Privacy masking required before publishing imagery. Distinct from SADAK EYE (temporal visual memory/repair verification).",
-      "evaluation_metrics": ["mAP", "IoU", "Duplicate-cluster F1"],
+      "evaluation_metrics": [
+        "mAP",
+        "IoU",
+        "Duplicate-cluster F1"
+      ],
       "contributor_count": 0,
-      "modules": ["issue-detector", "privacy-masker", "geo-clustering", "severity-scorer", "map-ui"],
-      "tech_stack": ["Python", "CV Pipeline", "Geospatial SQLite"],
+      "modules": [
+        "issue-detector",
+        "privacy-masker",
+        "geo-clustering",
+        "severity-scorer",
+        "map-ui"
+      ],
+      "tech_stack": [
+        "Python",
+        "CV Pipeline",
+        "Geospatial SQLite"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "reverse-insurance",
@@ -303,8 +553,8 @@
       "description": "Insurance document intelligence explaining coverage, exclusions, deductibles, and claim-document requirements with strict evidence-backed citations.",
       "problem": "Policyholders discover exclusions, sub-limits, and missing claim documents only after a claim is rejected.",
       "category": "Document & Consumer Intelligence",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/reverse-insurance.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -313,17 +563,40 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "Evidence-backed explanations only. No claim approval guarantees or unsupported legal interpretations.",
-      "evaluation_metrics": ["Clause extraction Precision/Recall", "Citation faithfulness"],
+      "evaluation_metrics": [
+        "Clause extraction Precision/Recall",
+        "Citation faithfulness"
+      ],
       "contributor_count": 0,
-      "modules": ["policy-parser", "exclusion-graph", "claim-checklist", "citation-ui", "evaluation"],
-      "tech_stack": ["Python", "PDF/OCR", "Structured Extraction"],
+      "modules": [
+        "policy-parser",
+        "exclusion-graph",
+        "claim-checklist",
+        "citation-ui",
+        "evaluation"
+      ],
+      "tech_stack": [
+        "Python",
+        "PDF/OCR",
+        "Structured Extraction"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "process-intelligence-ai",
@@ -332,8 +605,8 @@
       "description": "Process mining for bottleneck detection, process re-entry, error analysis, manual work identification, and automation opportunity discovery using authorised datasets only.",
       "problem": "Organisations automate the wrong steps because they lack quantitative visibility into event-log bottlenecks and rework loops.",
       "category": "Process Mining & Analytics",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/process-intelligence-ai.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -342,17 +615,41 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "Authorised anonymised datasets only. Never build individual employee surveillance.",
-      "evaluation_metrics": ["Bottleneck detection Precision/Recall", "Re-entry accuracy", "Detection delay"],
+      "evaluation_metrics": [
+        "Bottleneck detection Precision/Recall",
+        "Re-entry accuracy",
+        "Detection delay"
+      ],
       "contributor_count": 0,
-      "modules": ["event-log-loader", "dfg-builder", "bottleneck-analyzer", "rework-detector", "report-ui"],
-      "tech_stack": ["Python", "Event-Log Analytics", "Web Visualisation"],
+      "modules": [
+        "event-log-loader",
+        "dfg-builder",
+        "bottleneck-analyzer",
+        "rework-detector",
+        "report-ui"
+      ],
+      "tech_stack": [
+        "Python",
+        "Event-Log Analytics",
+        "Web Visualisation"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "kaagaz-os",
@@ -361,8 +658,8 @@
       "description": "Indian document intelligence featuring OCR, layout analysis, cross-document mismatch detection, requirement compilation, eligibility and evidence graphs, and document readiness.",
       "problem": "Cross-document discrepancies across Indian IDs, marksheets, and certificates cause silent rejections across institutions.",
       "category": "Civic & Document Intelligence",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/kaagaz-os.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -371,17 +668,41 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "Human review required on mismatch flags. Never perform silent identity merging or automatic rejection.",
-      "evaluation_metrics": ["OCR CER", "Layout mAP", "Cross-doc mismatch F1"],
+      "evaluation_metrics": [
+        "OCR CER",
+        "Layout mAP",
+        "Cross-doc mismatch F1"
+      ],
       "contributor_count": 0,
-      "modules": ["layout-analyzer", "ocr-engine", "evidence-graph", "mismatch-detector", "readiness-ui"],
-      "tech_stack": ["Python", "OCR/Layout ML", "Graph Schema"],
+      "modules": [
+        "layout-analyzer",
+        "ocr-engine",
+        "evidence-graph",
+        "mismatch-detector",
+        "readiness-ui"
+      ],
+      "tech_stack": [
+        "Python",
+        "OCR/Layout ML",
+        "Graph Schema"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "sadak-eye",
@@ -390,8 +711,8 @@
       "description": "Temporal infrastructure visual memory with geotagged computer vision, spatial duplicate matching, deterioration tracking, visual change detection, and repair verification.",
       "problem": "Even after road defects are reported, there is no longitudinal visual record proving whether deterioration worsened or repairs actually held up.",
       "category": "Geospatial & Computer Vision",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/sadak-eye.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -400,17 +721,41 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "Protect geolocation privacy. Kept strictly distinct from Silent Infrastructure Detector (event detection vs. temporal visual memory/repair verification).",
-      "evaluation_metrics": ["Spatial match Precision/Recall", "Change-detection IoU", "Repair-verification F1"],
+      "evaluation_metrics": [
+        "Spatial match Precision/Recall",
+        "Change-detection IoU",
+        "Repair-verification F1"
+      ],
       "contributor_count": 0,
-      "modules": ["geo-matcher", "temporal-memory", "change-detector", "repair-verifier", "evaluation"],
-      "tech_stack": ["Python", "Geotagged CV", "PostGIS/Spatialite"],
+      "modules": [
+        "geo-matcher",
+        "temporal-memory",
+        "change-detector",
+        "repair-verifier",
+        "evaluation"
+      ],
+      "tech_stack": [
+        "Python",
+        "Geotagged CV",
+        "PostGIS/Spatialite"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "boli-bridge",
@@ -419,8 +764,8 @@
       "description": "Indic-language speech intelligence covering ASR, Hindi-English code-switching, dialect support, diarisation, intent/entity/commitment extraction, and low-bandwidth/offline feasibility.",
       "problem": "Most speech systems fail on real Indic dialects and Hindi-English code-switching under low-bandwidth conditions.",
       "category": "Speech & Indic NLP",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/boli-bridge.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -429,17 +774,43 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "HIGH",
       "safety_notice": "Use consented datasets only. Measure and report WER, CER, and task-specific F1 honestly.",
-      "evaluation_metrics": ["WER", "CER", "Diarisation DER", "Intent F1", "Entity F1"],
+      "evaluation_metrics": [
+        "WER",
+        "CER",
+        "Diarisation DER",
+        "Intent F1",
+        "Entity F1"
+      ],
       "contributor_count": 0,
-      "modules": ["audio-prep", "asr-adapter", "diarisation", "code-switch-nlu", "offline-benchmark"],
-      "tech_stack": ["Python", "Speech ML", "Edge/Offline Eval"],
+      "modules": [
+        "audio-prep",
+        "asr-adapter",
+        "diarisation",
+        "code-switch-nlu",
+        "offline-benchmark"
+      ],
+      "tech_stack": [
+        "Python",
+        "Speech ML",
+        "Edge/Offline Eval"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "nyay-trace",
@@ -448,8 +819,8 @@
       "description": "Legal process intelligence for legal document processing, case timelines, orders, deadlines, evidence organisation, and judgment retrieval with citations.",
       "problem": "Litigants and legal researchers struggle to organise multi-order case files, deadlines, and cited precedents accurately.",
       "category": "Legal & Document Intelligence",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/nyay-trace.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -458,17 +829,42 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "CRITICAL",
       "safety_notice": "Strictly informational with exact citations. Never claim to replace qualified legal advice.",
-      "evaluation_metrics": ["Recall@K", "MRR", "Deadline extraction accuracy", "Citation verification rate"],
+      "evaluation_metrics": [
+        "Recall@K",
+        "MRR",
+        "Deadline extraction accuracy",
+        "Citation verification rate"
+      ],
       "contributor_count": 0,
-      "modules": ["order-parser", "timeline-builder", "deadline-engine", "evidence-vault", "citation-search"],
-      "tech_stack": ["Python", "Document Retrieval", "Citation Index"],
+      "modules": [
+        "order-parser",
+        "timeline-builder",
+        "deadline-engine",
+        "evidence-vault",
+        "citation-search"
+      ],
+      "tech_stack": [
+        "Python",
+        "Document Retrieval",
+        "Citation Index"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     },
     {
       "id": "jugaad-lab",
@@ -477,8 +873,8 @@
       "description": "Engineering problem-to-buildable-solution intelligence translating requirements and constraints into components, circuit diagrams, Arduino/ESP32 code, assembly guidance, and simulation.",
       "problem": "Student builders struggle to go from a constrained hardware problem statement to verified components, safe wiring, and working firmware.",
       "category": "Hardware & Embedded Engineering",
-      "spec_version": "0.1.0",
-      "spec_path": "specs/TEMPLATE.md",
+      "spec_version": "1.0.0",
+      "spec_path": "specs/jugaad-lab.md",
       "governance_status": "PROPOSED",
       "development_status": "PLANNING",
       "release_status": "DRAFT",
@@ -487,17 +883,42 @@
       "participation_status": "SPEC_REQUIRED",
       "risk_class": "CRITICAL",
       "safety_notice": "Mandatory human safety review for physical, electrical, thermal, and high-voltage systems before assembly.",
-      "evaluation_metrics": ["BOM constraint validity", "Pinout conflict rate", "Simulation pass rate"],
+      "evaluation_metrics": [
+        "BOM constraint validity",
+        "Pinout conflict rate",
+        "Simulation pass rate"
+      ],
       "contributor_count": 0,
-      "modules": ["constraint-spec", "bom-planner", "schematic-gen", "firmware-templates", "safety-review"],
-      "tech_stack": ["Python", "Arduino/ESP32", "Wokwi/Simulation", "Safety Checklists"],
+      "modules": [
+        "constraint-spec",
+        "bom-planner",
+        "schematic-gen",
+        "firmware-templates",
+        "safety-review"
+      ],
+      "tech_stack": [
+        "Python",
+        "Arduino/ESP32",
+        "Wokwi/Simulation",
+        "Safety Checklists"
+      ],
       "github_repo": null,
       "demo_url": null,
       "latest_release": null,
-      "issue_counts": { "open": 0, "claimed": 0, "closed": 0 },
-      "pr_counts": { "open": 0, "merged": 0 },
-      "milestones": ["M1: Draft full v1.0 specification"],
-      "updated_at": "2026-12-29T08:18:00Z"
+      "issue_counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed": 0
+      },
+      "pr_counts": {
+        "open": 0,
+        "merged": 0
+      },
+      "milestones": [
+        "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+        "M2: Review & approve spec before repository provisioning"
+      ],
+      "updated_at": "2026-12-29T14:43:54Z"
     }
   ]
 }

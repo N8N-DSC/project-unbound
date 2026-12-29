@@ -1,0 +1,25 @@
+# CODEOWNERS — N8N-DSC / PROJECT: UNBOUND
+# NOTE: Org team handles below are the target least-privilege structure.
+# Named individual assignments remain pending under Gate 0 (G0-H2 / GAP-004).
+# Update team slugs once teams are created in the N8N-DSC GitHub organisation.
+
+# Default fallback
+*                                   @N8N-DSC
+
+# Security, workflows, governance, and database migrations require elevated review
+/.github/                           @N8N-DSC
+/SECURITY.md                        @N8N-DSC
+/CODE_OF_CONDUCT.md                 @N8N-DSC
+/CONTRIBUTING.md                    @N8N-DSC
+/LICENSE                            @N8N-DSC
+/db/migrations/                     @N8N-DSC
+/cloudflare/schema-d1.sql           @N8N-DSC
+/cloudflare/wrangler.toml           @N8N-DSC
+/cloudflare/crypto.js               @N8N-DSC
+/src/core/auth.js                   @N8N-DSC
+/src/core/rbac.js                   @N8N-DSC
+/registry/projects.json             @N8N-DSC
+/specs/                             @N8N-DSC
+/docs/GOVERNANCE_AND_POLICIES.md    @N8N-DSC
+/docs/PRIVACY_AND_DPDP_REVIEW.md    @N8N-DSC
+/docs/LAUNCH_GATE_STATUS.md         @N8N-DSC

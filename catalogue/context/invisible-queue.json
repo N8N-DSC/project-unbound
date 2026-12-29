@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "invisible-queue",
+    "number": 5,
+    "name": "Invisible Queue",
+    "category": "Forecasting & Civic Systems",
+    "description": "Waiting-time intelligence for hospitals, labs, banks, and government offices with historical and live reporting, ML forecasts, and explicit confidence and uncertainty bounds.",
+    "problem": "Citizens waste hours in unpredictable queues without reliable waiting-time estimates or uncertainty reporting.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/invisible-queue.md",
+    "spec_sha256": "5e1219b7cb0690889798fa7eb55d81cc30970b5d7c67e1497ba1546bf7b0749b",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "MEDIUM",
+    "safety_notice": "Display sample recency and uncertainty bands. Never use for emergency medical triage.",
+    "evaluation_metrics": [
+      "MAE",
+      "RMSE",
+      "Interval coverage"
+    ],
+    "modules": [
+      "crowd-reporting",
+      "queue-forecaster",
+      "uncertainty-engine",
+      "frontend",
+      "evaluation"
+    ],
+    "tech_stack": [
+      "Python",
+      "Workers/D1",
+      "Time-Series Forecasting"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

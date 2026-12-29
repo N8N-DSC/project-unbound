@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "digital-archaeologist",
+    "number": 9,
+    "name": "Digital Archaeologist",
+    "category": "Search & Local-First Systems",
+    "description": "Local-first semantic archive search across screenshots, PDFs, bookmarks, and notes supporting semantic retrieval, visual retrieval, and vague memory-based search.",
+    "problem": "People capture thousands of screenshots, PDFs, and links but cannot recover them from vague partial memories without cloud lock-in.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/digital-archaeologist.md",
+    "spec_sha256": "5f66af1d4713860bcc9707c608cd0936a7ec7eefe7ed2d025906e4606c789f22",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "HIGH",
+    "safety_notice": "Local-first privacy model. Never upload private indexed archives to external providers implicitly.",
+    "evaluation_metrics": [
+      "Recall@K",
+      "Precision@K",
+      "MRR",
+      "Query latency"
+    ],
+    "modules": [
+      "indexer",
+      "text-ocr",
+      "embedding-adapter",
+      "retrieval-ranker",
+      "desktop-ui"
+    ],
+    "tech_stack": [
+      "Python",
+      "SQLite FTS5",
+      "Optional Embeddings"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

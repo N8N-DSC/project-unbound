@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "ghostwriter-for-reality",
+    "number": 6,
+    "name": "GhostWriter for Reality",
+    "category": "Productivity & NLP",
+    "description": "Commitment intelligence that extracts promises from emails, screenshots, and voice notes into a commitment ledger, tracks promised actions, schedules reminders, and drafts follow-ups.",
+    "problem": "Important verbal, screenshot, and email commitments fall through the cracks without structured owner and deadline tracking.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/ghostwriter-for-reality.md",
+    "spec_sha256": "8d77cc407ca33db57e6e153635917ab58c3bd58260715be08978f098253d4687",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "MEDIUM",
+    "safety_notice": "Human confirmation required for extracted attribution and before sending any follow-up.",
+    "evaluation_metrics": [
+      "Entity F1",
+      "Commitment Precision/Recall",
+      "Due-date accuracy"
+    ],
+    "modules": [
+      "ingestion-parsers",
+      "commitment-extractor",
+      "ledger",
+      "reminder-scheduler",
+      "drafting"
+    ],
+    "tech_stack": [
+      "Python/Node",
+      "OCR/ASR Adapters",
+      "SQLite"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

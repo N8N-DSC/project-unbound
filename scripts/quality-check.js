@@ -25,9 +25,9 @@ for (const p of data.projects) {
   }
 }
 
-// 2. JS syntax check across src/, scripts/, public/app.js
+// 2. JS syntax check across src/, cloudflare/, scripts/, public/app.js
 const jsTargets = ['public/app.js'];
-for (const dir of ['src/core', 'src/modules', 'src/api', 'scripts']) {
+for (const dir of ['src/core', 'src/modules', 'src/api', 'cloudflare', 'scripts']) {
   for (const f of fs.readdirSync(path.join(root, dir))) {
     if (f.endsWith('.js')) jsTargets.push(path.join(dir, f));
   }

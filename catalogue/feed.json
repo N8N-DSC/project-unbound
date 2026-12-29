@@ -1,0 +1,212 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "PROJECT: UNBOUND — Public Registry Feed (N8N-DSC)",
+  "home_page_url": "https://github.com/N8N-DSC/project-unbound",
+  "description": "Canonical registry status feed (zero fabricated activity).",
+  "items": [
+    {
+      "id": "unbound:fine-print-assassin:v1.0.0",
+      "title": "Fine Print Assassin — Spec v1.0.0 (UNDER_REVIEW)",
+      "summary": "Consumers routinely miss hidden fees, silent subscription renewals, and buried adverse clauses inside lengthy financial statements and invoices.",
+      "date_modified": "2026-12-29T08:18:00Z",
+      "url": "projects/fine-print-assassin.html",
+      "tags": [
+        "Document & Consumer Intelligence",
+        "HIGH",
+        "UNDER_REVIEW"
+      ]
+    },
+    {
+      "id": "unbound:reality-check:v1.0.0",
+      "title": "RealityCheck — Spec v1.0.0 (PROPOSED)",
+      "summary": "Minor physical damage often escalates unnoticed because users lack repeatable visual comparison tools over time.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/reality-check.html",
+      "tags": [
+        "Computer Vision",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:bureaucracy-autopilot:v1.0.0",
+      "title": "Bureaucracy Autopilot — Spec v1.0.0 (PROPOSED)",
+      "summary": "Applicants lose scholarships and approvals due to confusing multi-page eligibility rules, document mismatches, and missed deadlines.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/bureaucracy-autopilot.html",
+      "tags": [
+        "Civic & Document Intelligence",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:dead-stock:v1.0.0",
+      "title": "DeadStock — Spec v1.0.0 (PROPOSED)",
+      "summary": "Small retailers suffer simultaneous losses from expired dead stock and avoidable stockouts of fast-moving items.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/dead-stock.html",
+      "tags": [
+        "Forecasting & Retail ML",
+        "MEDIUM",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:invisible-queue:v1.0.0",
+      "title": "Invisible Queue — Spec v1.0.0 (PROPOSED)",
+      "summary": "Citizens waste hours in unpredictable queues without reliable waiting-time estimates or uncertainty reporting.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/invisible-queue.html",
+      "tags": [
+        "Forecasting & Civic Systems",
+        "MEDIUM",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:ghostwriter-for-reality:v1.0.0",
+      "title": "GhostWriter for Reality — Spec v1.0.0 (PROPOSED)",
+      "summary": "Important verbal, screenshot, and email commitments fall through the cracks without structured owner and deadline tracking.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/ghostwriter-for-reality.html",
+      "tags": [
+        "Productivity & NLP",
+        "MEDIUM",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:repair-gpt:v1.0.0",
+      "title": "RepairGPT — Spec v1.0.0 (PROPOSED)",
+      "summary": "Everyday consumers struggle to interpret repair quotes, diagnose symptoms, or tell when replacement beats repair.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/repair-gpt.html",
+      "tags": [
+        "Multimodal Diagnostics",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:lost-opportunity-radar:v1.0.0",
+      "title": "Lost Opportunity Radar — Spec v1.0.0 (PROPOSED)",
+      "summary": "Students miss relevant funded opportunities because notices are scattered, unverified, and hard to match against eligibility criteria.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/lost-opportunity-radar.html",
+      "tags": [
+        "Opportunity & Information Retrieval",
+        "MEDIUM",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:digital-archaeologist:v1.0.0",
+      "title": "Digital Archaeologist — Spec v1.0.0 (PROPOSED)",
+      "summary": "People capture thousands of screenshots, PDFs, and links but cannot recover them from vague partial memories without cloud lock-in.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/digital-archaeologist.html",
+      "tags": [
+        "Search & Local-First Systems",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:silent-infrastructure-detector:v1.0.0",
+      "title": "Silent Infrastructure Detector — Spec v1.0.0 (PROPOSED)",
+      "summary": "Municipal defect reports are duplicated, unstructured, and frequently expose bystander faces or license plates.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/silent-infrastructure-detector.html",
+      "tags": [
+        "Geospatial & Computer Vision",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:reverse-insurance:v1.0.0",
+      "title": "Reverse Insurance — Spec v1.0.0 (PROPOSED)",
+      "summary": "Policyholders discover exclusions, sub-limits, and missing claim documents only after a claim is rejected.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/reverse-insurance.html",
+      "tags": [
+        "Document & Consumer Intelligence",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:process-intelligence-ai:v1.0.0",
+      "title": "Process Intelligence AI — Spec v1.0.0 (PROPOSED)",
+      "summary": "Organisations automate the wrong steps because they lack quantitative visibility into event-log bottlenecks and rework loops.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/process-intelligence-ai.html",
+      "tags": [
+        "Process Mining & Analytics",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:kaagaz-os:v1.0.0",
+      "title": "KAAGAZ OS — Spec v1.0.0 (PROPOSED)",
+      "summary": "Cross-document discrepancies across Indian IDs, marksheets, and certificates cause silent rejections across institutions.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/kaagaz-os.html",
+      "tags": [
+        "Civic & Document Intelligence",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:sadak-eye:v1.0.0",
+      "title": "SADAK EYE — Spec v1.0.0 (PROPOSED)",
+      "summary": "Even after road defects are reported, there is no longitudinal visual record proving whether deterioration worsened or repairs actually held up.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/sadak-eye.html",
+      "tags": [
+        "Geospatial & Computer Vision",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:boli-bridge:v1.0.0",
+      "title": "BOLI BRIDGE — Spec v1.0.0 (PROPOSED)",
+      "summary": "Most speech systems fail on real Indic dialects and Hindi-English code-switching under low-bandwidth conditions.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/boli-bridge.html",
+      "tags": [
+        "Speech & Indic NLP",
+        "HIGH",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:nyay-trace:v1.0.0",
+      "title": "NYAY TRACE — Spec v1.0.0 (PROPOSED)",
+      "summary": "Litigants and legal researchers struggle to organise multi-order case files, deadlines, and cited precedents accurately.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/nyay-trace.html",
+      "tags": [
+        "Legal & Document Intelligence",
+        "CRITICAL",
+        "PROPOSED"
+      ]
+    },
+    {
+      "id": "unbound:jugaad-lab:v1.0.0",
+      "title": "JUGAAD LAB — Spec v1.0.0 (PROPOSED)",
+      "summary": "Student builders struggle to go from a constrained hardware problem statement to verified components, safe wiring, and working firmware.",
+      "date_modified": "2026-12-29T14:43:54Z",
+      "url": "projects/jugaad-lab.html",
+      "tags": [
+        "Hardware & Embedded Engineering",
+        "CRITICAL",
+        "PROPOSED"
+      ]
+    }
+  ]
+}

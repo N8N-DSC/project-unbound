@@ -46,11 +46,104 @@ async function findOverlapsD1(db, projectId, title) {
  */
 export async function handleParityRoutes(ctx) {
   const {
-    request, env, url, pathname, method, db, secret,
-    HttpError, json, readJson, requireText, requireSafeUrl,
-    requireAuth, hasRole, requireRole, requireActiveMember,
+    request, env, url, pathname, method, db, secret, registryData,
+    HttpError, json, readJson, requireText, requireEmail, requireSafeUrl,
+    enforceRateLimit, requireAuth, hasRole, requireRole, requireActiveMember,
     getProposalWithVotesD1, sendBrevoEmail, runMaintenanceCron,
+    randomToken, sha256Hex, signSessionToken,
   } = ctx;
+
+  // 0A. Public discovery JSON feeds (catalogue, roadmap, real non-sensitive activity)
+  if (method === 'GET' && pathname === '/api/public/catalogue.json') {
+    const items = await d1All(db, 'SELECT id, project_number, name, description, problem, category, spec_version, spec_path, governance_status, development_status, release_status, deployment_status, maintenance_status, participation_status, risk_class, safety_notice, github_repo, demo_url, latest_release, updated_at FROM projects ORDER BY project_number ASC');
+    return json(
+      { organisation: 'N8N-DSC', initiative: 'PROJECT: UNBOUND', registryVersion: registryData?.registry_version ?? '1.0.0', total: items.length, items },
+      200,
+      { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': 'https://n8n-dsc-netlify.app' },
+    );
+  }
+
+  if (method === 'GET' && pathname === '/api/public/roadmap.json') {
+    const items = await d1All(db, 'SELECT id, project_number, name, governance_status, development_status, release_status, deployment_status, maintenance_status, risk_class, spec_version, github_repo, updated_at FROM projects ORDER BY project_number ASC');
+    const byId = Object.fromEntries((registryData?.projects ?? []).map((p) => [p.id, p]));
+    return json(
+      {
+        organisation: 'N8N-DSC',
+        initiative: 'PROJECT: UNBOUND',
+        total: items.length,
+        items: items.map((p) => ({ ...p, milestones: byId[p.id]?.milestones ?? [] })),
+      },
+      200,
+      { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': 'https://n8n-dsc-netlify.app' },
+    );
+  }
+
+  if (method === 'GET' && pathname === '/api/public/activity.json') {
+    const [showcase, adrs, prs] = await Promise.all([
+      d1All(db, `SELECT id, title, category, updated_at FROM project_showcase WHERE status = 'FEATURED' ORDER BY updated_at DESC LIMIT 10`),
+      d1All(db, `SELECT id, project_id, adr_code, title, COALESCE(approved_at, created_at) AS ts FROM architecture_decisions WHERE status = 'APPROVED' ORDER BY created_at DESC LIMIT 10`),
+      d1All(db, `SELECT id, project_id, title, state, updated_at FROM pull_requests WHERE state IN ('MERGED','READY_FOR_REVIEW','APPROVED') ORDER BY updated_at DESC LIMIT 10`),
+    ]);
+    const events = [
+      ...showcase.map((s) => ({ type: 'SHOWCASE_FEATURED', id: s.id, title: s.title, category: s.category, timestamp: s.updated_at })),
+      ...adrs.map((a) => ({ type: 'ADR_APPROVED', id: a.id, projectId: a.project_id, title: `${a.adr_code}: ${a.title}`, timestamp: a.ts })),
+      ...prs.map((p) => ({ type: `PR_${p.state}`, id: p.id, projectId: p.project_id, title: p.title, timestamp: p.updated_at })),
+    ].sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp))).slice(0, 25);
+    return json(
+      { organisation: 'N8N-DSC', initiative: 'PROJECT: UNBOUND', zeroFabricatedActivity: true, count: events.length, items: events },
+      200,
+      { 'Cache-Control': 'public, max-age=180', 'Access-Control-Allow-Origin': 'https://n8n-dsc-netlify.app' },
+    );
+  }
+
+  // 0B. Passwordless magic-link authentication (<1ms SHA-256 on Workers; non-enumerating; single-use)
+  if (method === 'POST' && pathname === '/api/auth/request-magic-link') {
+    await enforceRateLimit(db, request, 'auth', 20);
+    const body = await readJson(request);
+    const email = requireEmail(body.email);
+    const user = await d1Get(db, 'SELECT id, email, account_state FROM users WHERE email = ?', [email]);
+    let emailConfigured = String(env.EMAIL_PROVIDER ?? 'none').toLowerCase() === 'brevo' && Boolean(env.BREVO_API_KEY && env.EMAIL_FROM);
+    if (user && user.account_state === 'ACTIVE') {
+      const rawToken = randomToken(32);
+      const tokenHash = await sha256Hex(rawToken);
+      const expiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
+      const tokId = newId('mlt');
+      const now = nowIso();
+      await db.batch([
+        db.prepare('UPDATE magic_link_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL').bind(now, user.id),
+        db.prepare('INSERT INTO magic_link_tokens (id, user_id, token_hash, expires_at) VALUES (?, ?, ?, ?)').bind(tokId, user.id, tokenHash, expiresAt),
+      ]);
+      if (emailConfigured) {
+        const base = String(env.PUBLIC_BASE_URL ?? '').replace(/\/+$/, '');
+        const link = base ? `\nSign-in link: ${base}/magic-link?token=${encodeURIComponent(rawToken)}\n` : '';
+        await sendBrevoEmail(env, db, {
+          to: user.email,
+          subject: 'PROJECT: UNBOUND — Your passwordless sign-in link',
+          text: `Hello,\n\nUse this single-use sign-in link for PROJECT: UNBOUND (N8N-DSC), valid for 15 minutes.\n${link}\nToken: ${rawToken}\nIf you did not request this, ignore this email.\n`,
+        });
+      }
+    }
+    return json({ accepted: true, emailConfigured, message: 'If an active account exists for this email, a single-use sign-in link has been issued.' });
+  }
+
+  if (method === 'POST' && pathname === '/api/auth/magic-link') {
+    await enforceRateLimit(db, request, 'auth', 20);
+    const body = await readJson(request);
+    const raw = String(body.token ?? '').trim();
+    if (!raw || raw.length < 16) throw new HttpError(400, 'TOKEN_INVALID_OR_EXPIRED', 'Sign-in token is invalid or expired.');
+    const tokenHash = await sha256Hex(raw);
+    const now = nowIso();
+    const row = await d1Get(db, `SELECT * FROM magic_link_tokens WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?`, [tokenHash, now]);
+    if (!row) throw new HttpError(400, 'TOKEN_INVALID_OR_EXPIRED', 'Sign-in token is invalid or expired.');
+    const consumeRes = await d1Run(db, `UPDATE magic_link_tokens SET used_at = ? WHERE id = ? AND used_at IS NULL`, [now, row.id]);
+    if (consumeRes.changes !== 1) throw new HttpError(400, 'TOKEN_INVALID_OR_EXPIRED', 'Sign-in token was already used.');
+    await d1Run(db, `UPDATE users SET email_verified = 1, updated_at = ? WHERE id = ?`, [now, row.user_id]);
+    const user = await d1Get(db, 'SELECT id, email, email_verified, account_state, token_version FROM users WHERE id = ?', [row.user_id]);
+    if (!user || user.account_state !== 'ACTIVE') throw new HttpError(401, 'ACCOUNT_INACTIVE', 'Account is not active.');
+    const sessionToken = await signSessionToken({ sub: user.id, tv: user.token_version ?? 1 }, secret, 86_400);
+    await recordAuditD1(db, { actorId: user.id, action: 'MAGIC_LINK_LOGIN', resourceType: 'user', resourceId: user.id });
+    return json({ token: sessionToken, user: { id: user.id, email: user.email, email_verified: user.email_verified } });
+  }
 
   // 1. Project specification view (served from authoritative D1 registry + modules)
   const specMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/spec$/);
@@ -220,7 +313,61 @@ ${mods.map((m) => `- \`${m.slug}\` — ${m.name}`).join('\n') || '- None yet'}
     return json({ added: true, relation: rel }, 201);
   }
 
-  // 5. PR reviews, PR-to-issue link, outcomes, maintainer report
+  // 5. PR merge eligibility, reviews, PR-to-issue link, outcomes, maintainer report
+  const prEligMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/prs\/([a-z0-9_]+)\/merge-eligibility$/);
+  if (method === 'GET' && prEligMatch) {
+    const projectId = prEligMatch[1];
+    const pr = await d1Get(db, 'SELECT * FROM pull_requests WHERE id = ? AND project_id = ?', [prEligMatch[2], projectId]);
+    if (!pr) throw new HttpError(404, 'PR_NOT_FOUND', 'Pull request not found.');
+    const [reviews, deps, siblingPrs] = await Promise.all([
+      d1All(db, 'SELECT id, reviewer_id, verdict, commit_sha, created_at FROM pull_request_reviews WHERE pull_request_id = ? ORDER BY created_at DESC', [pr.id]),
+      d1All(db, `SELECT d.depends_on_pr_id, d.relation, p.state FROM pull_request_dependencies d JOIN pull_requests p ON p.id = d.depends_on_pr_id WHERE d.pull_request_id = ? AND d.relation IN ('DEPENDS_ON','SCHEMA_CONFLICT','API_CONFLICT')`, [pr.id]),
+      d1All(db, `SELECT id, changed_files_json, state FROM pull_requests WHERE project_id = ? AND id != ? AND state NOT IN ('MERGED','CLOSED','SUPERSEDED')`, [projectId, pr.id]),
+    ]);
+    // AI_ADVISORY and reviews lacking a human reviewer_id NEVER satisfy approval requirements.
+    const latestHumanByReviewer = new Map();
+    let aiAdvisoryCount = 0;
+    for (const r of reviews) {
+      if (r.verdict === 'AI_ADVISORY' || !r.reviewer_id) {
+        if (r.verdict === 'AI_ADVISORY') aiAdvisoryCount += 1;
+        continue;
+      }
+      if (!latestHumanByReviewer.has(r.reviewer_id)) latestHumanByReviewer.set(r.reviewer_id, r);
+    }
+    const humanReviews = [...latestHumanByReviewer.values()];
+    const freshApprovals = humanReviews.filter((r) => r.verdict === 'APPROVE' && (!pr.head_sha || !r.commit_sha || r.commit_sha === pr.head_sha));
+    const unresolvedChanges = humanReviews.filter((r) => r.verdict === 'CHANGES_REQUESTED');
+    const openBlockers = deps.filter((d) => d.state !== 'MERGED');
+    const myFiles = new Set(JSON.parse(pr.changed_files_json || '[]'));
+    const fileOverlaps = [];
+    for (const s of siblingPrs) {
+      const shared = JSON.parse(s.changed_files_json || '[]').filter((f) => myFiles.has(f));
+      if (shared.length) fileOverlaps.push({ prId: s.id, sharedFiles: shared });
+    }
+    const blockers = [];
+    if (!pr.issue_id) blockers.push('MISSING_LINKED_ISSUE');
+    if (freshApprovals.length === 0) blockers.push('HUMAN_APPROVAL_REQUIRED');
+    if (unresolvedChanges.length > 0) blockers.push('CHANGES_REQUESTED_UNRESOLVED');
+    if (openBlockers.length > 0) blockers.push('OPEN_PR_DEPENDENCIES');
+    if (['CONFLICTING', 'BLOCKED', 'DRAFT', 'CLOSED', 'SUPERSEDED', 'MERGED'].includes(pr.state)) blockers.push(`PR_STATE_${pr.state}`);
+    return json({
+      prId: pr.id,
+      projectId,
+      headSha: pr.head_sha,
+      eligible: blockers.length === 0,
+      blockers,
+      checks: {
+        issueLinked: Boolean(pr.issue_id),
+        humanApprovals: freshApprovals.length,
+        aiAdvisoryCount,
+        aiSatisfiesApproval: false,
+        unresolvedChangesRequested: unresolvedChanges.length,
+        openBlockingPrs: openBlockers.length,
+        fileOverlaps,
+      },
+    });
+  }
+
   const prReviewMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/prs\/([a-z0-9_]+)\/reviews$/);
   if (method === 'POST' && prReviewMatch) {
     const user = await requireAuth(db, request, secret);
@@ -306,7 +453,7 @@ ${mods.map((m) => `- \`${m.slug}\` — ${m.name}`).join('\n') || '- None yet'}
     if (!adr) throw new HttpError(404, 'ADR_NOT_FOUND', 'ADR not found.');
     await requireRole(db, user.id, 'project', adr.project_id, 'PROJECT_LEAD');
     if (adr.author_id === user.id) throw new HttpError(403, 'SELF_APPROVAL_FORBIDDEN', 'ADR author cannot approve their own ADR.');
-    await d1Run(db, `UPDATE architecture_decisions SET status = 'APPROVED', approver_id = ?, updated_at = ? WHERE id = ?`, [user.id, nowIso(), adr.id]);
+    await d1Run(db, `UPDATE architecture_decisions SET status = 'APPROVED', approver_id = ?, approved_at = ? WHERE id = ?`, [user.id, nowIso(), adr.id]);
     await recordAuditD1(db, { actorId: user.id, action: 'ADR_APPROVED', resourceType: 'adr', resourceId: adr.id });
     return json({ adr: await d1Get(db, 'SELECT * FROM architecture_decisions WHERE id = ?', [adr.id]) });
   }

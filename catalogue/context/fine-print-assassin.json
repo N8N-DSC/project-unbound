@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "fine-print-assassin",
+    "number": 1,
+    "name": "Fine Print Assassin",
+    "category": "Document & Consumer Intelligence",
+    "description": "Consumer protection intelligence for bank statements, invoices, insurance documents, and subscriptions. Extracts clauses and charges, detects hidden fees and unexpected price changes, and identifies recurring charges.",
+    "problem": "Consumers routinely miss hidden fees, silent subscription renewals, and buried adverse clauses inside lengthy financial statements and invoices.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/fine-print-assassin.md",
+    "spec_sha256": "f39d556b5f5a3414f80e13c5fbf40779b123e5f9958abba3f6b8d20b7e5cca86",
+    "governance_status": "UNDER_REVIEW",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "PILOT_READY",
+    "risk_class": "HIGH",
+    "safety_notice": "Distinguish detected anomalies from verified wrongdoing. Never fabricate financial allegations.",
+    "evaluation_metrics": [
+      "Field accuracy",
+      "Extraction precision",
+      "Extraction recall",
+      "False-positive rate"
+    ],
+    "modules": [
+      "ocr-pipeline",
+      "clause-parser",
+      "anomaly-detector",
+      "api",
+      "dashboard",
+      "evaluation",
+      "documentation"
+    ],
+    "tech_stack": [
+      "Python",
+      "SQLite/D1",
+      "OCR",
+      "TypeScript/HTML",
+      "Optional AI Adapter"
+    ],
+    "milestones": [
+      "M1: Synthetic fixture & parser schema",
+      "M2: Recurring & fee-delta detector",
+      "M3: Evidence-linked report UI"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T08:18:00Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is UNDER_REVIEW (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

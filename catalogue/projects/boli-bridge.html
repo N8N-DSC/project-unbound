@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOLI BRIDGE — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Speech &amp; Indic NLP · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#15 BOLI BRIDGE <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Speech &amp; Indic NLP</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> Use consented datasets only. Measure and report WER, CER, and task-specific F1 honestly.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Most speech systems fail on real Indic dialects and Hindi-English code-switching under low-bandwidth conditions.</td></tr>
+    <tr><th>Modules</th><td><code>audio-prep</code>, <code>asr-adapter</code>, <code>diarisation</code>, <code>code-switch-nlu</code>, <code>offline-benchmark</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · Speech ML · Edge/Offline Eval</td></tr>
+    <tr><th>Evaluation Metrics</th><td>WER · CER · Diarisation DER · Intent F1 · Entity F1</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/boli-bridge.md">Markdown Context</a> · <a href="../context/boli-bridge.json">JSON Context</a> · SHA-256 <code>2770715982c33d77</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/boli-bridge.md</code>)</h3>
+<article><h2>Specification: BOLI BRIDGE (<code>boli-bridge</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> Use consented datasets only. Measure and report <code>WER</code>, <code>CER</code>, <code>DER</code>, and task-specific <code>F1</code> honestly across dialects and code-switching regimes.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>boli-bridge</code> (Registry #15) | Category: Speech &amp; Indic NLP | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Most commercial and open speech pipelines degrade sharply on real-world Indic dialects, noisy mobile audio, and Hindi-English (Hinglish) code-switching — especially under low-bandwidth or offline constraints.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Students, regional-language civic tools, field volunteers, and downstream voice-note extraction (e.g., <code>GhostWriter for Reality</code>).</li>
+<li>Use cases: preprocess low-bitrate audio → run pluggable ASR (offline or optional API) → speaker diarisation → extract intents, entities, and candidate commitments with confidence flags.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Audio preparation pipeline supporting resampling, noise checks, VAD segmentation, and low-bandwidth codec benchmarks.</li>
+<li><strong>FR2:</strong> Pluggable ASR adapter interface supporting local open-weight evaluation models and optional approved APIs (never making a paid API mandatory for benchmarks).</li>
+<li><strong>FR3:</strong> Speaker diarisation adapter producing timestamped speaker turns (<code>SPEAKER_00</code>, ...) with overlap warnings.</li>
+<li><strong>FR4:</strong> Code-switched NLU extracting intents, named entities, dates/amounts, and candidate commitments — explicitly marking low-confidence spans for human confirmation.</li>
+<li><strong>NFR1:</strong> Benchmark offline/low-bandwidth latency, model size, and RTF (real-time factor) alongside accuracy.</li>
+<li><strong>NFR2:</strong> Report disaggregated metrics per language/dialect/SNR bucket so weak-dialect performance is never hidden behind averages.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>audio-prep</code> → <code>asr-adapter</code> → <code>diarisation</code> → <code>code-switch-nlu</code> → <code>offline-benchmark</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li><strong>Consented or open-licensed Indic speech datasets only</strong> (e.g., publicly licensed corpora with explicit speaker-consent documentation).</li>
+<li>Never scrape private voice notes, call recordings, or broadcast media without licence/consent. Support speaker deletion requests.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, open-source speech ML evaluation harnesses, JSONL transcript/evaluation format, reproducible benchmark scripts.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>WER</code>, <code>CER</code>, <code>Diarisation DER</code>, <code>Intent F1</code>, <code>Entity F1</code>, code-switch boundary accuracy, and offline RTF/memory footprint.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Audio container/codec validation, duration &amp; size caps, no persistent retention of raw voice data unless explicitly consented, zero implicit upload to external speech APIs.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>notebooks/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (manifests/synthetic fixtures only; no raw audio committed).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Audio-prep + disaggregated <code>WER</code>/<code>CER</code>/<code>DER</code> evaluation harness.</li>
+<li><strong>M2:</strong> Pluggable ASR + diarisation adapters + Hinglish code-switch NLU baseline.</li>
+<li><strong>M3:</strong> Low-bandwidth/offline benchmark report + dialect error analysis card.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Unit tests for <code>WER</code>/<code>CER</code> calculation (including Devanagari Unicode normalisation), audio validation tests, synthetic code-switch NLU F1 checks, consent-manifest checks.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, voice-data consent/licensing review, and Gate 0 closure.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silent Infrastructure Detector — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Geospatial &amp; Computer Vision · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#10 Silent Infrastructure Detector <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Geospatial &amp; Computer Vision</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> Privacy masking required before publishing imagery. Distinct from SADAK EYE (temporal visual memory/repair verification).</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Municipal defect reports are duplicated, unstructured, and frequently expose bystander faces or license plates.</td></tr>
+    <tr><th>Modules</th><td><code>issue-detector</code>, <code>privacy-masker</code>, <code>geo-clustering</code>, <code>severity-scorer</code>, <code>map-ui</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · CV Pipeline · Geospatial SQLite</td></tr>
+    <tr><th>Evaluation Metrics</th><td>mAP · IoU · Duplicate-cluster F1</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/silent-infrastructure-detector.md">Markdown Context</a> · <a href="../context/silent-infrastructure-detector.json">JSON Context</a> · SHA-256 <code>c9d9b41e5ca516b0</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/silent-infrastructure-detector.md</code>)</h3>
+<article><h2>Specification: Silent Infrastructure Detector (<code>silent-infrastructure-detector</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> Privacy masking required before publishing any imagery. Strictly distinct from <code>SADAK EYE</code> (event detection &amp; civic triage vs. temporal visual memory &amp; repair verification).</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>silent-infrastructure-detector</code> (Registry #10) | Category: Geospatial &amp; Computer Vision | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Municipal defect reports (potholes, broken streetlights, uncollected garbage, blocked drainage) arrive as duplicate, unstructured complaints and frequently expose bystander faces, minors, or vehicle license plates.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Civic volunteers, municipal engineers, campus maintenance teams, and local residents.</li>
+<li>Use cases: incident photo submission → automatic face/plate masking → defect classification &amp; severity scoring → geospatial duplicate clustering → deduplicated civic ticket feed.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Detect candidate civic issues across four core classes: potholes/road surface hazards, non-functioning streetlights, garbage dumping, and drainage blockage.</li>
+<li><strong>FR2:</strong> Apply mandatory privacy masking (blur/redact faces, bystanders, and license plates) <em>before</em> persistence or public display; discard unmasked originals by default.</li>
+<li><strong>FR3:</strong> Cluster spatially proximate reports (configurable radius + time window) to suppress duplicates and surface recurrence counts.</li>
+<li><strong>FR4:</strong> Compute transparent, rule-based severity indicators (issue class, cluster count, road-type tag) without fabricating official safety ratings.</li>
+<li><strong>FR5:</strong> Maintain clear boundary from <code>SADAK EYE</code>: this project handles event ingestion, privacy masking, and civic triage; longitudinal visual change tracking and repair verification belong to <code>SADAK EYE</code>.</li>
+<li><strong>NFR1:</strong> Privacy masking fails closed — if the masking stage errors, the image is quarantined and never published.</li>
+<li><strong>NFR2:</strong> Strip precise EXIF metadata beyond rounded/authorised cluster coordinates.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>issue-detector</code> → <code>privacy-masker</code> → <code>geo-clustering</code> → <code>severity-scorer</code> → <code>map-ui</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Use only public, open-licensed civic defect datasets or explicitly consented volunteer submissions.</li>
+<li>Retain masked derivative images only; document retention window and takedown procedure for accidental PII exposure.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, OpenCV / open-weight CV pipeline, geospatial SQLite/Spatialite, static monochrome map/list UI.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>mAP</code>, <code>IoU</code>, <code>Duplicate-cluster F1</code>, <strong>face/plate redaction recall</strong> (release gate: report miss rate honestly and test low-light/angled edge cases).</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Validate image headers/magic bytes, enforce strict file-size caps, fail closed on privacy-masker errors, rate-limit report endpoints to resist spam/brigading, fuzz/snap coordinates when privacy requires it.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>notebooks/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (synthetic fixtures only).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Fail-closed privacy masker + synthetic face/plate masking evaluation harness.</li>
+<li><strong>M2:</strong> Four-class defect detector + geospatial deduplication clusterer.</li>
+<li><strong>M3:</strong> Severity scoring rules + redacted public cluster viewer + evaluation card.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Unit tests for coordinate clustering &amp; fail-closed masking, adversarial redaction tests (blurred/angled plates), <code>mAP</code>/<code>IoU</code>/cluster-F1 benchmarks, rate-limit tests.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, privacy/redaction review, non-overlap confirmation with <code>SADAK EYE</code>, and Gate 0 closure.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

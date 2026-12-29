@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registry_version": "1.0.0",
+  "registry_hash": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "exported_at": "2026-12-29T14:43:54Z",
+  "project": {
+    "id": "bureaucracy-autopilot",
+    "number": 3,
+    "name": "Bureaucracy Autopilot",
+    "category": "Civic & Document Intelligence",
+    "description": "Indian application assistance for scholarships, admissions, certificates, and government forms. Extracts requirements, generates document checklists, detects mismatches, and tracks deadlines.",
+    "problem": "Applicants lose scholarships and approvals due to confusing multi-page eligibility rules, document mismatches, and missed deadlines.",
+    "spec_version": "1.0.0",
+    "spec_path": "specs/bureaucracy-autopilot.md",
+    "spec_sha256": "87958af66d7ed46beb6a5b518d461974d9304fcb1ab38a0925091243ce719749",
+    "governance_status": "PROPOSED",
+    "development_status": "PLANNING",
+    "release_status": "DRAFT",
+    "deployment_status": "NOT_DEPLOYED",
+    "maintenance_status": "PAUSED",
+    "participation_status": "SPEC_REQUIRED",
+    "risk_class": "HIGH",
+    "safety_notice": "Human-reviewed submissions only. No claims of guaranteed official approval.",
+    "evaluation_metrics": [
+      "Field accuracy",
+      "Mismatch recall",
+      "Checklist completeness"
+    ],
+    "modules": [
+      "requirement-extractor",
+      "checklist-engine",
+      "mismatch-checker",
+      "deadline-tracker",
+      "documentation"
+    ],
+    "tech_stack": [
+      "Python",
+      "JSON Schemas",
+      "OCR",
+      "Web UI"
+    ],
+    "milestones": [
+      "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+      "M2: Review & approve spec before repository provisioning"
+    ],
+    "github_repo": null,
+    "demo_url": null,
+    "latest_release": null,
+    "contributor_count": 0,
+    "issue_counts": {
+      "open": 0,
+      "claimed": 0,
+      "closed": 0
+    },
+    "pr_counts": {
+      "open": 0,
+      "merged": 0
+    },
+    "updated_at": "2026-12-29T14:43:54Z"
+  },
+  "manifest": {
+    "allowlisted_only": true,
+    "contains_secrets": false,
+    "contains_private_data": false,
+    "missing_sections": [],
+    "warnings": [
+      "governance_status is PROPOSED (not yet APPROVED).",
+      "Repository not yet provisioned (0/17 repos created)."
+    ]
+  }
+}

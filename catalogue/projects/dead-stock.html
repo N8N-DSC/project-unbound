@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeadStock — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Forecasting &amp; Retail ML · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#4 DeadStock <span class="tag">MEDIUM</span></h2>
+<div class="meta">
+  <span class="tag muted">Forecasting &amp; Retail ML</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (MEDIUM):</strong> Store-operator verification required before disposing of or discounting flagged stock.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Small retailers suffer simultaneous losses from expired dead stock and avoidable stockouts of fast-moving items.</td></tr>
+    <tr><th>Modules</th><td><code>data-ingestion</code>, <code>expiry-ocr</code>, <code>forecasting</code>, <code>dashboard</code>, <code>evaluation</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · Time-Series ML · SQLite/D1</td></tr>
+    <tr><th>Evaluation Metrics</th><td>MAE · RMSE · MAPE · Backtesting leakage checks</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/dead-stock.md">Markdown Context</a> · <a href="../context/dead-stock.json">JSON Context</a> · SHA-256 <code>465e3cbc0d73cec3</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/dead-stock.md</code>)</h3>
+<article><h2>Specification: DeadStock (<code>dead-stock</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>MEDIUM</code></p>
+<p><strong>Safety Mandate:</strong> Store-operator verification required before disposing of, discounting, or reordering flagged stock.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>dead-stock</code> (Registry #4) | Category: Forecasting &amp; Retail ML | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Small and mid-sized retailers suffer simultaneous losses from expired or slow-moving dead stock tying up working capital and avoidable stockouts of fast-moving essentials.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Campus canteens, pharmacies (decision-support only), kirana/retail shops, and lab inventory managers.</li>
+<li>Use cases: import sales/stock CSV → scan batch expiry labels → flag slow-moving SKUs &amp; upcoming expiry windows → forecast stockout dates &amp; reorder ranges.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Ingest normalized SKU, batch, quantity, unit cost, sales history, and expiry date records (CSV/API).</li>
+<li><strong>FR2:</strong> Optional OCR extraction of printed manufacturing/expiry dates with mandatory confidence &amp; human confirmation prompt.</li>
+<li><strong>FR3:</strong> Compute turnover velocity, days-of-cover, dead-stock risk score, and probabilistic demand forecasts with prediction intervals.</li>
+<li><strong>FR4:</strong> Flag stockouts and expiry alerts with transparent formulas (never black-box discard orders).</li>
+<li><strong>NFR1:</strong> Strict train/validation temporal splits to prevent time-series data leakage.</li>
+<li><strong>NFR2:</strong> Runs cleanly offline/low-cost with deterministic statistical baselines before ML models.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>data-ingestion</code> → <code>expiry-ocr</code> → <code>forecasting</code> → <code>dashboard</code> → <code>evaluation</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Use synthetic or openly licensed retail demand datasets (or explicitly authorised anonymized merchant logs).</li>
+<li>Never expose proprietary supplier pricing publicly.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, statistical/time-series ML (<code>pandas</code>, <code>statsmodels</code>/scikit-learn), OCR adapter, SQLite/D1, web dashboard.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>MAE</code>, <code>RMSE</code>, <code>MAPE</code> (zero-demand safe variant), expiry OCR character accuracy, <strong>backtesting leakage checks</strong>.</li>
+<li>Must beat seasonal-naive baseline before promoting any ML forecaster.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Upload CSV formula-injection neutralization, tenant isolation, audit trail on manual inventory adjustments.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>notebooks/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (synthetic).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Canonical inventory schema + synthetic retail generator + seasonal-naive baseline.</li>
+<li><strong>M2:</strong> Dead-stock &amp; expiry-window rules + walk-forward backtester.</li>
+<li><strong>M3:</strong> Expiry OCR helper (with human confirmation) + dashboard.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Temporal leakage unit tests, zero/intermittent demand edge cases, CSV sanitization tests, expiry date parsing across Indian/ISO formats (<code>DD/MM/YY</code>, <code>MM/YYYY</code>).</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, and documented baseline forecast benchmarks.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

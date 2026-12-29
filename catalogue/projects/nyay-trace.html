@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NYAY TRACE — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Legal &amp; Document Intelligence · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#16 NYAY TRACE <span class="tag">CRITICAL</span></h2>
+<div class="meta">
+  <span class="tag muted">Legal &amp; Document Intelligence</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (CRITICAL):</strong> Strictly informational with exact citations. Never claim to replace qualified legal advice.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Litigants and legal researchers struggle to organise multi-order case files, deadlines, and cited precedents accurately.</td></tr>
+    <tr><th>Modules</th><td><code>order-parser</code>, <code>timeline-builder</code>, <code>deadline-engine</code>, <code>evidence-vault</code>, <code>citation-search</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · Document Retrieval · Citation Index</td></tr>
+    <tr><th>Evaluation Metrics</th><td>Recall@K · MRR · Deadline extraction accuracy · Citation verification rate</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/nyay-trace.md">Markdown Context</a> · <a href="../context/nyay-trace.json">JSON Context</a> · SHA-256 <code>3af0cf2aa67c8066</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/nyay-trace.md</code>)</h3>
+<article><h2>Specification: NYAY TRACE (<code>nyay-trace</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>CRITICAL</code></p>
+<p><strong>Safety Mandate:</strong> Strictly informational with exact, verifiable source citations. Never claim to provide or replace qualified legal advice, predict court outcomes, or fabricate citations.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>nyay-trace</code> (Registry #16) | Category: Legal &amp; Document Intelligence | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Litigants, legal-aid volunteers, and researchers face sprawling PDF bundles of court orders, filings, annexures, and statutory citations where missed dates or unverified references cause severe procedural harm.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Legal-aid clinics, law students, academic researchers, and self-represented citizens organising their own records.</li>
+<li>Use cases: parse order/case PDFs → construct chronological event timeline → surface explicit procedural dates/deadlines for human verification → organise evidence annexures → retrieve public judgments with exact verifiable citations.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Parse court orders, pleadings, and annexures while preserving page, paragraph, court, case number, and order-date metadata.</li>
+<li><strong>FR2:</strong> Build chronological case timelines linking each event to the exact source page/excerpt.</li>
+<li><strong>FR3:</strong> Extract explicit filing/hearing/compliance dates with <strong>mandatory human-verification flag</strong> — never compute statutory limitation periods automatically without authoritative rule review.</li>
+<li><strong>FR4:</strong> Retrieve judgments and statutes with strict citation verification: reject/flag any citation not resolvable to the indexed source corpus (zero hallucinated citations).</li>
+<li><strong>FR5:</strong> Display persistent disclaimer: <em>&quot;Informational record-organisation tool only — not legal advice.&quot;</em></li>
+<li><strong>NFR1:</strong> Strict confidential case-file isolation; zero implicit transmission to external AI APIs.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>order-parser</code> → <code>timeline-builder</code> → <code>deadline-engine</code> → <code>evidence-vault</code> → <code>citation-search</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Use strictly public, open-access court judgments/statutes (with documented court source attribution) and synthetic mock case bundles for tests.</li>
+<li>Prohibit committing confidential client filings or sealed/sensitive personal records (e.g., family, minor, or victim identities).</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, PDF/OCR pipeline, SQLite FTS5 / retrieval index, strict citation verifier, monochrome timeline UI.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>Recall@K</code>, <code>MRR</code>, <code>Deadline extraction accuracy</code>, <code>Citation verification rate</code> (target: 100% resolvable citations; unverified references suppressed or flagged).</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Private-by-default encrypted vault option, strict access isolation between cases, zero external logging of legal text, PDF parser sandboxing, immutable provenance hashes for ingested orders.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>notebooks/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (public/synthetic mock case bundles only).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Synthetic case-bundle corpus + provenance-preserving order parser.</li>
+<li><strong>M2:</strong> Chronological timeline builder + human-verified deadline extractor.</li>
+<li><strong>M3:</strong> Citation-verified retrieval engine + evidence vault UI + critical-risk evaluation card.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Unit tests for order-date extraction &amp; timezone/calendar correctness, adversarial fabricated-citation rejection tests (0 fake citations allowed), cross-case access-isolation tests, <code>Recall@K</code>/<code>MRR</code> benchmarks.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, <strong>mandatory legal/CRITICAL-risk review</strong>, zero-hallucination citation gate verification, and Gate 0 closure.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

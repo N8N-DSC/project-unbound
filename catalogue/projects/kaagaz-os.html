@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAAGAZ OS — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Civic &amp; Document Intelligence · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#13 KAAGAZ OS <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Civic &amp; Document Intelligence</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> Human review required on mismatch flags. Never perform silent identity merging or automatic rejection.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Cross-document discrepancies across Indian IDs, marksheets, and certificates cause silent rejections across institutions.</td></tr>
+    <tr><th>Modules</th><td><code>layout-analyzer</code>, <code>ocr-engine</code>, <code>evidence-graph</code>, <code>mismatch-detector</code>, <code>readiness-ui</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · OCR/Layout ML · Graph Schema</td></tr>
+    <tr><th>Evaluation Metrics</th><td>OCR CER · Layout mAP · Cross-doc mismatch F1</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/kaagaz-os.md">Markdown Context</a> · <a href="../context/kaagaz-os.json">JSON Context</a> · SHA-256 <code>6f775981f663784f</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/kaagaz-os.md</code>)</h3>
+<article><h2>Specification: KAAGAZ OS (<code>kaagaz-os</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> Human review required on all mismatch flags. Never perform silent identity merging, store unencrypted government IDs publicly, or trigger automatic rejection.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>kaagaz-os</code> (Registry #13) | Category: Civic &amp; Document Intelligence | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Indian citizens juggle heterogeneous documents (marksheets, income/caste/domicile certificates, ID cards, affidavits) where subtle transliteration, date-format, or layout discrepancies silently cause institutional rejections.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Students, applicants, citizen-helpdesk volunteers, and downstream integration with <code>Bureaucracy Autopilot</code>.</li>
+<li>Use cases: OCR + layout analysis of user-supplied documents → build structured evidence graph → detect cross-document field mismatches (name spelling, DOB, validity dates) → produce readiness checklist with source bounding boxes.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Perform layout-aware OCR separating headers, key-value fields, tables, seals, and signatures with bounding-box provenance.</li>
+<li><strong>FR2:</strong> Model requirements and extracted fields as an explicit <strong>evidence graph</strong> linking every requirement to supporting document fields and confidence scores.</li>
+<li><strong>FR3:</strong> Detect cross-document mismatches (transliteration variants, <code>DD/MM/YYYY</code> vs <code>MM/DD/YYYY</code>, expired certificates, missing attestations) and flag them for <em>human review</em> — never silently auto-correcting or merging identities.</li>
+<li><strong>FR4:</strong> Maintain clean separation from <code>Bureaucracy Autopilot</code>: <code>KAAGAZ OS</code> is the reusable document-parsing, layout, and evidence-graph layer; <code>Bureaucracy Autopilot</code> handles application workflows, forms, and deadlines.</li>
+<li><strong>NFR1:</strong> Privacy-by-default &amp; local-first option — never upload Indian identity documents to third-party APIs implicitly.</li>
+<li><strong>NFR2:</strong> Support English + Devanagari/Indic script benchmarks transparently.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>layout-analyzer</code> → <code>ocr-engine</code> → <code>evidence-graph</code> → <code>mismatch-detector</code> → <code>readiness-ui</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li><strong>Zero real Aadhaar/PAN/passport/marksheet uploads in Git or test suites.</strong> Use synthetic generated Indian-style document fixtures with clearly watermarked fake numbers.</li>
+<li>Document data-minimisation and deletion workflows aligned with India&#39;s DPDP Act review.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, open-source OCR &amp; layout ML, JSON/Graph evidence schema, monochrome bounding-box review UI.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>OCR CER</code>, <code>Layout mAP</code>, <code>Cross-doc mismatch F1</code>, false-merge rate (target: 0 silent merges), per-script error breakdown.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Strict redaction helpers (mask ID numbers in logs/exports), isolated PDF/image parsing, explicit retention &amp; immediate deletion option, no third-party telemetry.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>notebooks/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (watermarked synthetic fixtures only).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Synthetic Indian document generator + evidence-graph JSON schema.</li>
+<li><strong>M2:</strong> Layout-aware OCR pipeline + date/name mismatch detector (human-in-the-loop).</li>
+<li><strong>M3:</strong> Document readiness UI + bounding-box provenance view + benchmark card.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>Unit tests for date ambiguity &amp; transliteration edge cases, zero-silent-merge tests, synthetic OCR CER benchmarks, log-redaction checks.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, DPDP/identity-document privacy review, and Gate 0 closure.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>

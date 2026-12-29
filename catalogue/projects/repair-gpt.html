@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RepairGPT — PROJECT: UNBOUND (N8N-DSC)</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <h1>PROJECT: UNBOUND</h1>
+  <p class="sub">Multimodal Diagnostics · Specification v1.0.0</p>
+  <nav aria-label="Catalogue navigation">
+    <a href="../index.html">Catalogue</a>
+    <a href="../roadmap.html">Roadmap</a>
+    <a href="../projects.json">projects.json</a>
+    <a href="../feed.json">feed.json</a>
+    <a href="https://project-unbound.project-unbound.workers.dev" rel="noopener">Contributor Portal</a>
+    <a href="https://github.com/N8N-DSC/project-unbound" rel="noopener">GitHub Repo</a>
+    <a href="https://n8n-dsc-netlify.app/" rel="noopener">N8N-DSC Site</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><p><a href="../index.html">&larr; Back to catalogue</a></p>
+<h2>#7 RepairGPT <span class="tag">HIGH</span></h2>
+<div class="meta">
+  <span class="tag muted">Multimodal Diagnostics</span>
+  <span class="tag muted">GOV: PROPOSED</span>
+  <span class="tag muted">DEV: PLANNING</span>
+  <span class="tag muted">REL: DRAFT</span>
+  <span class="tag muted">DEP: NOT_DEPLOYED</span>
+  <span class="tag muted">MAINT: PAUSED</span>
+  <span class="tag muted">SPEC v1.0.0</span>
+</div>
+<div class="notice"><strong>Safety Mandate (HIGH):</strong> No fabricated prices or certainty from insufficient evidence. Warn on electrical, gas, or structural hazards.</div>
+<table>
+  <tbody>
+    <tr><th>Problem</th><td>Everyday consumers struggle to interpret repair quotes, diagnose symptoms, or tell when replacement beats repair.</td></tr>
+    <tr><th>Modules</th><td><code>quote-parser</code>, <code>symptom-engine</code>, <code>repair-vs-replace</code>, <code>safety-filter</code>, <code>ui</code></td></tr>
+    <tr><th>Tech Stack</th><td>Python · OCR · Optional Multimodal AI</td></tr>
+    <tr><th>Evaluation Metrics</th><td>Quote extraction accuracy · Fault ranking Recall@K · Uncertainty calibration</td></tr>
+    <tr><th>Milestones</th><td>M1: Draft v1.0.0 specification (completed — awaiting governance review)<br>M2: Review &amp; approve spec before repository provisioning</td></tr>
+    <tr><th>Repository / Demo / Release</th><td>Not yet provisioned (gated on approval) · No demo yet · No release</td></tr>
+    <tr><th>Agent Context Exports</th><td><a href="../context/repair-gpt.md">Markdown Context</a> · <a href="../context/repair-gpt.json">JSON Context</a> · SHA-256 <code>6f9065294ae5f062</code></td></tr>
+  </tbody>
+</table>
+<h3>Specification Source (<code>specs/repair-gpt.md</code>)</h3>
+<article><h2>Specification: RepairGPT (<code>repair-gpt</code>)</h2>
+<p><strong>Version:</strong> <code>1.0.0</code> | <strong>Status:</strong> Draft Specification (<code>PROPOSED</code> — awaiting governance review) | <strong>Risk Class:</strong> <code>HIGH</code></p>
+<p><strong>Safety Mandate:</strong> No fabricated prices or certainty from insufficient evidence. Always warn clearly on electrical, gas, refrigerant, battery, or structural hazards.</p>
+<h3>1. Identity</h3>
+<ul>
+<li>Project ID: <code>repair-gpt</code> (Registry #7) | Category: Multimodal Diagnostics | Organisation: <code>N8N-DSC</code> / PROJECT: UNBOUND</li>
+</ul>
+<h3>2. Problem Statement</h3>
+<p>Consumers struggle to interpret technical repair quotations, distinguish plausible fault causes from guesswork, spot potentially unexplained line items, and decide whether repair makes economic sense over replacement.</p>
+<h3>3. Target Users &amp; Use Cases</h3>
+<ul>
+<li>Appliance, laptop, phone, and vehicle owners reviewing technician quotes or visible symptoms.</li>
+<li>Use cases: upload/paste quote + symptoms → extract itemized parts/labour → flag missing details/duplicates/unexplained fees → structured repair-vs-replace checklist with hazard warnings.</li>
+</ul>
+<h3>4. Functional &amp; Non-Functional Requirements</h3>
+<ul>
+<li><strong>FR1:</strong> Parse repair quotations into structured line items (<code>part</code>, <code>labour</code>, <code>tax</code>, <code>warranty</code>, <code>notes</code>) with source citations.</li>
+<li><strong>FR2:</strong> Rank plausible fault explanations with explicit uncertainty and <em>&quot;questions to ask a qualified technician&quot;</em>.</li>
+<li><strong>FR3:</strong> Trigger mandatory hazard banners for mains electricity, lithium-ion swelling, gas/LPG, pressure vessels, brakes, or structural components.</li>
+<li><strong>FR4:</strong> Repair-vs-replace calculator uses <strong>user-supplied</strong> or cited public prices — never fabricated market estimates.</li>
+<li><strong>NFR1:</strong> Core quote parser &amp; hazard classifier run deterministically without mandatory AI APIs.</li>
+</ul>
+<h3>5. Proposed Architecture &amp; Modules</h3>
+<p><code>quote-parser</code> → <code>symptom-engine</code> → <code>repair-vs-replace</code> → <code>safety-filter</code> → <code>ui</code></p>
+<h3>6. Data Requirements &amp; Governance</h3>
+<ul>
+<li>Synthetic quotes and open repair manuals/fault taxonomies with clear attribution and licensing.</li>
+</ul>
+<h3>7. Technology Stack</h3>
+<p>Python, OCR adapter, deterministic hazard rule engine, optional multimodal AI adapter, monochrome web UI.</p>
+<h3>8. AI/ML &amp; Evaluation Metrics</h3>
+<ul>
+<li>Metrics: <code>Quote extraction accuracy</code>, <code>Fault ranking Recall@K</code>, <code>Hazard recall</code> (target 100% on test suite), <code>Uncertainty calibration</code>.</li>
+</ul>
+<h3>9. Security &amp; Privacy</h3>
+<ul>
+<li>Strip metadata from uploaded photos, mask personal phone/address from quotes before optional AI calls, hard block unsafe DIY instructions.</li>
+</ul>
+<h3>10. Repository Structure</h3>
+<p>Standard UNBOUND template: <code>.github/</code>, <code>src/</code>, <code>tests/</code>, <code>configs/</code>, <code>docs/</code>, <code>scripts/</code>, <code>data/</code> (synthetic).</p>
+<h3>11. Development Roadmap &amp; Milestones</h3>
+<ul>
+<li><strong>M1:</strong> Quote schema + hazard rule engine (safety-first gate) + synthetic quote pack.</li>
+<li><strong>M2:</strong> Unexplained-charge &amp; duplicate detector + repair-vs-replace calculator.</li>
+<li><strong>M3:</strong> Evidence-linked review UI + optional multimodal diagnostic adapter.</li>
+</ul>
+<h3>12. Testing Requirements</h3>
+<p>100% pass rate on hazard-trigger regression set, fabricated-price guard tests, quote OCR accuracy benchmarks.</p>
+<h3>13. Activation Criteria &amp; Maintenance</h3>
+<p>Requires approved <code>v1.0</code> spec, named Project Lead + Backup Maintainer, and safety-filter verification sign-off.</p></article></main>
+<footer class="wrap">
+  Organisation: <strong>N8N-DSC</strong> · Tagline: <em>Build beyond the obvious.</em> · Contact: <code>n8ndatasciencecommunityevents@gmail.com</code><br>
+  Zero fabricated metrics. Generated strictly from canonical <code>registry/projects.json</code>. Portal &amp; catalogue remain separate from existing <code>n8n-dsc-netlify.app</code>.
+</footer>
+</body>
+</html>
