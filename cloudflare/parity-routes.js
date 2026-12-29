@@ -213,13 +213,28 @@ ${mods.map((m) => `- \`${m.slug}\` — ${m.name}`).join('\n') || '- None yet'}
       throw new HttpError(403, 'INVALID_OAUTH_STATE', 'OAuth state expired or user mismatch.');
     }
     const code = requireText(body.code, 'code', 1, 256);
+    const ghClientId = String(env.GITHUB_OAUTH_CLIENT_ID ?? '').trim();
+    const ghSecret = String(env.GITHUB_OAUTH_CLIENT_SECRET ?? '').trim();
+    const base = String(env.PUBLIC_BASE_URL ?? url.origin).trim().replace(/\/+$/, '');
     const tokRes = await fetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ client_id: env.GITHUB_OAUTH_CLIENT_ID, client_secret: env.GITHUB_OAUTH_CLIENT_SECRET, code }),
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'User-Agent': 'N8N-DSC-Project-Unbound/0.1',
+      },
+      body: JSON.stringify({
+        client_id: ghClientId,
+        client_secret: ghSecret,
+        code,
+        redirect_uri: `${base}/api/auth/github/callback`,
+      }),
     });
     const tokData = await tokRes.json().catch(() => ({}));
-    if (!tokRes.ok || !tokData.access_token) throw new HttpError(401, 'OAUTH_EXCHANGE_FAILED', 'Failed to exchange GitHub OAuth code.');
+    if (!tokRes.ok || !tokData.access_token) {
+      const ghErr = String(tokData?.error ?? `HTTP_${tokRes.status}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+      throw new HttpError(401, 'OAUTH_EXCHANGE_FAILED', `Failed to exchange GitHub OAuth code (${ghErr}).`);
+    }
     const ghRes = await fetch('https://api.github.com/user', {
       headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${tokData.access_token}`, 'User-Agent': 'N8N-DSC-Project-Unbound/0.1' },
     });
