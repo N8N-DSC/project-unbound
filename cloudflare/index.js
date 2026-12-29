@@ -23,6 +23,7 @@ import {
   runScheduledTaskD1,
   recordAuditD1,
 } from './db-d1.js';
+import { handleParityRoutes } from './parity-routes.js';
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -668,8 +669,23 @@ async function handleApi(request, env) {
 
     const prsMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/prs$/);
     if (method === 'GET' && prsMatch) {
-      const items = await d1All(db, 'SELECT * FROM pull_requests WHERE project_id = ? ORDER BY updated_at DESC LIMIT 100', [prsMatch[1]]);
-      return json({ items: items.map((p) => ({ ...p, reviews: [] })), overlaps: [] });
+      const rows = await d1All(db, 'SELECT * FROM pull_requests WHERE project_id = ? ORDER BY updated_at DESC LIMIT 100', [prsMatch[1]]);
+      const items = await Promise.all(rows.map(async (p) => ({
+        ...p,
+        changed_files: JSON.parse(p.changed_files_json || '[]'),
+        reviews: await d1All(db, 'SELECT id, reviewer_id, verdict, summary, commit_sha, created_at FROM pull_request_reviews WHERE pull_request_id = ? ORDER BY created_at DESC', [p.id]),
+      })));
+      const overlaps = [];
+      for (let i = 0; i < items.length; i += 1) {
+        if (['MERGED', 'CLOSED', 'SUPERSEDED'].includes(items[i].state)) continue;
+        const setA = new Set(items[i].changed_files);
+        for (let j = i + 1; j < items.length; j += 1) {
+          if (['MERGED', 'CLOSED', 'SUPERSEDED'].includes(items[j].state)) continue;
+          const shared = items[j].changed_files.filter((f) => setA.has(f));
+          if (shared.length) overlaps.push({ prA: items[i].id, prB: items[j].id, sharedFiles: shared });
+        }
+      }
+      return json({ items, overlaps });
     }
 
     // Signed GitHub Webhooks
@@ -761,6 +777,14 @@ async function handleApi(request, env) {
       await requireRole(db, user.id, 'org', null, 'ORG_ADMIN');
       return json(await runMaintenanceCron(env));
     }
+
+    const parityRes = await handleParityRoutes({
+      request, env, url, pathname, method, db, secret,
+      HttpError, json, readJson, requireText, requireSafeUrl,
+      requireAuth, hasRole, requireRole, requireActiveMember,
+      getProposalWithVotesD1, sendBrevoEmail, runMaintenanceCron,
+    });
+    if (parityRes) return parityRes;
 
     return json({ error: 'NOT_FOUND', message: `Route ${method} ${pathname} not found.` }, 404);
   } catch (err) {
