@@ -562,7 +562,8 @@ async function renderDashboardPage() {
   document.getElementById('gh-link-btn')?.addEventListener('click', (e) => withBusy(e.target, '...', async () => {
     try {
       const start = await api('/api/auth/github/start');
-      window.open(start.authorizeUrl, '_blank', 'noopener,noreferrer');
+      // Stay in the same tab so sessionStorage.unbound_token survives the OAuth callback round-trip.
+      window.location.assign(start.authorizeUrl);
     } catch (err) { showStatus(err.message, true); }
   }));
   document.getElementById('logout-btn').onclick = async () => {
@@ -1115,7 +1116,7 @@ document.getElementById('auth-github-btn').onclick = async () => {
   const errEl = document.getElementById('auth-error');
   if (!state.ghOAuthConfigured) { errEl.textContent = 'GitHub OAuth is optional and not enabled here yet — sign in with Email Link.'; return; }
   if (!state.token) { errEl.textContent = 'Sign in with Email first, then link GitHub inside My Dashboard.'; return; }
-  try { const start = await api('/api/auth/github/start'); window.open(start.authorizeUrl, '_blank', 'noopener,noreferrer'); } catch (err) { errEl.textContent = err.message; }
+  try { const start = await api('/api/auth/github/start'); window.location.assign(start.authorizeUrl); } catch (err) { errEl.textContent = err.message; }
 };
 
 document.getElementById('auth-form').addEventListener('submit', async (e) => {
