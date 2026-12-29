@@ -1,8 +1,21 @@
 # ADR-0002 (PROPOSED): Independent Always-On Hosting — Cloudflare Workers + D1 + Cron Triggers
 
-**Status:** `PROPOSED — PRE-MIGRATION VERIFICATION IN PROGRESS` (does **not** supersede ADR-0001 until every gate below passes!)
-**Current Live Staging:** `https://mj.tail6ae32a.ts.net` (untouched until verified cutover)
+**Status:** `LIVE VERIFIED (PARALLEL DEPLOY) — READY FOR CUTOVER` (does **not** shut down `mj.tail6ae32a.ts.net` until cutover approved!)
+**New Independent Cloud URL:** `https://project-unbound.flux-mj.workers.dev` (D1 `project-unbound-db` in `APAC/SIN`, ID `f1cd2784-2a18-47df-895b-2c4fd6872df9`)
+**Current Staging (untouched until cutover):** `https://mj.tail6ae32a.ts.net`
 **Goal:** Zero personal-PC dependency, ₹0/month, no credit card, no idle sleep, durable storage, independent encrypted backups, controlled quota shedding, uploads disabled.
+
+### Live Verification Evidence (Executed 2026-12-29 against `project-unbound.flux-mj.workers.dev`)
+- **Health & Assets:** `GET /api/health` → `200` (`runtime: "cloudflare-workers-d1"`, `projects: 17`, `uploadsEnabled: false`); `/` & `/verify-email?token=abc` → `200` with CSP & `nosniff`.
+- **D1 Schema & Data:** `47` tables, `17` projects, `88` modules, `1` verified GitHub webhook (`0.59 MB` / `500 MB` limit = `0.1%`).
+- **Real `workerd` PBKDF2-SHA-256 (`100,000` iter):** `POST /api/auth/register` → `201`, `POST /api/auth/login` → `200` (no `NotSupportedError`, no CPU limit kill). *(Note: `performance.now()` is frozen at `0` in `workerd` to prevent Spectre timing attacks.)*
+- **Auth & Token Revocation:** `join` → `201`, `logout` → `200`, `/api/me` post-logout → `401`.
+- **Uploads Gate:** `401` unauthenticated, `503 UPLOADS_DISABLED` authenticated.
+- **Webhook Guard:** forged signature → `401`; `reset-password` omits `devToken`.
+- **D1 Atomic Concurrency:** 5 simultaneous `POST /api/issues/:id/claim` requests → **`[201, 409, 409, 409, 409]`** (`1` winner, `4` conflicts).
+- **Append-only Audit Trigger:** remote D1 blocked `DELETE FROM audit_events` (`SQLITE_CONSTRAINT_TRIGGER`).
+- **Independent Encrypted Backup & Restore:** `wrangler d1 export --remote` → `AES-256-GCM` encrypt (`65,492` B) → decrypt → fresh SQLite load → `PRAGMA integrity_check = ok`, `projects: 17`, `modules: 88`, `webhooks: 1`.
+- **Account note:** Wrangler is currently authenticated on a personal Cloudflare email; transfer/redeploy to a dedicated N8N-DSC Cloudflare account when convenient (fully reproducible).
 
 ---
 
