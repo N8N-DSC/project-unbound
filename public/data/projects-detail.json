@@ -1,0 +1,3051 @@
+{
+  "schemaVersion": "1.0.0",
+  "organisation": "N8N-DSC",
+  "initiative": "PROJECT: UNBOUND",
+  "registryVersion": "1.0.0",
+  "registrySha256": "73fe70fadd95ee692e07485f1d310326f1c6d5e6b34cf1f021a631580ec5ee85",
+  "generatedAt": "2026-12-29T14:43:54Z",
+  "total": 17,
+  "projects": [
+    {
+      "id": "fine-print-assassin",
+      "number": 1,
+      "name": "Fine Print Assassin",
+      "slug": "fine-print-assassin",
+      "tagline": "Read between the lines. Before they cost you.",
+      "shortDescription": "Consumer protection intelligence for bank statements, invoices, insurance documents, and subscriptions. Extracts clauses and charges, detects hidden fees and unexpected price changes, and identifies recurring charges.",
+      "problem": "Consumers routinely miss hidden fees, silent subscription renewals, and buried adverse clauses inside lengthy financial statements and invoices.",
+      "problemStatement": "Consumers miss hidden fees, recurring auto-renewals, and price-jump clauses buried inside bank statements, invoices, insurance notes, and subscription PDFs. Vision: an open, local-first/zero-cost tool that extracts structured charges and clauses with exact page/line evidence so humans can inspect anomalies rapidly.",
+      "whyItMatters": "Without structured tooling, consumers routinely miss hidden fees, silent subscription renewals, and buried adverse clauses inside lengthy financial statements and invoices. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Consumer protection intelligence for bank statements, invoices, insurance documents, and subscriptions. Extracts clauses and charges, detects hidden fees and unexpected price changes, and identifies recurring charges. Planned pipeline: ocr-pipeline → clause-parser → anomaly-detector → api → dashboard → evaluation → documentation.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Field accuracy against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Extraction precision against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Extraction recall against a documented baseline before release.",
+        "Measurable target (not yet achieved): track False-positive rate against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Students, households, and consumer-rights volunteers auditing personal monthly statements or vendor invoices.",
+        "Journey: upload/select statement → validate file type & size → parse line items & recurring cadence → flag unexplained deltas/clauses with page citations → human review & export summary."
+      ],
+      "category": "Document & Consumer Intelligence",
+      "techStack": [
+        "Python",
+        "SQLite/D1",
+        "OCR",
+        "TypeScript/HTML",
+        "Optional AI Adapter"
+      ],
+      "modules": [
+        "ocr-pipeline",
+        "clause-parser",
+        "anomaly-detector",
+        "api",
+        "dashboard",
+        "evaluation",
+        "documentation"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Parse CSV statements and text/OCR PDF invoices into normalized transactions (date, merchant, amount, currency, source_page, raw_line).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Detect recurring charges, duplicate billings, unexpected price increases, and fee-like keywords using deterministic rules first (AI strictly optional).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Attach exact source snippet + page/line citation to every finding.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Label every finding NEEDS_REVIEW (never FRAUD or ILLEGAL).",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "- ocr-pipeline (text extraction + OCR fallback adapter) - clause-parser (regex/schema clause & line-item extraction) - anomaly-detector (deterministic recurring/duplicate/delta rules) - api (upload guard + job runner) - dashboard (monochrome review UI with evidence drawer) - evaluation (precision/recall/FPR benchmark harness on synthetic fixtures) - documentation (user guide, safety notice, dataset card)",
+        "pipeline": [
+          "ocr-pipeline",
+          "clause-parser",
+          "anomaly-detector",
+          "api",
+          "dashboard",
+          "evaluation",
+          "documentation"
+        ],
+        "repoStructure": ".github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "ocr-pipeline",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "clause-parser",
+            "responsibility": "Process stage 2 within proposed Fine Print Assassin pipeline"
+          },
+          {
+            "step": 3,
+            "component": "anomaly-detector",
+            "responsibility": "Process stage 3 within proposed Fine Print Assassin pipeline"
+          },
+          {
+            "step": 4,
+            "component": "api",
+            "responsibility": "Process stage 4 within proposed Fine Print Assassin pipeline"
+          },
+          {
+            "step": 5,
+            "component": "dashboard",
+            "responsibility": "Process stage 5 within proposed Fine Print Assassin pipeline"
+          },
+          {
+            "step": 6,
+            "component": "evaluation",
+            "responsibility": "Process stage 6 within proposed Fine Print Assassin pipeline"
+          },
+          {
+            "step": 7,
+            "component": "documentation",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Parse CSV statements and text/OCR PDF invoices into normalized transactions (date, merchant, amount, currency, source_page, raw_line).",
+          "FR2: Detect recurring charges, duplicate billings, unexpected price increases, and fee-like keywords using deterministic rules first (AI strictly optional).",
+          "FR3: Attach exact source snippet + page/line citation to every finding.",
+          "FR4: Label every finding NEEDS_REVIEW (never FRAUD or ILLEGAL)."
+        ],
+        "nonFunctional": [
+          "NFR1: Privacy-by-default — process locally or in isolated private storage; never expose uploaded financial documents publicly.",
+          "NFR2: Zero paid API fallback; core parser + anomaly detector run offline."
+        ],
+        "scope": "- In scope: Synthetic/user-owned CSV & PDF parsing, recurring detection, fee/price-delta flags, evidence citations. - Out of scope: Automated legal filings, bank-account credential scraping, credit-score adjudication, fraud accusations."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Field extraction accuracy, anomaly Precision, Recall, False-Positive Rate on documented synthetic benchmark. - 100% of flagged findings include a verifiable source_page + raw_line citation and NEEDS_REVIEW label.",
+        "metrics": [
+          "Field accuracy",
+          "Extraction precision",
+          "Extraction recall",
+          "False-positive rate"
+        ]
+      },
+      "dataGovernance": "- Test fixtures MUST be synthetic — never commit real bank statements. - Enforce file size limits, MIME/magic-byte check, private storage, explicit deletion. - Redact account numbers before any optional AI explanation request.",
+      "securityPrivacy": "- Test fixtures MUST be synthetic — never commit real bank statements. - Enforce file size limits, MIME/magic-byte check, private storage, explicit deletion. - Redact account numbers before any optional AI explanation request.",
+      "testingRequirements": "Automated unit, regression, and domain evaluation checks for: Field accuracy, Extraction precision, Extraction recall, False-positive rate.",
+      "activationCriteria": "Requires approved v1.0.0 spec, named Project Lead + Backup Maintainer, and Gate 0 closure.",
+      "stackDetails": "Python, SQLite/D1, OCR, TypeScript/HTML, Optional AI Adapter",
+      "riskClass": "HIGH",
+      "safetyNotice": "Distinguish detected anomalies from verified wrongdoing. Never fabricate financial allegations.",
+      "evaluationMetrics": [
+        "Field accuracy",
+        "Extraction precision",
+        "Extraction recall",
+        "False-positive rate"
+      ],
+      "milestones": [
+        {
+          "id": "fine-print-assassin-m1",
+          "title": "M1: Synthetic fixture & parser schema",
+          "status": "Planned",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "fine-print-assassin-m2",
+          "title": "M2: Recurring & fee-delta detector",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "fine-print-assassin-m3",
+          "title": "M3: Evidence-linked report UI",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "UNDER_REVIEW",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "PILOT_READY"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/fine-print-assassin.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/fine-print-assassin.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "f39d556b5f5a3414f80e13c5fbf40779b123e5f9958abba3f6b8d20b7e5cca86",
+      "intelligence": {
+        "specSectionsPresent": 9,
+        "specStatus": "Under Review",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (9 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T08:18:00Z"
+    },
+    {
+      "id": "reality-check",
+      "number": 2,
+      "name": "RealityCheck",
+      "slug": "reality-check",
+      "tagline": "Spot visible deterioration early. Track change over time.",
+      "shortDescription": "Computer vision for physical deterioration. Detects wall cracks, leaks, visible infrastructure issues, and appliance/vehicle/equipment wear, comparing repeated images to track deterioration over time.",
+      "problem": "Minor physical damage often escalates unnoticed because users lack repeatable visual comparison tools over time.",
+      "problemStatement": "Minor physical damage (wall cracks, damp leaks, rust, appliance/vehicle wear) often escalates into costly or hazardous failures because individuals lack repeatable visual comparison tools to track visible deterioration over time.",
+      "whyItMatters": "Without structured tooling, minor physical damage often escalates unnoticed because users lack repeatable visual comparison tools over time. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Computer vision for physical deterioration. Detects wall cracks, leaks, visible infrastructure issues, and appliance/vehicle/equipment wear, comparing repeated images to track deterioration over time. Planned pipeline: image-alignment → damage-detector → temporal-diff → api → frontend → evaluation.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track mAP against a documented baseline before release.",
+        "Measurable target (not yet achieved): track IoU against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Change-detection F1 against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Renters, homeowners, campus facility volunteers, and vehicle/appliance owners documenting visible wear.",
+        "Use cases: baseline photo capture → follow-up capture alignment → crack/leak/wear highlight overlay → timeline diff report for qualified inspector handoff."
+      ],
+      "category": "Computer Vision",
+      "techStack": [
+        "Python",
+        "OpenCV/PyTorch",
+        "REST API"
+      ],
+      "modules": [
+        "image-alignment",
+        "damage-detector",
+        "temporal-diff",
+        "api",
+        "frontend",
+        "evaluation"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Align repeated images of the same surface via feature matching / homography before computing change diffs.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Detect and localize candidate visible defects (cracks, stains/leaks, surface spalling, corrosion) with bounding boxes/masks and confidence scores.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Generate side-by-side temporal change reports noting lighting/angle mismatch warnings.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Attach mandatory disclaimer: *\"Candidate visual indicator only — not a structural/safety certification.\"*",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "image-alignment → damage-detector → temporal-diff → api → frontend → evaluation",
+        "pipeline": [
+          "image-alignment",
+          "damage-detector",
+          "temporal-diff",
+          "api",
+          "frontend",
+          "evaluation"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (synthetic/metadata only).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "image-alignment",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "damage-detector",
+            "responsibility": "Process stage 2 within proposed RealityCheck pipeline"
+          },
+          {
+            "step": 3,
+            "component": "temporal-diff",
+            "responsibility": "Process stage 3 within proposed RealityCheck pipeline"
+          },
+          {
+            "step": 4,
+            "component": "api",
+            "responsibility": "Process stage 4 within proposed RealityCheck pipeline"
+          },
+          {
+            "step": 5,
+            "component": "frontend",
+            "responsibility": "Process stage 5 within proposed RealityCheck pipeline"
+          },
+          {
+            "step": 6,
+            "component": "evaluation",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Align repeated images of the same surface via feature matching / homography before computing change diffs.",
+          "FR2: Detect and localize candidate visible defects (cracks, stains/leaks, surface spalling, corrosion) with bounding boxes/masks and confidence scores.",
+          "FR3: Generate side-by-side temporal change reports noting lighting/angle mismatch warnings.",
+          "FR4: Attach mandatory disclaimer: *\"Candidate visual indicator only — not a structural/safety certification.\"*"
+        ],
+        "nonFunctional": [
+          "NFR1: Privacy-by-default — strip GPS/EXIF metadata before storage or export.",
+          "NFR2: Deterministic preprocessing works offline; optional cloud inference never mandatory."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: mAP, IoU, Change-detection F1, lighting-invariance false-positive rate. - Require explicit confidence intervals and failure-mode documentation (shadows, glare, wet surfaces).",
+        "metrics": [
+          "mAP",
+          "IoU",
+          "Change-detection F1"
+        ]
+      },
+      "dataGovernance": "- Use only public, licensed, or explicitly consented datasets (e.g., open crack datasets with documented attribution). - Never publish photos containing identifiable people, license plates, or private residence addresses.",
+      "securityPrivacy": "- Validate image magic bytes, strip JPEG EXIF/XMP/GPS & PNG metadata, enforce upload size limits, isolate processing.",
+      "testingRequirements": "Unit tests for alignment & EXIF stripping, regression suite on lighting-shifted pairs, threshold validation for mAP/IoU.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, dataset provenance review, and Gate 0 closure. Maintenance tracks model drift and false-positive reports.",
+      "stackDetails": "Python, OpenCV / PyTorch (open-weight models), REST API, monochrome web comparison viewer.",
+      "riskClass": "HIGH",
+      "safetyNotice": "No safety certification or replacement of qualified structural, mechanical, or electrical inspection.",
+      "evaluationMetrics": [
+        "mAP",
+        "IoU",
+        "Change-detection F1"
+      ],
+      "milestones": [
+        {
+          "id": "reality-check-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "reality-check-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/reality-check.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/reality-check.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "5254b6c545a9f93ac2f8b40846eacfd4709a72826bf1cf1682caf3db9442d526",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "bureaucracy-autopilot",
+      "number": 3,
+      "name": "Bureaucracy Autopilot",
+      "slug": "bureaucracy-autopilot",
+      "tagline": "Clear checklists and mismatch checks for Indian forms.",
+      "shortDescription": "Indian application assistance for scholarships, admissions, certificates, and government forms. Extracts requirements, generates document checklists, detects mismatches, and tracks deadlines.",
+      "problem": "Applicants lose scholarships and approvals due to confusing multi-page eligibility rules, document mismatches, and missed deadlines.",
+      "problemStatement": "Students and citizens lose scholarships, admissions, and certificates due to dense multi-page eligibility notices, subtle document format/name mismatches, and missed deadlines.",
+      "whyItMatters": "Without structured tooling, applicants lose scholarships and approvals due to confusing multi-page eligibility rules, document mismatches, and missed deadlines. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Indian application assistance for scholarships, admissions, certificates, and government forms. Extracts requirements, generates document checklists, detects mismatches, and tracks deadlines. Planned pipeline: requirement-extractor → checklist-engine → mismatch-checker → deadline-tracker → documentation.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Field accuracy against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Mismatch recall against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Checklist completeness against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Students applying for scholarships/admissions and citizens compiling Indian government/institutional forms.",
+        "Use cases: parse official notice PDF → extract eligibility & document checklist → check user-provided metadata for mismatches → track verified deadline reminders."
+      ],
+      "category": "Civic & Document Intelligence",
+      "techStack": [
+        "Python",
+        "JSON Schemas",
+        "OCR",
+        "Web UI"
+      ],
+      "modules": [
+        "requirement-extractor",
+        "checklist-engine",
+        "mismatch-checker",
+        "deadline-tracker",
+        "documentation"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Extract structured requirements (eligibility, required_docs, format_limits, deadline_utc, official_source_url) from official notices.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Generate interactive readiness checklists distinguishing mandatory vs. optional documents.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Detect deterministic mismatches (date-of-birth, spelling variants, expired certificates, file-size/DPI limits).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Require explicit source citation and freshness date on every extracted rule (forms change frequently).",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "requirement-extractor → checklist-engine → mismatch-checker → deadline-tracker → documentation",
+        "pipeline": [
+          "requirement-extractor",
+          "checklist-engine",
+          "mismatch-checker",
+          "deadline-tracker",
+          "documentation"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, configs/, docs/, scripts/, data/ (synthetic fixtures only).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "requirement-extractor",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "checklist-engine",
+            "responsibility": "Process stage 2 within proposed Bureaucracy Autopilot pipeline"
+          },
+          {
+            "step": 3,
+            "component": "mismatch-checker",
+            "responsibility": "Process stage 3 within proposed Bureaucracy Autopilot pipeline"
+          },
+          {
+            "step": 4,
+            "component": "deadline-tracker",
+            "responsibility": "Process stage 4 within proposed Bureaucracy Autopilot pipeline"
+          },
+          {
+            "step": 5,
+            "component": "documentation",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Extract structured requirements (eligibility, required_docs, format_limits, deadline_utc, official_source_url) from official notices.",
+          "FR2: Generate interactive readiness checklists distinguishing mandatory vs. optional documents.",
+          "FR3: Detect deterministic mismatches (date-of-birth, spelling variants, expired certificates, file-size/DPI limits).",
+          "FR4: Require explicit source citation and freshness date on every extracted rule (forms change frequently)."
+        ],
+        "nonFunctional": [
+          "NFR1: Local-first handling for identity documents; never upload Aadhaar/PAN/certificates to unapproved third-party APIs.",
+          "NFR2: Zero paid API requirement for deterministic rules and checklist engine."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: Field accuracy, Mismatch recall, Checklist completeness, stale-notice detection rate. - Optional AI assists summarisation only; eligibility decisions remain deterministic and human-verified.",
+        "metrics": [
+          "Field accuracy",
+          "Mismatch recall",
+          "Checklist completeness"
+        ]
+      },
+      "dataGovernance": "- Store only public official notice PDFs/URLs with retrieval timestamps. - Test fixtures MUST be synthetic — never commit real ID cards, marksheets, or income certificates.",
+      "securityPrivacy": "- Strict PII redaction before optional AI calls, UTC deadline normalization with explicit IST display, local-first storage.",
+      "testingRequirements": "Unit tests for date/name mismatch rules, timezone/IST deadline boundary tests, schema contract validation, extraction accuracy benchmarks.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, DPDP PII-handling sign-off, and regular official-source freshness checks.",
+      "stackDetails": "Python, JSON Schemas, OCR adapter, monochrome web checklist UI, SQLite/D1 for non-PII rule metadata.",
+      "riskClass": "HIGH",
+      "safetyNotice": "Human-reviewed submissions only. No claims of guaranteed official approval.",
+      "evaluationMetrics": [
+        "Field accuracy",
+        "Mismatch recall",
+        "Checklist completeness"
+      ],
+      "milestones": [
+        {
+          "id": "bureaucracy-autopilot-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "bureaucracy-autopilot-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/bureaucracy-autopilot.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/bureaucracy-autopilot.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "87958af66d7ed46beb6a5b518d461974d9304fcb1ab38a0925091243ce719749",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "dead-stock",
+      "number": 4,
+      "name": "DeadStock",
+      "slug": "dead-stock",
+      "tagline": "Cut expired waste and prevent avoidable stockouts.",
+      "shortDescription": "Retail inventory intelligence covering product recognition, inventory analysis, expiry monitoring, slow-moving stock detection, stockout prediction, and demand forecasting.",
+      "problem": "Small retailers suffer simultaneous losses from expired dead stock and avoidable stockouts of fast-moving items.",
+      "problemStatement": "Small and mid-sized retailers suffer simultaneous losses from expired or slow-moving dead stock tying up working capital and avoidable stockouts of fast-moving essentials.",
+      "whyItMatters": "Without structured tooling, small retailers suffer simultaneous losses from expired dead stock and avoidable stockouts of fast-moving items. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Retail inventory intelligence covering product recognition, inventory analysis, expiry monitoring, slow-moving stock detection, stockout prediction, and demand forecasting. Planned pipeline: data-ingestion → expiry-ocr → forecasting → dashboard → evaluation.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track MAE against a documented baseline before release.",
+        "Measurable target (not yet achieved): track RMSE against a documented baseline before release.",
+        "Measurable target (not yet achieved): track MAPE against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Backtesting leakage checks against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Campus canteens, pharmacies (decision-support only), kirana/retail shops, and lab inventory managers.",
+        "Use cases: import sales/stock CSV → scan batch expiry labels → flag slow-moving SKUs & upcoming expiry windows → forecast stockout dates & reorder ranges."
+      ],
+      "category": "Forecasting & Retail ML",
+      "techStack": [
+        "Python",
+        "Time-Series ML",
+        "SQLite/D1"
+      ],
+      "modules": [
+        "data-ingestion",
+        "expiry-ocr",
+        "forecasting",
+        "dashboard",
+        "evaluation"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Ingest normalized SKU, batch, quantity, unit cost, sales history, and expiry date records (CSV/API).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Optional OCR extraction of printed manufacturing/expiry dates with mandatory confidence & human confirmation prompt.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Compute turnover velocity, days-of-cover, dead-stock risk score, and probabilistic demand forecasts with prediction intervals.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Flag stockouts and expiry alerts with transparent formulas (never black-box discard orders).",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "data-ingestion → expiry-ocr → forecasting → dashboard → evaluation",
+        "pipeline": [
+          "data-ingestion",
+          "expiry-ocr",
+          "forecasting",
+          "dashboard",
+          "evaluation"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (synthetic).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "data-ingestion",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "expiry-ocr",
+            "responsibility": "Process stage 2 within proposed DeadStock pipeline"
+          },
+          {
+            "step": 3,
+            "component": "forecasting",
+            "responsibility": "Process stage 3 within proposed DeadStock pipeline"
+          },
+          {
+            "step": 4,
+            "component": "dashboard",
+            "responsibility": "Process stage 4 within proposed DeadStock pipeline"
+          },
+          {
+            "step": 5,
+            "component": "evaluation",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Ingest normalized SKU, batch, quantity, unit cost, sales history, and expiry date records (CSV/API).",
+          "FR2: Optional OCR extraction of printed manufacturing/expiry dates with mandatory confidence & human confirmation prompt.",
+          "FR3: Compute turnover velocity, days-of-cover, dead-stock risk score, and probabilistic demand forecasts with prediction intervals.",
+          "FR4: Flag stockouts and expiry alerts with transparent formulas (never black-box discard orders)."
+        ],
+        "nonFunctional": [
+          "NFR1: Strict train/validation temporal splits to prevent time-series data leakage.",
+          "NFR2: Runs cleanly offline/low-cost with deterministic statistical baselines before ML models."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: MAE, RMSE, MAPE (zero-demand safe variant), expiry OCR character accuracy, backtesting leakage checks. - Must beat seasonal-naive baseline before promoting any ML forecaster.",
+        "metrics": [
+          "MAE",
+          "RMSE",
+          "MAPE",
+          "Backtesting leakage checks"
+        ]
+      },
+      "dataGovernance": "- Use synthetic or openly licensed retail demand datasets (or explicitly authorised anonymized merchant logs). - Never expose proprietary supplier pricing publicly.",
+      "securityPrivacy": "- Upload CSV formula-injection neutralization, tenant isolation, audit trail on manual inventory adjustments.",
+      "testingRequirements": "Temporal leakage unit tests, zero/intermittent demand edge cases, CSV sanitization tests, expiry date parsing across Indian/ISO formats (DD/MM/YY, MM/YYYY).",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, and documented baseline forecast benchmarks.",
+      "stackDetails": "Python, statistical/time-series ML (pandas, statsmodels/scikit-learn), OCR adapter, SQLite/D1, web dashboard.",
+      "riskClass": "MEDIUM",
+      "safetyNotice": "Store-operator verification required before disposing of or discounting flagged stock.",
+      "evaluationMetrics": [
+        "MAE",
+        "RMSE",
+        "MAPE",
+        "Backtesting leakage checks"
+      ],
+      "milestones": [
+        {
+          "id": "dead-stock-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "dead-stock-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/dead-stock.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/dead-stock.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "465e3cbc0d73cec3a1b3914e415c62a6f44f498269aa65a36a3bda25c6a61d07",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "invisible-queue",
+      "number": 5,
+      "name": "Invisible Queue",
+      "slug": "invisible-queue",
+      "tagline": "Honest wait-time forecasts with uncertainty bounds.",
+      "shortDescription": "Waiting-time intelligence for hospitals, labs, banks, and government offices with historical and live reporting, ML forecasts, and explicit confidence and uncertainty bounds.",
+      "problem": "Citizens waste hours in unpredictable queues without reliable waiting-time estimates or uncertainty reporting.",
+      "problemStatement": "Citizens and students lose hours waiting at hospitals, diagnostic labs, banks, and government offices because no trustworthy historical/live waiting-time estimates with honest uncertainty exist.",
+      "whyItMatters": "Without structured tooling, citizens waste hours in unpredictable queues without reliable waiting-time estimates or uncertainty reporting. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Waiting-time intelligence for hospitals, labs, banks, and government offices with historical and live reporting, ML forecasts, and explicit confidence and uncertainty bounds. Planned pipeline: crowd-reporting → queue-forecaster → uncertainty-engine → frontend → evaluation.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track MAE against a documented baseline before release.",
+        "Measurable target (not yet achieved): track RMSE against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Interval coverage against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Patients (non-emergency), bank customers, citizens visiting civic offices, and students visiting campus counters.",
+        "Use cases: anonymous timestamped wait-time check-in → outlier filtering → historical + live rolling forecast → interval display (20–45 min, updated 8 min ago)."
+      ],
+      "category": "Forecasting & Civic Systems",
+      "techStack": [
+        "Python",
+        "Workers/D1",
+        "Time-Series Forecasting"
+      ],
+      "modules": [
+        "crowd-reporting",
+        "queue-forecaster",
+        "uncertainty-engine",
+        "frontend",
+        "evaluation"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Accept privacy-minimised wait-time reports (location_id, service_type, minutes, reported_at_utc).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Detect spam, stale data, and adversarial outlier flooding without storing invasive user tracking.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Output point forecasts plus calibrated prediction intervals and explicit sample-recency badges.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Gracefully display INSUFFICIENT_DATA rather than inventing estimates.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "crowd-reporting → queue-forecaster → uncertainty-engine → frontend → evaluation",
+        "pipeline": [
+          "crowd-reporting",
+          "queue-forecaster",
+          "uncertainty-engine",
+          "frontend",
+          "evaluation"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/.",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "crowd-reporting",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "queue-forecaster",
+            "responsibility": "Process stage 2 within proposed Invisible Queue pipeline"
+          },
+          {
+            "step": 3,
+            "component": "uncertainty-engine",
+            "responsibility": "Process stage 3 within proposed Invisible Queue pipeline"
+          },
+          {
+            "step": 4,
+            "component": "frontend",
+            "responsibility": "Process stage 4 within proposed Invisible Queue pipeline"
+          },
+          {
+            "step": 5,
+            "component": "evaluation",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Accept privacy-minimised wait-time reports (location_id, service_type, minutes, reported_at_utc).",
+          "FR2: Detect spam, stale data, and adversarial outlier flooding without storing invasive user tracking.",
+          "FR3: Output point forecasts plus calibrated prediction intervals and explicit sample-recency badges.",
+          "FR4: Gracefully display INSUFFICIENT_DATA rather than inventing estimates."
+        ],
+        "nonFunctional": [
+          "NFR1: Low-bandwidth friendly UI; works cleanly with zero personal identity required to read forecasts."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: MAE, RMSE, prediction interval coverage probability (PICP), calibration error across peak/off-peak hours, staleness decay checks.",
+        "metrics": [
+          "MAE",
+          "RMSE",
+          "Interval coverage"
+        ]
+      },
+      "dataGovernance": "- Store aggregated/anonymised wait observations only; avoid storing raw GPS traces or individual visit histories. - Synthetic simulator data used for initial benchmarking (never misrepresented as live civic data).",
+      "securityPrivacy": "- Rate limiting & anti-gaming outlier damping on crowd reports, strict no-PII location observations, honest uncertainty disclaimers.",
+      "testingRequirements": "Burst/spam injection tests, stale-data decay tests, peak-hour vs. holiday shift regression, interval coverage validation.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, and verified calibration baselines.",
+      "stackDetails": "Python, time-series quantile forecasting, Workers/D1-compatible SQL, lightweight monochrome web UI.",
+      "riskClass": "MEDIUM",
+      "safetyNotice": "Display sample recency and uncertainty bands. Never use for emergency medical triage.",
+      "evaluationMetrics": [
+        "MAE",
+        "RMSE",
+        "Interval coverage"
+      ],
+      "milestones": [
+        {
+          "id": "invisible-queue-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "invisible-queue-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/invisible-queue.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/invisible-queue.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "5e1219b7cb0690889798fa7eb55d81cc30970b5d7c67e1497ba1546bf7b0749b",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "ghostwriter-for-reality",
+      "number": 6,
+      "name": "GhostWriter for Reality",
+      "slug": "ghostwriter-for-reality",
+      "tagline": "Turn scattered promises into an accountable ledger.",
+      "shortDescription": "Commitment intelligence that extracts promises from emails, screenshots, and voice notes into a commitment ledger, tracks promised actions, schedules reminders, and drafts follow-ups.",
+      "problem": "Important verbal, screenshot, and email commitments fall through the cracks without structured owner and deadline tracking.",
+      "problemStatement": "Verbal promises, chat screenshots, and emails containing deadlines and deliverables routinely fall through the cracks because people lack a structured, evidence-linked commitment ledger.",
+      "whyItMatters": "Without structured tooling, important verbal, screenshot, and email commitments fall through the cracks without structured owner and deadline tracking. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Commitment intelligence that extracts promises from emails, screenshots, and voice notes into a commitment ledger, tracks promised actions, schedules reminders, and drafts follow-ups. Planned pipeline: ingestion-parsers → commitment-extractor → ledger → reminder-scheduler → drafting.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Entity F1 against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Commitment Precision/Recall against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Due-date accuracy against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Students, project teams, freelancers, and community coordinators tracking who promised what and by when.",
+        "Use cases: paste/import email, screenshot (OCR), or voice transcript → extract candidate commitments (actor, action, due_date, evidence_snippet) → human confirm → reminder + polite follow-up draft."
+      ],
+      "category": "Productivity & NLP",
+      "techStack": [
+        "Python/Node",
+        "OCR/ASR Adapters",
+        "SQLite"
+      ],
+      "modules": [
+        "ingestion-parsers",
+        "commitment-extractor",
+        "ledger",
+        "reminder-scheduler",
+        "drafting"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Extract structured candidate commitments with exact source snippet and ambiguity flags (owner_unclear, date_relative).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Maintain an append-safe commitment ledger (PROPOSED, CONFIRMED, IN_PROGRESS, COMPLETED, RENEGOTIATED, DROPPED).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Generate editable reminder schedules and follow-up drafts (never auto-send externally).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Preserve explicit source UTC timestamp to resolve relative dates (\"next Friday\") deterministically.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "ingestion-parsers → commitment-extractor → ledger → reminder-scheduler → drafting",
+        "pipeline": [
+          "ingestion-parsers",
+          "commitment-extractor",
+          "ledger",
+          "reminder-scheduler",
+          "drafting"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, configs/, docs/, scripts/, data/ (synthetic).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "ingestion-parsers",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "commitment-extractor",
+            "responsibility": "Process stage 2 within proposed GhostWriter for Reality pipeline"
+          },
+          {
+            "step": 3,
+            "component": "ledger",
+            "responsibility": "Process stage 3 within proposed GhostWriter for Reality pipeline"
+          },
+          {
+            "step": 4,
+            "component": "reminder-scheduler",
+            "responsibility": "Process stage 4 within proposed GhostWriter for Reality pipeline"
+          },
+          {
+            "step": 5,
+            "component": "drafting",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Extract structured candidate commitments with exact source snippet and ambiguity flags (owner_unclear, date_relative).",
+          "FR2: Maintain an append-safe commitment ledger (PROPOSED, CONFIRMED, IN_PROGRESS, COMPLETED, RENEGOTIATED, DROPPED).",
+          "FR3: Generate editable reminder schedules and follow-up drafts (never auto-send externally).",
+          "FR4: Preserve explicit source UTC timestamp to resolve relative dates (\"next Friday\") deterministically."
+        ],
+        "nonFunctional": [
+          "NFR1: Local-first / private-by-default — never forward private email bodies or chat screenshots to unapproved AI tiers."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: Entity F1, Commitment Precision/Recall, Due-date extraction accuracy, false-attribution rate.",
+        "metrics": [
+          "Entity F1",
+          "Commitment Precision/Recall",
+          "Due-date accuracy"
+        ]
+      },
+      "dataGovernance": "- Test exclusively on synthetic emails/transcripts; require explicit user consent before ingesting any real communication.",
+      "securityPrivacy": "- Prompt-injection hygiene when processing untrusted email text, strict no-auto-send rule, user-controlled deletion/export.",
+      "testingRequirements": "Relative-date & timezone edge cases, misattribution regression tests, prompt-injection safety checks, OCR noise tolerance.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, and verified no-auto-send guardrails.",
+      "stackDetails": "Python/Node, deterministic regex/date parser, optional OCR/ASR & AI adapters, SQLite ledger.",
+      "riskClass": "MEDIUM",
+      "safetyNotice": "Human confirmation required for extracted attribution and before sending any follow-up.",
+      "evaluationMetrics": [
+        "Entity F1",
+        "Commitment Precision/Recall",
+        "Due-date accuracy"
+      ],
+      "milestones": [
+        {
+          "id": "ghostwriter-for-reality-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "ghostwriter-for-reality-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/ghostwriter-for-reality.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/ghostwriter-for-reality.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "8d77cc407ca33db57e6e153635917ab58c3bd58260715be08978f098253d4687",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "repair-gpt",
+      "number": 7,
+      "name": "RepairGPT",
+      "slug": "repair-gpt",
+      "tagline": "Evidence-backed fault explanations and fair quote checks.",
+      "shortDescription": "Repair intelligence analysing photos, videos, symptoms, and quotations to explain possible faults, flag potentially unexplained charges, and compare repair versus replacement trade-offs.",
+      "problem": "Everyday consumers struggle to interpret repair quotes, diagnose symptoms, or tell when replacement beats repair.",
+      "problemStatement": "Consumers struggle to interpret technical repair quotations, distinguish plausible fault causes from guesswork, spot potentially unexplained line items, and decide whether repair makes economic sense over replacement.",
+      "whyItMatters": "Without structured tooling, everyday consumers struggle to interpret repair quotes, diagnose symptoms, or tell when replacement beats repair. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Repair intelligence analysing photos, videos, symptoms, and quotations to explain possible faults, flag potentially unexplained charges, and compare repair versus replacement trade-offs. Planned pipeline: quote-parser → symptom-engine → repair-vs-replace → safety-filter → ui.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Quote extraction accuracy against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Fault ranking Recall@K against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Uncertainty calibration against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Appliance, laptop, phone, and vehicle owners reviewing technician quotes or visible symptoms.",
+        "Use cases: upload/paste quote + symptoms → extract itemized parts/labour → flag missing details/duplicates/unexplained fees → structured repair-vs-replace checklist with hazard warnings."
+      ],
+      "category": "Multimodal Diagnostics",
+      "techStack": [
+        "Python",
+        "OCR",
+        "Optional Multimodal AI"
+      ],
+      "modules": [
+        "quote-parser",
+        "symptom-engine",
+        "repair-vs-replace",
+        "safety-filter",
+        "ui"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Parse repair quotations into structured line items (part, labour, tax, warranty, notes) with source citations.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Rank plausible fault explanations with explicit uncertainty and *\"questions to ask a qualified technician\"*.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Trigger mandatory hazard banners for mains electricity, lithium-ion swelling, gas/LPG, pressure vessels, brakes, or structural components.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Repair-vs-replace calculator uses user-supplied or cited public prices — never fabricated market estimates.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "quote-parser → symptom-engine → repair-vs-replace → safety-filter → ui",
+        "pipeline": [
+          "quote-parser",
+          "symptom-engine",
+          "repair-vs-replace",
+          "safety-filter",
+          "ui"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, configs/, docs/, scripts/, data/ (synthetic).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "quote-parser",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "symptom-engine",
+            "responsibility": "Process stage 2 within proposed RepairGPT pipeline"
+          },
+          {
+            "step": 3,
+            "component": "repair-vs-replace",
+            "responsibility": "Process stage 3 within proposed RepairGPT pipeline"
+          },
+          {
+            "step": 4,
+            "component": "safety-filter",
+            "responsibility": "Process stage 4 within proposed RepairGPT pipeline"
+          },
+          {
+            "step": 5,
+            "component": "ui",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Parse repair quotations into structured line items (part, labour, tax, warranty, notes) with source citations.",
+          "FR2: Rank plausible fault explanations with explicit uncertainty and *\"questions to ask a qualified technician\"*.",
+          "FR3: Trigger mandatory hazard banners for mains electricity, lithium-ion swelling, gas/LPG, pressure vessels, brakes, or structural components.",
+          "FR4: Repair-vs-replace calculator uses user-supplied or cited public prices — never fabricated market estimates."
+        ],
+        "nonFunctional": [
+          "NFR1: Core quote parser & hazard classifier run deterministically without mandatory AI APIs."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: Quote extraction accuracy, Fault ranking Recall@K, Hazard recall (target 100% on test suite), Uncertainty calibration.",
+        "metrics": [
+          "Quote extraction accuracy",
+          "Fault ranking Recall@K",
+          "Uncertainty calibration"
+        ]
+      },
+      "dataGovernance": "- Synthetic quotes and open repair manuals/fault taxonomies with clear attribution and licensing.",
+      "securityPrivacy": "- Strip metadata from uploaded photos, mask personal phone/address from quotes before optional AI calls, hard block unsafe DIY instructions.",
+      "testingRequirements": "100% pass rate on hazard-trigger regression set, fabricated-price guard tests, quote OCR accuracy benchmarks.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, and safety-filter verification sign-off.",
+      "stackDetails": "Python, OCR adapter, deterministic hazard rule engine, optional multimodal AI adapter, monochrome web UI.",
+      "riskClass": "HIGH",
+      "safetyNotice": "No fabricated prices or certainty from insufficient evidence. Warn on electrical, gas, or structural hazards.",
+      "evaluationMetrics": [
+        "Quote extraction accuracy",
+        "Fault ranking Recall@K",
+        "Uncertainty calibration"
+      ],
+      "milestones": [
+        {
+          "id": "repair-gpt-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "repair-gpt-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/repair-gpt.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/repair-gpt.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "6f9065294ae5f06293a6eaa420b96d0ee7ff7691e9e6ded672e2245ac0560a32",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "lost-opportunity-radar",
+      "number": 8,
+      "name": "Lost Opportunity Radar",
+      "slug": "lost-opportunity-radar",
+      "tagline": "Verified scholarships, internships, and grants in time.",
+      "shortDescription": "Opportunity intelligence for scholarships, internships, fellowships, hackathons, and grants with official-source verification, eligibility checks, missing-requirement analysis, and deadline tracking.",
+      "problem": "Students miss relevant funded opportunities because notices are scattered, unverified, and hard to match against eligibility criteria.",
+      "problemStatement": "Students miss scholarships, internships, fellowships, hackathons, and grants because legitimate announcements are scattered across institutional portals while fake/expired listings circulate freely on social media.",
+      "whyItMatters": "Without structured tooling, students miss relevant funded opportunities because notices are scattered, unverified, and hard to match against eligibility criteria. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Opportunity intelligence for scholarships, internships, fellowships, hackathons, and grants with official-source verification, eligibility checks, missing-requirement analysis, and deadline tracking. Planned pipeline: source-verifier → eligibility-rules → deadline-tracker → readiness-checker → ui.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Precision@K against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Recall@K against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Freshness accuracy against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Undergraduate/graduate students, researchers, and early-career builders seeking verified opportunities.",
+        "Use cases: ingest official-domain notices → verify domain & deadline freshness → evaluate user profile against deterministic eligibility rules → highlight missing requirements & application readiness."
+      ],
+      "category": "Opportunity & Information Retrieval",
+      "techStack": [
+        "Python/Node",
+        "Structured Rules",
+        "SQLite/D1"
+      ],
+      "modules": [
+        "source-verifier",
+        "eligibility-rules",
+        "deadline-tracker",
+        "readiness-checker",
+        "ui"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Store structured opportunity records (title, type, official_url, domain_verified, deadline_utc, eligibility_rules, fee_required, last_checked_at).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Deterministic eligibility matcher returning ELIGIBLE, INELIGIBLE, or NEEDS_CHECK with exact missing-requirement reasons.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Automatic staleness/expiry marking and prominent UNVERIFIED_SOURCE / FEE_WARNING badges.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Readiness checklist export without collecting unnecessary sensitive identity numbers.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "source-verifier → eligibility-rules → deadline-tracker → readiness-checker → ui",
+        "pipeline": [
+          "source-verifier",
+          "eligibility-rules",
+          "deadline-tracker",
+          "readiness-checker",
+          "ui"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, configs/, docs/, scripts/, data/.",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "source-verifier",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "eligibility-rules",
+            "responsibility": "Process stage 2 within proposed Lost Opportunity Radar pipeline"
+          },
+          {
+            "step": 3,
+            "component": "deadline-tracker",
+            "responsibility": "Process stage 3 within proposed Lost Opportunity Radar pipeline"
+          },
+          {
+            "step": 4,
+            "component": "readiness-checker",
+            "responsibility": "Process stage 4 within proposed Lost Opportunity Radar pipeline"
+          },
+          {
+            "step": 5,
+            "component": "ui",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Store structured opportunity records (title, type, official_url, domain_verified, deadline_utc, eligibility_rules, fee_required, last_checked_at).",
+          "FR2: Deterministic eligibility matcher returning ELIGIBLE, INELIGIBLE, or NEEDS_CHECK with exact missing-requirement reasons.",
+          "FR3: Automatic staleness/expiry marking and prominent UNVERIFIED_SOURCE / FEE_WARNING badges.",
+          "FR4: Readiness checklist export without collecting unnecessary sensitive identity numbers."
+        ],
+        "nonFunctional": [
+          "NFR1: Respect robots.txt and rate limits on any automated fetchers; no aggressive scraping."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: Precision@K, Recall@K, Freshness accuracy, fraudulent/unverified-domain catch rate.",
+        "metrics": [
+          "Precision@K",
+          "Recall@K",
+          "Freshness accuracy"
+        ]
+      },
+      "dataGovernance": "- Publicly published official notices only with source URL, checksum, and verification timestamp.",
+      "securityPrivacy": "- SSRF guards on URL verification fetchers, strict anti-phishing domain warnings, minimal stored student profile fields.",
+      "testingRequirements": "SSRF/invalid-URL rejection tests, timezone deadline tests, eligibility rule matrix tests, stale-listing flagging tests.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, and verified source-verification policy.",
+      "stackDetails": "Python/Node, structured rule engine, SQLite/D1, scheduled freshness checker, web UI.",
+      "riskClass": "MEDIUM",
+      "safetyNotice": "Official-source verification required. Flag unverified or fee-charging listings clearly.",
+      "evaluationMetrics": [
+        "Precision@K",
+        "Recall@K",
+        "Freshness accuracy"
+      ],
+      "milestones": [
+        {
+          "id": "lost-opportunity-radar-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "lost-opportunity-radar-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/lost-opportunity-radar.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/lost-opportunity-radar.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "55524bf6fb5e095e92dbfbc6e1870b7f57765e8a45c0b07375d0c572738fdaf9",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "digital-archaeologist",
+      "number": 9,
+      "name": "Digital Archaeologist",
+      "slug": "digital-archaeologist",
+      "tagline": "Find forgotten screenshots, PDFs, and notes — locally.",
+      "shortDescription": "Local-first semantic archive search across screenshots, PDFs, bookmarks, and notes supporting semantic retrieval, visual retrieval, and vague memory-based search.",
+      "problem": "People capture thousands of screenshots, PDFs, and links but cannot recover them from vague partial memories without cloud lock-in.",
+      "problemStatement": "Knowledge workers and students accumulate thousands of screenshots, PDFs, notes, and bookmarks and later remember only vague fragments (\"that blue slide from March about caching\") that keyword search fails to find.",
+      "whyItMatters": "Without structured tooling, people capture thousands of screenshots, PDFs, and links but cannot recover them from vague partial memories without cloud lock-in. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Local-first semantic archive search across screenshots, PDFs, bookmarks, and notes supporting semantic retrieval, visual retrieval, and vague memory-based search. Planned pipeline: indexer → text-ocr → embedding-adapter → retrieval-ranker → desktop-ui.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Recall@K against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Precision@K against a documented baseline before release.",
+        "Measurable target (not yet achieved): track MRR against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Query latency against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Students, researchers, developers, and journalists searching personal local archives privately.",
+        "Use cases: index local folder → OCR screenshots/PDFs → hybrid lexical (FTS5) + optional local/explicitly-consented semantic retrieval → snippet & exact file path results."
+      ],
+      "category": "Search & Local-First Systems",
+      "techStack": [
+        "Python",
+        "SQLite FTS5",
+        "Optional Embeddings"
+      ],
+      "modules": [
+        "indexer",
+        "text-ocr",
+        "embedding-adapter",
+        "retrieval-ranker",
+        "desktop-ui"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Watch/scan user-selected local directories with explicit .ignore allow/deny controls.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Extract text from PDFs, notes, bookmarks, and screenshots (OCR adapter) into a local SQLite FTS5 index.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Support hybrid ranking combining BM25 lexical matching, date/type hints, and optional embedding vectors (pluggable adapter — zero mandatory cloud upload).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Support vague memory-based queries with ranked evidence snippets, confidence scores, and exact file location links.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "indexer → text-ocr → embedding-adapter → retrieval-ranker → desktop-ui",
+        "pipeline": [
+          "indexer",
+          "text-ocr",
+          "embedding-adapter",
+          "retrieval-ranker",
+          "desktop-ui"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, configs/, docs/, scripts/, data/ (synthetic corpus).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "indexer",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "text-ocr",
+            "responsibility": "Process stage 2 within proposed Digital Archaeologist pipeline"
+          },
+          {
+            "step": 3,
+            "component": "embedding-adapter",
+            "responsibility": "Process stage 3 within proposed Digital Archaeologist pipeline"
+          },
+          {
+            "step": 4,
+            "component": "retrieval-ranker",
+            "responsibility": "Process stage 4 within proposed Digital Archaeologist pipeline"
+          },
+          {
+            "step": 5,
+            "component": "desktop-ui",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Watch/scan user-selected local directories with explicit .ignore allow/deny controls.",
+          "FR2: Extract text from PDFs, notes, bookmarks, and screenshots (OCR adapter) into a local SQLite FTS5 index.",
+          "FR3: Support hybrid ranking combining BM25 lexical matching, date/type hints, and optional embedding vectors (pluggable adapter — zero mandatory cloud upload).",
+          "FR4: Support vague memory-based queries with ranked evidence snippets, confidence scores, and exact file location links."
+        ],
+        "nonFunctional": [
+          "NFR1: Zero outbound network calls in default offline mode."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: Recall@K, Precision@K, MRR, p95 query latency on 10k-doc synthetic corpus, offline-mode zero-egress test.",
+        "metrics": [
+          "Recall@K",
+          "Precision@K",
+          "MRR",
+          "Query latency"
+        ]
+      },
+      "dataGovernance": "- Evaluation benchmarks use synthetic/publicly licensed screenshots, PDFs, and bookmark sets — never private user drives.",
+      "securityPrivacy": "- Symlink-loop & path-traversal protection during directory crawl, secret-file exclusion defaults (.env, *.pem, *.key, SSH dirs), encrypted index option.",
+      "testingRequirements": "Zero-egress test in default mode, secret-file skip tests, symlink traversal guards, hybrid retrieval ranking benchmarks.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, and verified secret-exclusion defaults.",
+      "stackDetails": "Python, SQLite FTS5, OCR adapter, optional embedding adapter, local CLI / minimal desktop web UI.",
+      "riskClass": "HIGH",
+      "safetyNotice": "Local-first privacy model. Never upload private indexed archives to external providers implicitly.",
+      "evaluationMetrics": [
+        "Recall@K",
+        "Precision@K",
+        "MRR",
+        "Query latency"
+      ],
+      "milestones": [
+        {
+          "id": "digital-archaeologist-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "digital-archaeologist-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/digital-archaeologist.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/digital-archaeologist.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "5f66af1d4713860bcc9707c608cd0936a7ec7eefe7ed2d025906e4606c789f22",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "silent-infrastructure-detector",
+      "number": 10,
+      "name": "Silent Infrastructure Detector",
+      "slug": "silent-infrastructure-detector",
+      "tagline": "Privacy-masked civic defect detection and clustering.",
+      "shortDescription": "Civic infrastructure issue detection covering potholes, streetlights, garbage, and drainage with geospatial clustering, duplicate detection, severity/recurrence analysis, and privacy masking.",
+      "problem": "Municipal defect reports are duplicated, unstructured, and frequently expose bystander faces or license plates.",
+      "problemStatement": "Municipal defect reports (potholes, broken streetlights, uncollected garbage, blocked drainage) arrive as duplicate, unstructured complaints and frequently expose bystander faces, minors, or vehicle license plates.",
+      "whyItMatters": "Without structured tooling, municipal defect reports are duplicated, unstructured, and frequently expose bystander faces or license plates. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Civic infrastructure issue detection covering potholes, streetlights, garbage, and drainage with geospatial clustering, duplicate detection, severity/recurrence analysis, and privacy masking. Planned pipeline: issue-detector → privacy-masker → geo-clustering → severity-scorer → map-ui.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track mAP against a documented baseline before release.",
+        "Measurable target (not yet achieved): track IoU against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Duplicate-cluster F1 against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Civic volunteers, municipal engineers, campus maintenance teams, and local residents.",
+        "Use cases: incident photo submission → automatic face/plate masking → defect classification & severity scoring → geospatial duplicate clustering → deduplicated civic ticket feed."
+      ],
+      "category": "Geospatial & Computer Vision",
+      "techStack": [
+        "Python",
+        "CV Pipeline",
+        "Geospatial SQLite"
+      ],
+      "modules": [
+        "issue-detector",
+        "privacy-masker",
+        "geo-clustering",
+        "severity-scorer",
+        "map-ui"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Detect candidate civic issues across four core classes: potholes/road surface hazards, non-functioning streetlights, garbage dumping, and drainage blockage.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Apply mandatory privacy masking (blur/redact faces, bystanders, and license plates) *before* persistence or public display; discard unmasked originals by default.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Cluster spatially proximate reports (configurable radius + time window) to suppress duplicates and surface recurrence counts.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Compute transparent, rule-based severity indicators (issue class, cluster count, road-type tag) without fabricating official safety ratings.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR5",
+          "description": "Maintain clear boundary from SADAK EYE: this project handles event ingestion, privacy masking, and civic triage; longitudinal visual change tracking and repair verification belong to SADAK EYE.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "issue-detector → privacy-masker → geo-clustering → severity-scorer → map-ui",
+        "pipeline": [
+          "issue-detector",
+          "privacy-masker",
+          "geo-clustering",
+          "severity-scorer",
+          "map-ui"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (synthetic fixtures only).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "issue-detector",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "privacy-masker",
+            "responsibility": "Process stage 2 within proposed Silent Infrastructure Detector pipeline"
+          },
+          {
+            "step": 3,
+            "component": "geo-clustering",
+            "responsibility": "Process stage 3 within proposed Silent Infrastructure Detector pipeline"
+          },
+          {
+            "step": 4,
+            "component": "severity-scorer",
+            "responsibility": "Process stage 4 within proposed Silent Infrastructure Detector pipeline"
+          },
+          {
+            "step": 5,
+            "component": "map-ui",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Detect candidate civic issues across four core classes: potholes/road surface hazards, non-functioning streetlights, garbage dumping, and drainage blockage.",
+          "FR2: Apply mandatory privacy masking (blur/redact faces, bystanders, and license plates) *before* persistence or public display; discard unmasked originals by default.",
+          "FR3: Cluster spatially proximate reports (configurable radius + time window) to suppress duplicates and surface recurrence counts.",
+          "FR4: Compute transparent, rule-based severity indicators (issue class, cluster count, road-type tag) without fabricating official safety ratings.",
+          "FR5: Maintain clear boundary from SADAK EYE: this project handles event ingestion, privacy masking, and civic triage; longitudinal visual change tracking and repair verification belong to SADAK EYE."
+        ],
+        "nonFunctional": [
+          "NFR1: Privacy masking fails closed — if the masking stage errors, the image is quarantined and never published.",
+          "NFR2: Strip precise EXIF metadata beyond rounded/authorised cluster coordinates."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: mAP, IoU, Duplicate-cluster F1, face/plate redaction recall (release gate: report miss rate honestly and test low-light/angled edge cases).",
+        "metrics": [
+          "mAP",
+          "IoU",
+          "Duplicate-cluster F1"
+        ]
+      },
+      "dataGovernance": "- Use only public, open-licensed civic defect datasets or explicitly consented volunteer submissions. - Retain masked derivative images only; document retention window and takedown procedure for accidental PII exposure.",
+      "securityPrivacy": "- Validate image headers/magic bytes, enforce strict file-size caps, fail closed on privacy-masker errors, rate-limit report endpoints to resist spam/brigading, fuzz/snap coordinates when privacy requires it.",
+      "testingRequirements": "Unit tests for coordinate clustering & fail-closed masking, adversarial redaction tests (blurred/angled plates), mAP/IoU/cluster-F1 benchmarks, rate-limit tests.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, privacy/redaction review, non-overlap confirmation with SADAK EYE, and Gate 0 closure.",
+      "stackDetails": "Python, OpenCV / open-weight CV pipeline, geospatial SQLite/Spatialite, static monochrome map/list UI.",
+      "riskClass": "HIGH",
+      "safetyNotice": "Privacy masking required before publishing imagery. Distinct from SADAK EYE (temporal visual memory/repair verification).",
+      "evaluationMetrics": [
+        "mAP",
+        "IoU",
+        "Duplicate-cluster F1"
+      ],
+      "milestones": [
+        {
+          "id": "silent-infrastructure-detector-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "silent-infrastructure-detector-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/silent-infrastructure-detector.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/silent-infrastructure-detector.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "c9d9b41e5ca516b039c6d358fb81ef114f3c12925cc50dfe8fe215f9fe7ee69e",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "reverse-insurance",
+      "number": 11,
+      "name": "Reverse Insurance",
+      "slug": "reverse-insurance",
+      "tagline": "Coverage, exclusions, and claim docs — tied to exact clauses.",
+      "shortDescription": "Insurance document intelligence explaining coverage, exclusions, deductibles, and claim-document requirements with strict evidence-backed citations.",
+      "problem": "Policyholders discover exclusions, sub-limits, and missing claim documents only after a claim is rejected.",
+      "problemStatement": "Policyholders routinely discover exclusions, waiting periods, co-pays, sub-limits, and missing claim documents only *after* a claim is delayed or rejected because policy wordings are long, cross-referenced, and hard to interpret.",
+      "whyItMatters": "Without structured tooling, policyholders discover exclusions, sub-limits, and missing claim documents only after a claim is rejected. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Insurance document intelligence explaining coverage, exclusions, deductibles, and claim-document requirements with strict evidence-backed citations. Planned pipeline: policy-parser → exclusion-graph → claim-checklist → citation-ui → evaluation.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Clause extraction Precision/Recall against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Citation faithfulness against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Health, motor, travel, and home insurance policyholders, student consumer advocates, and family caretakers.",
+        "Use cases: upload/parse policy schedule & wording → extract coverage/exclusions/deductibles/waiting periods → link every claim to exact page/clause span → generate claim-document readiness checklist."
+      ],
+      "category": "Document & Consumer Intelligence",
+      "techStack": [
+        "Python",
+        "PDF/OCR",
+        "Structured Extraction"
+      ],
+      "modules": [
+        "policy-parser",
+        "exclusion-graph",
+        "claim-checklist",
+        "citation-ui",
+        "evaluation"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Parse PDF/OCR policy schedules, wordings, endorsements, and add-on riders while preserving page, section, and clause identifiers.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Build a structured exclusion & coverage graph connecting benefits, sub-limits, deductibles, co-payments, waiting periods, and conditional exclusions.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Generate claim-scenario document checklists explicitly linked to source clauses.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Refuse to emit any explanation without an exact verbatim quote/citation; show *\"Not stated in provided document\"* when evidence is absent.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "policy-parser → exclusion-graph → claim-checklist → citation-ui → evaluation",
+        "pipeline": [
+          "policy-parser",
+          "exclusion-graph",
+          "claim-checklist",
+          "citation-ui",
+          "evaluation"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (public/synthetic specimen PDFs only).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "policy-parser",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "exclusion-graph",
+            "responsibility": "Process stage 2 within proposed Reverse Insurance pipeline"
+          },
+          {
+            "step": 3,
+            "component": "claim-checklist",
+            "responsibility": "Process stage 3 within proposed Reverse Insurance pipeline"
+          },
+          {
+            "step": 4,
+            "component": "citation-ui",
+            "responsibility": "Process stage 4 within proposed Reverse Insurance pipeline"
+          },
+          {
+            "step": 5,
+            "component": "evaluation",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Parse PDF/OCR policy schedules, wordings, endorsements, and add-on riders while preserving page, section, and clause identifiers.",
+          "FR2: Build a structured exclusion & coverage graph connecting benefits, sub-limits, deductibles, co-payments, waiting periods, and conditional exclusions.",
+          "FR3: Generate claim-scenario document checklists explicitly linked to source clauses.",
+          "FR4: Refuse to emit any explanation without an exact verbatim quote/citation; show *\"Not stated in provided document\"* when evidence is absent."
+        ],
+        "nonFunctional": [
+          "NFR1: Policy documents are sensitive personal/financial records — local-first or private-by-default processing with zero implicit external sharing.",
+          "NFR2: Deterministic clause indexing works without mandatory AI; optional LLM summaries must pass citation-span verification."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: Clause extraction Precision/Recall, Citation faithfulness (verifiable verbatim span rate), abstention accuracy on missing clauses.",
+        "metrics": [
+          "Clause extraction Precision/Recall",
+          "Citation faithfulness"
+        ]
+      },
+      "dataGovernance": "- Use synthetic or publicly published IRDAI/insurer specimen policy wordings with stripped personal data for tests and benchmarks. - Never commit real policyholder names, policy numbers, medical records, or claim letters.",
+      "securityPrivacy": "- Strict PDF parser isolation, file-size and page-count caps, zero logging of raw policy text, encrypted-at-rest local storage option, mandatory disclaimer banner.",
+      "testingRequirements": "Parser unit tests for nested tables/footnotes, citation faithfulness checks (0 hallucinated clause IDs), missing-clause abstention tests, privacy/no-PII log tests.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, legal-disclaimer review, synthetic corpus readiness, and Gate 0 closure.",
+      "stackDetails": "Python, PDF text/OCR extractor, structured JSON graph schema, citation-first monochrome web UI.",
+      "riskClass": "HIGH",
+      "safetyNotice": "Evidence-backed explanations only. No claim approval guarantees or unsupported legal interpretations.",
+      "evaluationMetrics": [
+        "Clause extraction Precision/Recall",
+        "Citation faithfulness"
+      ],
+      "milestones": [
+        {
+          "id": "reverse-insurance-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "reverse-insurance-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/reverse-insurance.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/reverse-insurance.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "6577a6c80cb97c5b7dbdfed63b6aa7937a91a57bf77cf086d4f1b4a97542623c",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "process-intelligence-ai",
+      "number": 12,
+      "name": "Process Intelligence AI",
+      "slug": "process-intelligence-ai",
+      "tagline": "Surface workflow bottlenecks without employee surveillance.",
+      "shortDescription": "Process mining for bottleneck detection, process re-entry, error analysis, manual work identification, and automation opportunity discovery using authorised datasets only.",
+      "problem": "Organisations automate the wrong steps because they lack quantitative visibility into event-log bottlenecks and rework loops.",
+      "problemStatement": "Organisations often automate the wrong workflow steps because they lack quantitative visibility into event-log bottlenecks, rework/re-entry loops, exception rates, and manual handoff delays.",
+      "whyItMatters": "Without structured tooling, organisations automate the wrong steps because they lack quantitative visibility into event-log bottlenecks and rework loops. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Process mining for bottleneck detection, process re-entry, error analysis, manual work identification, and automation opportunity discovery using authorised datasets only. Planned pipeline: event-log-loader → dfg-builder → bottleneck-analyzer → rework-detector → report-ui.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Bottleneck detection Precision/Recall against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Re-entry accuracy against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Detection delay against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Operations analysts, student researchers, NGOs, and open-source maintainers optimising aggregate workflows.",
+        "Use cases: load authorised XES/CSV event logs → construct Directly-Follows Graph (DFG) → detect aggregate bottlenecks & rework loops → surface candidate automation opportunities with uncertainty bounds."
+      ],
+      "category": "Process Mining & Analytics",
+      "techStack": [
+        "Python",
+        "Event-Log Analytics",
+        "Web Visualisation"
+      ],
+      "modules": [
+        "event-log-loader",
+        "dfg-builder",
+        "bottleneck-analyzer",
+        "rework-detector",
+        "report-ui"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Ingest standard XES and CSV event logs (case_id, activity, timestamp, optional anonymised role_group).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Build Directly-Follows Graphs (DFGs) and variant frequency distributions across aggregate cases.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Detect bottlenecks (p50/p90/p99 transition times), process re-entry/rework loops, and high-error handoffs.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Reject or automatically strip direct individual identifiers (email, employee_name, user_id) and enforce minimum group-size aggregation (k >= 5) to prevent individual profiling.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "event-log-loader → dfg-builder → bottleneck-analyzer → rework-detector → report-ui",
+        "pipeline": [
+          "event-log-loader",
+          "dfg-builder",
+          "bottleneck-analyzer",
+          "rework-detector",
+          "report-ui"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (synthetic/open logs only).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "event-log-loader",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "dfg-builder",
+            "responsibility": "Process stage 2 within proposed Process Intelligence AI pipeline"
+          },
+          {
+            "step": 3,
+            "component": "bottleneck-analyzer",
+            "responsibility": "Process stage 3 within proposed Process Intelligence AI pipeline"
+          },
+          {
+            "step": 4,
+            "component": "rework-detector",
+            "responsibility": "Process stage 4 within proposed Process Intelligence AI pipeline"
+          },
+          {
+            "step": 5,
+            "component": "report-ui",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Ingest standard XES and CSV event logs (case_id, activity, timestamp, optional anonymised role_group).",
+          "FR2: Build Directly-Follows Graphs (DFGs) and variant frequency distributions across aggregate cases.",
+          "FR3: Detect bottlenecks (p50/p90/p99 transition times), process re-entry/rework loops, and high-error handoffs.",
+          "FR4: Reject or automatically strip direct individual identifiers (email, employee_name, user_id) and enforce minimum group-size aggregation (k >= 5) to prevent individual profiling."
+        ],
+        "nonFunctional": [
+          "NFR1: Core mining algorithms are fully deterministic and run offline without AI APIs.",
+          "NFR2: Clearly distinguish correlation/queue delay from root-cause attribution."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: Bottleneck detection Precision/Recall, Re-entry accuracy, Detection delay, k-anonymity enforcement pass rate.",
+        "metrics": [
+          "Bottleneck detection Precision/Recall",
+          "Re-entry accuracy",
+          "Detection delay"
+        ]
+      },
+      "dataGovernance": "- Use strictly authorised, public benchmark (e.g., BPI Challenge open logs) or synthetic event logs with documented provenance. - Prohibit any use case that ranks, monitors, or scores individual workers.",
+      "securityPrivacy": "- CSV formula-injection sanitisation, strict schema validation, memory/row limits to prevent DoS, mandatory PII-column stripping & minimum cohort thresholds.",
+      "testingRequirements": "Unit tests for DFG edge counts & cycle detection, privacy tests rejecting unmasked individual tracking, formula-injection tests, benchmark recall checks.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, anti-surveillance policy sign-off, authorised dataset registry, and Gate 0 closure.",
+      "stackDetails": "Python, event-log analytics (NumPy/Pandas/PM4Py-compatible schemas), static monochrome DFG & metrics visualisation.",
+      "riskClass": "HIGH",
+      "safetyNotice": "Authorised anonymised datasets only. Never build individual employee surveillance.",
+      "evaluationMetrics": [
+        "Bottleneck detection Precision/Recall",
+        "Re-entry accuracy",
+        "Detection delay"
+      ],
+      "milestones": [
+        {
+          "id": "process-intelligence-ai-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "process-intelligence-ai-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/process-intelligence-ai.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/process-intelligence-ai.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "ed80dd56a43f204df9813745574ba608e28baa155d6f4b65ef49a4b2c165ba67",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "kaagaz-os",
+      "number": 13,
+      "name": "KAAGAZ OS",
+      "slug": "kaagaz-os",
+      "tagline": "Layout-aware Indian document OCR and evidence graphs.",
+      "shortDescription": "Indian document intelligence featuring OCR, layout analysis, cross-document mismatch detection, requirement compilation, eligibility and evidence graphs, and document readiness.",
+      "problem": "Cross-document discrepancies across Indian IDs, marksheets, and certificates cause silent rejections across institutions.",
+      "problemStatement": "Indian citizens juggle heterogeneous documents (marksheets, income/caste/domicile certificates, ID cards, affidavits) where subtle transliteration, date-format, or layout discrepancies silently cause institutional rejections.",
+      "whyItMatters": "Without structured tooling, cross-document discrepancies across Indian IDs, marksheets, and certificates cause silent rejections across institutions. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Indian document intelligence featuring OCR, layout analysis, cross-document mismatch detection, requirement compilation, eligibility and evidence graphs, and document readiness. Planned pipeline: layout-analyzer → ocr-engine → evidence-graph → mismatch-detector → readiness-ui.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track OCR CER against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Layout mAP against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Cross-doc mismatch F1 against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Students, applicants, citizen-helpdesk volunteers, and downstream integration with Bureaucracy Autopilot.",
+        "Use cases: OCR + layout analysis of user-supplied documents → build structured evidence graph → detect cross-document field mismatches (name spelling, DOB, validity dates) → produce readiness checklist with source bounding boxes."
+      ],
+      "category": "Civic & Document Intelligence",
+      "techStack": [
+        "Python",
+        "OCR/Layout ML",
+        "Graph Schema"
+      ],
+      "modules": [
+        "layout-analyzer",
+        "ocr-engine",
+        "evidence-graph",
+        "mismatch-detector",
+        "readiness-ui"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Perform layout-aware OCR separating headers, key-value fields, tables, seals, and signatures with bounding-box provenance.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Model requirements and extracted fields as an explicit evidence graph linking every requirement to supporting document fields and confidence scores.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Detect cross-document mismatches (transliteration variants, DD/MM/YYYY vs MM/DD/YYYY, expired certificates, missing attestations) and flag them for *human review* — never silently auto-correcting or merging identities.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Maintain clean separation from Bureaucracy Autopilot: KAAGAZ OS is the reusable document-parsing, layout, and evidence-graph layer; Bureaucracy Autopilot handles application workflows, forms, and deadlines.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "layout-analyzer → ocr-engine → evidence-graph → mismatch-detector → readiness-ui",
+        "pipeline": [
+          "layout-analyzer",
+          "ocr-engine",
+          "evidence-graph",
+          "mismatch-detector",
+          "readiness-ui"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (watermarked synthetic fixtures only).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "layout-analyzer",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "ocr-engine",
+            "responsibility": "Process stage 2 within proposed KAAGAZ OS pipeline"
+          },
+          {
+            "step": 3,
+            "component": "evidence-graph",
+            "responsibility": "Process stage 3 within proposed KAAGAZ OS pipeline"
+          },
+          {
+            "step": 4,
+            "component": "mismatch-detector",
+            "responsibility": "Process stage 4 within proposed KAAGAZ OS pipeline"
+          },
+          {
+            "step": 5,
+            "component": "readiness-ui",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Perform layout-aware OCR separating headers, key-value fields, tables, seals, and signatures with bounding-box provenance.",
+          "FR2: Model requirements and extracted fields as an explicit evidence graph linking every requirement to supporting document fields and confidence scores.",
+          "FR3: Detect cross-document mismatches (transliteration variants, DD/MM/YYYY vs MM/DD/YYYY, expired certificates, missing attestations) and flag them for *human review* — never silently auto-correcting or merging identities.",
+          "FR4: Maintain clean separation from Bureaucracy Autopilot: KAAGAZ OS is the reusable document-parsing, layout, and evidence-graph layer; Bureaucracy Autopilot handles application workflows, forms, and deadlines."
+        ],
+        "nonFunctional": [
+          "NFR1: Privacy-by-default & local-first option — never upload Indian identity documents to third-party APIs implicitly.",
+          "NFR2: Support English + Devanagari/Indic script benchmarks transparently."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: OCR CER, Layout mAP, Cross-doc mismatch F1, false-merge rate (target: 0 silent merges), per-script error breakdown.",
+        "metrics": [
+          "OCR CER",
+          "Layout mAP",
+          "Cross-doc mismatch F1"
+        ]
+      },
+      "dataGovernance": "- Zero real Aadhaar/PAN/passport/marksheet uploads in Git or test suites. Use synthetic generated Indian-style document fixtures with clearly watermarked fake numbers. - Document data-minimisation and deletion workflows aligned with India's DPDP Act review.",
+      "securityPrivacy": "- Strict redaction helpers (mask ID numbers in logs/exports), isolated PDF/image parsing, explicit retention & immediate deletion option, no third-party telemetry.",
+      "testingRequirements": "Unit tests for date ambiguity & transliteration edge cases, zero-silent-merge tests, synthetic OCR CER benchmarks, log-redaction checks.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, DPDP/identity-document privacy review, and Gate 0 closure.",
+      "stackDetails": "Python, open-source OCR & layout ML, JSON/Graph evidence schema, monochrome bounding-box review UI.",
+      "riskClass": "HIGH",
+      "safetyNotice": "Human review required on mismatch flags. Never perform silent identity merging or automatic rejection.",
+      "evaluationMetrics": [
+        "OCR CER",
+        "Layout mAP",
+        "Cross-doc mismatch F1"
+      ],
+      "milestones": [
+        {
+          "id": "kaagaz-os-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "kaagaz-os-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/kaagaz-os.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/kaagaz-os.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "6f775981f663784f3017489a41489608589439be8b451d3c61777d75e5a43aa7",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "sadak-eye",
+      "number": 14,
+      "name": "SADAK EYE",
+      "slug": "sadak-eye",
+      "tagline": "Longitudinal visual memory to track road repairs over time.",
+      "shortDescription": "Temporal infrastructure visual memory with geotagged computer vision, spatial duplicate matching, deterioration tracking, visual change detection, and repair verification.",
+      "problem": "Even after road defects are reported, there is no longitudinal visual record proving whether deterioration worsened or repairs actually held up.",
+      "problemStatement": "Even after road and street defects are reported, cities and citizens lack a longitudinal visual memory showing whether a specific location deteriorated over weeks/months or whether a claimed repair actually held up.",
+      "whyItMatters": "Without structured tooling, even after road defects are reported, there is no longitudinal visual record proving whether deterioration worsened or repairs actually held up. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Temporal infrastructure visual memory with geotagged computer vision, spatial duplicate matching, deterioration tracking, visual change detection, and repair verification. Planned pipeline: geo-matcher → temporal-memory → change-detector → repair-verifier → evaluation.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Spatial match Precision/Recall against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Change-detection IoU against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Repair-verification F1 against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Civic auditors, urban researchers, road-safety volunteers, and public infrastructure maintainers.",
+        "Use cases: ingest geotagged road observations over time → match repeat captures to the same physical segment/spot → detect visual change across seasons/lighting → verify whether a reported defect appears patched, unchanged, or worsened."
+      ],
+      "category": "Geospatial & Computer Vision",
+      "techStack": [
+        "Python",
+        "Geotagged CV",
+        "PostGIS/Spatialite"
+      ],
+      "modules": [
+        "geo-matcher",
+        "temporal-memory",
+        "change-detector",
+        "repair-verifier",
+        "evaluation"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Match repeat geotagged observations to persistent spatial asset records using GPS proximity, heading/bearing tolerance, and visual descriptor similarity.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Maintain an append-only temporal timeline per road segment/location (baseline → re-observed → repair-claimed → verified / relapsed).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Compute visual change masks between matched pairs with explicit confidence scores and warnings for rain, shadows, occlusion, or camera drift.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Emit probabilistic repair-verification indicators (likely_patched, unchanged, deteriorated, inconclusive) — never asserting fraud or legal liability.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR5",
+          "description": "Respect strict boundary from Silent Infrastructure Detector: SADAK EYE owns longitudinal visual memory and repair verification rather than initial multi-class complaint triage.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "geo-matcher → temporal-memory → change-detector → repair-verifier → evaluation",
+        "pipeline": [
+          "geo-matcher",
+          "temporal-memory",
+          "change-detector",
+          "repair-verifier",
+          "evaluation"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (synthetic/open pairs only).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "geo-matcher",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "temporal-memory",
+            "responsibility": "Process stage 2 within proposed SADAK EYE pipeline"
+          },
+          {
+            "step": 3,
+            "component": "change-detector",
+            "responsibility": "Process stage 3 within proposed SADAK EYE pipeline"
+          },
+          {
+            "step": 4,
+            "component": "repair-verifier",
+            "responsibility": "Process stage 4 within proposed SADAK EYE pipeline"
+          },
+          {
+            "step": 5,
+            "component": "evaluation",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Match repeat geotagged observations to persistent spatial asset records using GPS proximity, heading/bearing tolerance, and visual descriptor similarity.",
+          "FR2: Maintain an append-only temporal timeline per road segment/location (baseline → re-observed → repair-claimed → verified / relapsed).",
+          "FR3: Compute visual change masks between matched pairs with explicit confidence scores and warnings for rain, shadows, occlusion, or camera drift.",
+          "FR4: Emit probabilistic repair-verification indicators (likely_patched, unchanged, deteriorated, inconclusive) — never asserting fraud or legal liability.",
+          "FR5: Respect strict boundary from Silent Infrastructure Detector: SADAK EYE owns longitudinal visual memory and repair verification rather than initial multi-class complaint triage."
+        ],
+        "nonFunctional": [
+          "NFR1: Strip/blur bystanders, license plates, and exact private-home timestamps; obfuscate contributor route tracks to protect submitter privacy."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: Spatial match Precision/Recall, Change-detection IoU, Repair-verification F1, false-relapse rate under lighting/weather shifts.",
+        "metrics": [
+          "Spatial match Precision/Recall",
+          "Change-detection IoU",
+          "Repair-verification F1"
+        ]
+      },
+      "dataGovernance": "- Use open street-imagery benchmarks or explicitly consented volunteer road-capture sequences with contributor route-privacy controls. - Document spatial aggregation and deletion policies for sensitive routes/locations.",
+      "securityPrivacy": "- EXIF sanitisation preserving only task-needed coarse heading/coords, contributor ID pseudonymisation so home/work commute patterns cannot be inferred, image-upload validation, mandatory disclaimer.",
+      "testingRequirements": "Unit tests for bearing/GPS matching & route obfuscation, change-detection tests across simulated lighting/rain, repair-verification F1 benchmarks, non-overlap check vs. silent-infrastructure-detector.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, geolocation-privacy review, and Gate 0 closure.",
+      "stackDetails": "Python, geotagged computer vision (OpenCV/feature matching), PostGIS/Spatialite schema, timeline comparison UI.",
+      "riskClass": "HIGH",
+      "safetyNotice": "Protect geolocation privacy. Kept strictly distinct from Silent Infrastructure Detector (event detection vs. temporal visual memory/repair verification).",
+      "evaluationMetrics": [
+        "Spatial match Precision/Recall",
+        "Change-detection IoU",
+        "Repair-verification F1"
+      ],
+      "milestones": [
+        {
+          "id": "sadak-eye-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "sadak-eye-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/sadak-eye.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/sadak-eye.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "cd7663eb79db33e589b55909b60cdef1975f7456f317bf747bfde11864b55d4b",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "boli-bridge",
+      "number": 15,
+      "name": "BOLI BRIDGE",
+      "slug": "boli-bridge",
+      "tagline": "Honest Indic & code-switched speech intelligence benchmarks.",
+      "shortDescription": "Indic-language speech intelligence covering ASR, Hindi-English code-switching, dialect support, diarisation, intent/entity/commitment extraction, and low-bandwidth/offline feasibility.",
+      "problem": "Most speech systems fail on real Indic dialects and Hindi-English code-switching under low-bandwidth conditions.",
+      "problemStatement": "Most commercial and open speech pipelines degrade sharply on real-world Indic dialects, noisy mobile audio, and Hindi-English (Hinglish) code-switching — especially under low-bandwidth or offline constraints.",
+      "whyItMatters": "Without structured tooling, most speech systems fail on real Indic dialects and Hindi-English code-switching under low-bandwidth conditions. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Indic-language speech intelligence covering ASR, Hindi-English code-switching, dialect support, diarisation, intent/entity/commitment extraction, and low-bandwidth/offline feasibility. Planned pipeline: audio-prep → asr-adapter → diarisation → code-switch-nlu → offline-benchmark.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track WER against a documented baseline before release.",
+        "Measurable target (not yet achieved): track CER against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Diarisation DER against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Intent F1 against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Entity F1 against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Students, regional-language civic tools, field volunteers, and downstream voice-note extraction (e.g., GhostWriter for Reality).",
+        "Use cases: preprocess low-bitrate audio → run pluggable ASR (offline or optional API) → speaker diarisation → extract intents, entities, and candidate commitments with confidence flags."
+      ],
+      "category": "Speech & Indic NLP",
+      "techStack": [
+        "Python",
+        "Speech ML",
+        "Edge/Offline Eval"
+      ],
+      "modules": [
+        "audio-prep",
+        "asr-adapter",
+        "diarisation",
+        "code-switch-nlu",
+        "offline-benchmark"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Audio preparation pipeline supporting resampling, noise checks, VAD segmentation, and low-bandwidth codec benchmarks.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Pluggable ASR adapter interface supporting local open-weight evaluation models and optional approved APIs (never making a paid API mandatory for benchmarks).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Speaker diarisation adapter producing timestamped speaker turns (SPEAKER_00, ...) with overlap warnings.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Code-switched NLU extracting intents, named entities, dates/amounts, and candidate commitments — explicitly marking low-confidence spans for human confirmation.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "audio-prep → asr-adapter → diarisation → code-switch-nlu → offline-benchmark",
+        "pipeline": [
+          "audio-prep",
+          "asr-adapter",
+          "diarisation",
+          "code-switch-nlu",
+          "offline-benchmark"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (manifests/synthetic fixtures only; no raw audio committed).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "audio-prep",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "asr-adapter",
+            "responsibility": "Process stage 2 within proposed BOLI BRIDGE pipeline"
+          },
+          {
+            "step": 3,
+            "component": "diarisation",
+            "responsibility": "Process stage 3 within proposed BOLI BRIDGE pipeline"
+          },
+          {
+            "step": 4,
+            "component": "code-switch-nlu",
+            "responsibility": "Process stage 4 within proposed BOLI BRIDGE pipeline"
+          },
+          {
+            "step": 5,
+            "component": "offline-benchmark",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Audio preparation pipeline supporting resampling, noise checks, VAD segmentation, and low-bandwidth codec benchmarks.",
+          "FR2: Pluggable ASR adapter interface supporting local open-weight evaluation models and optional approved APIs (never making a paid API mandatory for benchmarks).",
+          "FR3: Speaker diarisation adapter producing timestamped speaker turns (SPEAKER_00, ...) with overlap warnings.",
+          "FR4: Code-switched NLU extracting intents, named entities, dates/amounts, and candidate commitments — explicitly marking low-confidence spans for human confirmation."
+        ],
+        "nonFunctional": [
+          "NFR1: Benchmark offline/low-bandwidth latency, model size, and RTF (real-time factor) alongside accuracy.",
+          "NFR2: Report disaggregated metrics per language/dialect/SNR bucket so weak-dialect performance is never hidden behind averages."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: WER, CER, Diarisation DER, Intent F1, Entity F1, code-switch boundary accuracy, and offline RTF/memory footprint.",
+        "metrics": [
+          "WER",
+          "CER",
+          "Diarisation DER",
+          "Intent F1",
+          "Entity F1"
+        ]
+      },
+      "dataGovernance": "- Consented or open-licensed Indic speech datasets only (e.g., publicly licensed corpora with explicit speaker-consent documentation). - Never scrape private voice notes, call recordings, or broadcast media without licence/consent. Support speaker deletion requests.",
+      "securityPrivacy": "- Audio container/codec validation, duration & size caps, no persistent retention of raw voice data unless explicitly consented, zero implicit upload to external speech APIs.",
+      "testingRequirements": "Unit tests for WER/CER calculation (including Devanagari Unicode normalisation), audio validation tests, synthetic code-switch NLU F1 checks, consent-manifest checks.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, voice-data consent/licensing review, and Gate 0 closure.",
+      "stackDetails": "Python, open-source speech ML evaluation harnesses, JSONL transcript/evaluation format, reproducible benchmark scripts.",
+      "riskClass": "HIGH",
+      "safetyNotice": "Use consented datasets only. Measure and report WER, CER, and task-specific F1 honestly.",
+      "evaluationMetrics": [
+        "WER",
+        "CER",
+        "Diarisation DER",
+        "Intent F1",
+        "Entity F1"
+      ],
+      "milestones": [
+        {
+          "id": "boli-bridge-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "boli-bridge-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/boli-bridge.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/boli-bridge.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "2770715982c33d777aad90cf219f2c790497a691f8ac0daa1b79b53a18f7ab34",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "nyay-trace",
+      "number": 16,
+      "name": "NYAY TRACE",
+      "slug": "nyay-trace",
+      "tagline": "Chronological legal records with verifiable source citations.",
+      "shortDescription": "Legal process intelligence for legal document processing, case timelines, orders, deadlines, evidence organisation, and judgment retrieval with citations.",
+      "problem": "Litigants and legal researchers struggle to organise multi-order case files, deadlines, and cited precedents accurately.",
+      "problemStatement": "Litigants, legal-aid volunteers, and researchers face sprawling PDF bundles of court orders, filings, annexures, and statutory citations where missed dates or unverified references cause severe procedural harm.",
+      "whyItMatters": "Without structured tooling, litigants and legal researchers struggle to organise multi-order case files, deadlines, and cited precedents accurately. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Legal process intelligence for legal document processing, case timelines, orders, deadlines, evidence organisation, and judgment retrieval with citations. Planned pipeline: order-parser → timeline-builder → deadline-engine → evidence-vault → citation-search.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track Recall@K against a documented baseline before release.",
+        "Measurable target (not yet achieved): track MRR against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Deadline extraction accuracy against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Citation verification rate against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Legal-aid clinics, law students, academic researchers, and self-represented citizens organising their own records.",
+        "Use cases: parse order/case PDFs → construct chronological event timeline → surface explicit procedural dates/deadlines for human verification → organise evidence annexures → retrieve public judgments with exact verifiable citations."
+      ],
+      "category": "Legal & Document Intelligence",
+      "techStack": [
+        "Python",
+        "Document Retrieval",
+        "Citation Index"
+      ],
+      "modules": [
+        "order-parser",
+        "timeline-builder",
+        "deadline-engine",
+        "evidence-vault",
+        "citation-search"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Parse court orders, pleadings, and annexures while preserving page, paragraph, court, case number, and order-date metadata.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Build chronological case timelines linking each event to the exact source page/excerpt.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Extract explicit filing/hearing/compliance dates with mandatory human-verification flag — never compute statutory limitation periods automatically without authoritative rule review.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Retrieve judgments and statutes with strict citation verification: reject/flag any citation not resolvable to the indexed source corpus (zero hallucinated citations).",
+          "state": "Planned"
+        },
+        {
+          "name": "FR5",
+          "description": "Display persistent disclaimer: *\"Informational record-organisation tool only — not legal advice.\"*",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "order-parser → timeline-builder → deadline-engine → evidence-vault → citation-search",
+        "pipeline": [
+          "order-parser",
+          "timeline-builder",
+          "deadline-engine",
+          "evidence-vault",
+          "citation-search"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (public/synthetic mock case bundles only).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "order-parser",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "timeline-builder",
+            "responsibility": "Process stage 2 within proposed NYAY TRACE pipeline"
+          },
+          {
+            "step": 3,
+            "component": "deadline-engine",
+            "responsibility": "Process stage 3 within proposed NYAY TRACE pipeline"
+          },
+          {
+            "step": 4,
+            "component": "evidence-vault",
+            "responsibility": "Process stage 4 within proposed NYAY TRACE pipeline"
+          },
+          {
+            "step": 5,
+            "component": "citation-search",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Parse court orders, pleadings, and annexures while preserving page, paragraph, court, case number, and order-date metadata.",
+          "FR2: Build chronological case timelines linking each event to the exact source page/excerpt.",
+          "FR3: Extract explicit filing/hearing/compliance dates with mandatory human-verification flag — never compute statutory limitation periods automatically without authoritative rule review.",
+          "FR4: Retrieve judgments and statutes with strict citation verification: reject/flag any citation not resolvable to the indexed source corpus (zero hallucinated citations).",
+          "FR5: Display persistent disclaimer: *\"Informational record-organisation tool only — not legal advice.\"*"
+        ],
+        "nonFunctional": [
+          "NFR1: Strict confidential case-file isolation; zero implicit transmission to external AI APIs."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: Recall@K, MRR, Deadline extraction accuracy, Citation verification rate (target: 100% resolvable citations; unverified references suppressed or flagged).",
+        "metrics": [
+          "Recall@K",
+          "MRR",
+          "Deadline extraction accuracy",
+          "Citation verification rate"
+        ]
+      },
+      "dataGovernance": "- Use strictly public, open-access court judgments/statutes (with documented court source attribution) and synthetic mock case bundles for tests. - Prohibit committing confidential client filings or sealed/sensitive personal records (e.g., family, minor, or victim identities).",
+      "securityPrivacy": "- Private-by-default encrypted vault option, strict access isolation between cases, zero external logging of legal text, PDF parser sandboxing, immutable provenance hashes for ingested orders.",
+      "testingRequirements": "Unit tests for order-date extraction & timezone/calendar correctness, adversarial fabricated-citation rejection tests (0 fake citations allowed), cross-case access-isolation tests, Recall@K/MRR benchmarks.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, mandatory legal/CRITICAL-risk review, zero-hallucination citation gate verification, and Gate 0 closure.",
+      "stackDetails": "Python, PDF/OCR pipeline, SQLite FTS5 / retrieval index, strict citation verifier, monochrome timeline UI.",
+      "riskClass": "CRITICAL",
+      "safetyNotice": "Strictly informational with exact citations. Never claim to replace qualified legal advice.",
+      "evaluationMetrics": [
+        "Recall@K",
+        "MRR",
+        "Deadline extraction accuracy",
+        "Citation verification rate"
+      ],
+      "milestones": [
+        {
+          "id": "nyay-trace-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "nyay-trace-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/nyay-trace.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/nyay-trace.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "3af0cf2aa67c806678b7ee5bebe0050e18b7674526727166436deb6eee9d531c",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    },
+    {
+      "id": "jugaad-lab",
+      "number": 17,
+      "name": "JUGAAD LAB",
+      "slug": "jugaad-lab",
+      "tagline": "Constrained hardware ideas to safe, simulated prototypes.",
+      "shortDescription": "Engineering problem-to-buildable-solution intelligence translating requirements and constraints into components, circuit diagrams, Arduino/ESP32 code, assembly guidance, and simulation.",
+      "problem": "Student builders struggle to go from a constrained hardware problem statement to verified components, safe wiring, and working firmware.",
+      "problemStatement": "Student builders and makers often struggle to translate a constrained real-world engineering problem into verified compatible components, safe wiring diagrams, compilable Arduino/ESP32 firmware, and testable simulations.",
+      "whyItMatters": "Without structured tooling, student builders struggle to go from a constrained hardware problem statement to verified components, safe wiring, and working firmware. This creates preventable cost, delay, or safety risk for everyday users.",
+      "proposedSolution": "Engineering problem-to-buildable-solution intelligence translating requirements and constraints into components, circuit diagrams, Arduino/ESP32 code, assembly guidance, and simulation. Planned pipeline: constraint-spec → bom-planner → schematic-gen → firmware-templates → safety-review.",
+      "expectedOutcomes": [
+        "Measurable target (not yet achieved): track BOM constraint validity against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Pinout conflict rate against a documented baseline before release.",
+        "Measurable target (not yet achieved): track Simulation pass rate against a documented baseline before release."
+      ],
+      "targetUsers": [
+        "Engineering students, campus maker clubs, open-hardware contributors, and prototyping educators.",
+        "Use cases: define problem & constraints (budget, power, sensors, environment) → generate validated Bill of Materials (BOM) → check voltage/pinout/current compatibility → draft schematic + Arduino/ESP32 firmware → run Wokwi/simulation checks → mandatory safety review checklist before physical build."
+      ],
+      "category": "Hardware & Embedded Engineering",
+      "techStack": [
+        "Python",
+        "Arduino/ESP32",
+        "Wokwi/Simulation",
+        "Safety Checklists"
+      ],
+      "modules": [
+        "constraint-spec",
+        "bom-planner",
+        "schematic-gen",
+        "firmware-templates",
+        "safety-review"
+      ],
+      "capabilities": [
+        {
+          "name": "FR1",
+          "description": "Structured constraint schema capturing power budget, supply voltage (3.3V / 5V / mains-prohibited flag), sensors/actuators, MCU target (Arduino Uno, ESP32), cost ceiling, and operating environment.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR2",
+          "description": "Deterministic BOM validator enforcing voltage-level matching, pinout conflict checks, current-draw limits, and pull-up/resistor requirements.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR3",
+          "description": "Generate machine-readable wiring netlists/diagrams and compilable Arduino/ESP32 starter firmware templates.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR4",
+          "description": "Integrate simulation-first verification (e.g., Wokwi JSON configs / mock sensor harnesses) before recommending hardware assembly.",
+          "state": "Planned"
+        },
+        {
+          "name": "FR5",
+          "description": "Hard Safety Gate: Automatically block and require qualified human safety review whenever a design mentions mains AC (> 24V AC / > 48V DC), LiPo/lithium charging, heaters, high-current motors, structural loads, pressure, or medical/life-safety use.",
+          "state": "Planned"
+        }
+      ],
+      "architecture": {
+        "status": "Proposed",
+        "summary": "constraint-spec → bom-planner → schematic-gen → firmware-templates → safety-review",
+        "pipeline": [
+          "constraint-spec",
+          "bom-planner",
+          "schematic-gen",
+          "firmware-templates",
+          "safety-review"
+        ],
+        "repoStructure": "Standard UNBOUND template: .github/, src/, tests/, notebooks/, configs/, docs/, scripts/, data/ (verified component specs & simulation fixtures).",
+        "dataFlow": [
+          {
+            "step": 1,
+            "component": "constraint-spec",
+            "responsibility": "Ingest, validate & normalise inputs (strict privacy checks)"
+          },
+          {
+            "step": 2,
+            "component": "bom-planner",
+            "responsibility": "Process stage 2 within proposed JUGAAD LAB pipeline"
+          },
+          {
+            "step": 3,
+            "component": "schematic-gen",
+            "responsibility": "Process stage 3 within proposed JUGAAD LAB pipeline"
+          },
+          {
+            "step": 4,
+            "component": "firmware-templates",
+            "responsibility": "Process stage 4 within proposed JUGAAD LAB pipeline"
+          },
+          {
+            "step": 5,
+            "component": "safety-review",
+            "responsibility": "Present evidence-backed outputs, evaluation, or docs for human review"
+          }
+        ]
+      },
+      "requirements": {
+        "functional": [
+          "FR1: Structured constraint schema capturing power budget, supply voltage (3.3V / 5V / mains-prohibited flag), sensors/actuators, MCU target (Arduino Uno, ESP32), cost ceiling, and operating environment.",
+          "FR2: Deterministic BOM validator enforcing voltage-level matching, pinout conflict checks, current-draw limits, and pull-up/resistor requirements.",
+          "FR3: Generate machine-readable wiring netlists/diagrams and compilable Arduino/ESP32 starter firmware templates.",
+          "FR4: Integrate simulation-first verification (e.g., Wokwi JSON configs / mock sensor harnesses) before recommending hardware assembly.",
+          "FR5: Hard Safety Gate: Automatically block and require qualified human safety review whenever a design mentions mains AC (> 24V AC / > 48V DC), LiPo/lithium charging, heaters, high-current motors, structural loads, pressure, or medical/life-safety use."
+        ],
+        "nonFunctional": [
+          "NFR1: Never fabricate component ratings, datasheet limits, or Indian market prices — cite verified part datasheets or mark values *\"unverified\"*."
+        ],
+        "scope": "Defined in canonical spec v1.0.0."
+      },
+      "aiMl": {
+        "applicable": true,
+        "notes": "- Metrics: BOM constraint validity, Pinout conflict rate, Simulation pass rate, hazard-gate recall (100% on mains/LiPo/thermal test fixtures).",
+        "metrics": [
+          "BOM constraint validity",
+          "Pinout conflict rate",
+          "Simulation pass rate"
+        ]
+      },
+      "dataGovernance": "- Component catalog sourced strictly from manufacturer datasheets and open-hardware libraries with explicit source URLs and revision dates. - Track open-hardware licence attribution (OSHWA/CC-BY-SA/MIT) for reused footprints or schematics.",
+      "securityPrivacy": "- Hard-coded safety blocker (never overridable by AI), firmware security defaults (no hardcoded Wi-Fi secrets, safe watchdog/bounds checks), static check for dangerous patterns.",
+      "testingRequirements": "Unit tests for 3.3V/5V mismatch & pinout conflict detection, adversarial hazard-gate tests (mains/battery/heater triggers), firmware compile checks, BOM datasheet provenance checks.",
+      "activationCriteria": "Requires approved v1.0 spec, named Project Lead + Backup Maintainer, mandatory CRITICAL physical/electrical safety reviewer appointment, and Gate 0 closure.",
+      "stackDetails": "Python, JSON constraint/BOM schemas, Arduino/ESP32 C++ templates, Wokwi/simulation manifests, mandatory safety-checklist engine.",
+      "riskClass": "CRITICAL",
+      "safetyNotice": "Mandatory human safety review for physical, electrical, thermal, and high-voltage systems before assembly.",
+      "evaluationMetrics": [
+        "BOM constraint validity",
+        "Pinout conflict rate",
+        "Simulation pass rate"
+      ],
+      "milestones": [
+        {
+          "id": "jugaad-lab-m1",
+          "title": "M1: Draft v1.0.0 specification (completed — awaiting governance review)",
+          "status": "Draft Complete",
+          "objective": "Establish clear scope, safety boundaries, and evaluation plan.",
+          "acceptanceCriteria": "Spec v1.0.0 merged & hashed in registry.",
+          "startDate": null,
+          "targetDate": null
+        },
+        {
+          "id": "jugaad-lab-m2",
+          "title": "M2: Review & approve spec before repository provisioning",
+          "status": "Planned",
+          "objective": "Awaiting governance approval and project activation.",
+          "acceptanceCriteria": "Approved spec + named owners + Gate 0 closure.",
+          "startDate": null,
+          "targetDate": null
+        }
+      ],
+      "lifecycle": {
+        "governance": "PROPOSED",
+        "development": "PLANNING",
+        "release": "DRAFT",
+        "deployment": "NOT_DEPLOYED",
+        "maintenance": "PAUSED",
+        "participation": "SPEC_REQUIRED"
+      },
+      "links": {
+        "githubRepo": null,
+        "demoUrl": null,
+        "latestRelease": null,
+        "specPath": "specs/jugaad-lab.md",
+        "specGithubUrl": "https://github.com/N8N-DSC/project-unbound/blob/main/specs/jugaad-lab.md"
+      },
+      "specVersion": "1.0.0",
+      "specSha256": "e0c714e6a3caf6098b2b35239f2ea33eab3853e1e9ffb2963703f69a35824873",
+      "intelligence": {
+        "specSectionsPresent": 13,
+        "specStatus": "Draft",
+        "activationReadiness": "Blocked (Gate 0 OPEN — named owners & approvals pending)",
+        "repositoryStatus": "Not provisioned yet",
+        "securityReviewStatus": "Not yet reviewed",
+        "documentationReadiness": "Spec v1.0.0 drafted (13 sections); contributor docs pending activation"
+      },
+      "updatedAt": "2026-12-29T14:43:54Z"
+    }
+  ]
+}

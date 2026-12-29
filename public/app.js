@@ -5,10 +5,14 @@
  */
 import { renderChordGraph } from './chord.js';
 import { mountHeroFx } from './hero-fx.js';
+import { renderProjectDetailView } from './project-detail.js';
 
 const state = {
   view: 'home',
   projects: [],
+  detailsById: null,
+  catalogueMode: 'grid',
+  pdState: { id: null, tab: 'overview', docCat: 'overview', taskView: 'list', taskFilter: '', activityFilter: 'ALL', live: null },
   opportunities: [],
   activity: [],
   health: null,
@@ -55,14 +59,17 @@ function relativeTime(iso) {
   return `${Math.floor(h / 24)}d ago`;
 }
 
+let statusTimer;
 function showStatus(msg, isError = false) {
   const banner = document.getElementById('status-banner');
   if (!banner) return;
+  clearTimeout(statusTimer);
   banner.className = isError ? 'status-banner error' : 'status-banner';
   banner.setAttribute('role', isError ? 'alert' : 'status');
   banner.innerHTML = `<span>${isError ? '&#10006; ' : '&#10003; '}${esc(msg)}</span><button type="button" id="status-dismiss" aria-label="Dismiss">&times;</button>`;
   document.getElementById('status-dismiss').onclick = () => banner.classList.add('hidden');
   banner.classList.remove('hidden');
+  if (!isError) statusTimer = setTimeout(() => banner.classList.add('hidden'), 4500);
 }
 
 async function withBusy(btn, label, fn) {
@@ -137,11 +144,16 @@ function projectVisual(p) {
   return { img: '/assets/proj-analytics.webp', icon: '<path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/>' };
 }
 
+function lifecycleChip(gov) {
+  if (gov === 'APPROVED') return { label: 'Active', cls: 'status-chip ok' };
+  if (gov === 'UNDER_REVIEW') return { label: 'Under Review', cls: 'status-chip warn-pill' };
+  return { label: 'Proposed', cls: 'status-chip' };
+}
+
 // SINGLE unified card renderer used identically on Home, Projects, and My Projects!
 function renderUnifiedProjectCard(p, { showJoin = false, showLeave = false } = {}) {
   const vis = projectVisual(p);
-  const chipLabel = p.governance_status === 'UNDER_REVIEW' ? 'Under Review' : p.governance_status === 'APPROVED' ? 'Active' : 'Proposed';
-  const chipCls = p.governance_status === 'APPROVED' ? 'status-chip ok' : p.governance_status === 'UNDER_REVIEW' ? 'status-chip warn-pill' : 'status-chip';
+  const { label: chipLabel, cls: chipCls } = lifecycleChip(p.governance_status);
   const tags = projectTags(p);
   const joined = isMemberOf(p.id);
 
@@ -167,7 +179,7 @@ function renderUnifiedProjectCard(p, { showJoin = false, showLeave = false } = {
         </div>
       </button>
       ${(showJoin || showLeave) ? `<div class="feat-card-actions">
-        <button type="button" class="btn-outline-sm" data-open="${esc(p.id)}" style="flex:1;">Spec &amp; Tasks</button>
+        <button type="button" class="btn-outline-sm" data-open="${esc(p.id)}" style="flex:1;">View Project</button>
         ${showJoin ? `<button type="button" class="${joined ? 'btn-outline-sm ok-txt' : 'btn-solid-white sm'}" data-join="${esc(p.id)}" style="flex:1;">${joined ? '✓ Joined' : 'Join'}</button>` : ''}
         ${showLeave ? `<button type="button" class="btn-outline-sm err-txt" data-leave="${esc(p.id)}">Leave</button>` : ''}
       </div>` : ''}
@@ -197,6 +209,7 @@ function navigate(target) {
   if (target === 'home') renderHome();
   if (target === 'discover') renderChordGraph(document.getElementById('chord-map-host'), state.projects, openProjectDetail);
   if (target === 'projects') renderProjectsGrid();
+  if (target === 'project-detail' && state.pdState.id) renderCurrentProjectDetail();
   if (target === 'tasks') renderKanban();
   if (target === 'prs') renderPrsView();
   if (target === 'proposals') renderProposalsView();
@@ -230,6 +243,13 @@ async function loadBootstrap() {
     for (const c of projectsRes.categories) {
       const opt = document.createElement('option'); opt.value = c; opt.textContent = c;
       catSel.appendChild(opt);
+    }
+    const techSel = document.getElementById('tech-filter');
+    const techSet = new Set();
+    for (const p of state.projects) for (const t of projectTags(p)) techSet.add(t);
+    for (const t of [...techSet].sort()) {
+      const opt = document.createElement('option'); opt.value = t; opt.textContent = t;
+      techSel.appendChild(opt);
     }
     const kbSel = document.getElementById('kanban-project-filter');
     for (const p of state.projects) {
@@ -296,25 +316,62 @@ function renderHome() {
   }
 }
 
-// ── ALL 17 PROJECTS (Exact Same Visual Card as Home!) ─────────────────
+// ── ALL 17 PROJECTS (Search, Category, Tech, Risk, Lifecycle, Opportunity, Sort, Grid/List) ─
 function renderProjectsGrid() {
   const q = document.getElementById('search-input').value.trim().toLowerCase();
   const cat = document.getElementById('category-filter').value;
+  const tech = document.getElementById('tech-filter')?.value || '';
   const risk = document.getElementById('risk-filter').value;
-  const status = document.getElementById('status-filter').value;
-  const items = state.projects.filter((p) =>
-    (!q || `${p.name} ${p.description} ${p.problem} ${p.category}`.toLowerCase().includes(q))
-    && (!cat || p.category === cat)
-    && (!risk || p.risk_class === risk)
-    && (!status || p.participation_status === status),
-  );
+  const gov = document.getElementById('status-filter').value;
+  const opp = document.getElementById('opp-filter')?.value || '';
+  const sort = document.getElementById('sort-filter')?.value || 'number';
+  const riskRank = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
+
+  const items = state.projects
+    .filter((p) => {
+      const tags = projectTags(p);
+      return (!q || `${p.name} ${p.description} ${p.problem} ${p.category} ${tags.join(' ')}`.toLowerCase().includes(q))
+        && (!cat || p.category === cat)
+        && (!tech || tags.includes(tech))
+        && (!risk || p.risk_class === risk)
+        && (!gov || p.governance_status === gov)
+        && (!opp || (opp === 'HAS_TASKS' ? (p.issue_counts?.open || 0) > 0 : p.participation_status === opp));
+    })
+    .sort((a, b) => {
+      if (sort === 'name') return a.name.localeCompare(b.name);
+      if (sort === 'risk') return (riskRank[b.risk_class] || 0) - (riskRank[a.risk_class] || 0) || a.project_number - b.project_number;
+      if (sort === 'tasks') return (b.issue_counts?.open || 0) - (a.issue_counts?.open || 0) || a.project_number - b.project_number;
+      return a.project_number - b.project_number;
+    });
+
   document.getElementById('projects-count-pill').textContent = `${items.length} / ${state.projects.length} projects`;
   const grid = document.getElementById('project-grid');
+  grid.className = state.catalogueMode === 'list' ? 'cat-list-view' : 'featured-grid full-catalog-grid';
   if (!items.length) {
     grid.innerHTML = '<div class="surface-card"><p class="err-txt">No projects match those filters.</p></div>';
     return;
   }
-  grid.innerHTML = items.map((p) => renderUnifiedProjectCard(p, { showJoin: true })).join('');
+  if (state.catalogueMode === 'list') {
+    grid.innerHTML = items.map((p) => {
+      const vis = projectVisual(p);
+      const tags = projectTags(p);
+      const { label: chipLabel, cls: chipCls } = lifecycleChip(p.governance_status);
+      return `<article class="proj-list-row">
+        <img src="${vis.img}" alt="" class="proj-list-thumb" loading="lazy" decoding="async" />
+        <div>
+          <div class="proj-list-title"><span class="pill">#${String(p.project_number).padStart(2, '0')}</span><strong>${esc(p.name)}</strong><span class="pill risk-${esc(p.risk_class.toLowerCase())}">${esc(p.risk_class)}</span></div>
+          <p>${esc(p.problem)}</p>
+        </div>
+        <div class="tag-row">${tags.map((t) => `<span class="tech-pill">${esc(t)}</span>`).join('')}<span class="${chipCls}">${esc(chipLabel)}</span></div>
+        <div class="head-actions">
+          <button type="button" class="btn-outline-sm" data-open="${esc(p.id)}">View Project</button>
+          <button type="button" class="${isMemberOf(p.id) ? 'btn-outline-sm ok-txt' : 'btn-solid-white sm'}" data-join="${esc(p.id)}">${isMemberOf(p.id) ? '✓ Joined' : 'Join'}</button>
+        </div>
+      </article>`;
+    }).join('');
+  } else {
+    grid.innerHTML = items.map((p) => renderUnifiedProjectCard(p, { showJoin: true })).join('');
+  }
   grid.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openProjectDetail(b.dataset.open));
   grid.querySelectorAll('[data-join]').forEach((b) => b.onclick = () => handleJoin(b.dataset.join, b));
 }
@@ -928,92 +985,75 @@ async function renderGovernance() {
   } catch { adminPanel.classList.add('hidden'); }
 }
 
-// ── PROJECT DETAIL MODAL ──────────────────────────────────────────────
-async function openProjectDetail(projectId) {
-  state.lastTriggerProjectId = projectId;
-  const dlg = document.getElementById('project-modal');
-  const body = document.getElementById('modal-body');
-  let data;
-  try { data = await api(`/api/projects/${encodeURIComponent(projectId)}`); } catch (err) {
-    showStatus(`Failed to open project: ${err.message}`, true); return;
+// ── REUSABLE FULL-PAGE PROJECT DETAIL WORKSPACE ───────────────────────
+async function ensureDetailsLoaded() {
+  if (state.detailsById) return state.detailsById;
+  try {
+    const res = await fetch('/data/projects-detail.json');
+    const data = await res.json();
+    state.detailsById = Object.fromEntries((data.projects || []).map((p) => [p.id, p]));
+  } catch {
+    state.detailsById = {};
   }
-  const p = data.project;
-  const member = isMemberOf(p.id);
-  const myClaims = new Set((state.me?.activeClaims || []).map((c) => c.issue_id));
-  const prsRes = await api(`/api/projects/${encodeURIComponent(p.id)}/prs`).catch(() => ({ items: [] }));
+  return state.detailsById;
+}
 
-  document.getElementById('modal-title').textContent = `#${String(p.project_number).padStart(2, '0')} ${p.name}`;
-  body.innerHTML = `
-    <p><strong>Problem:</strong> ${esc(p.problem)}</p>
-    <div class="safety-box"><strong>SAFETY NOTICE (${esc(p.risk_class)}):</strong> ${esc(p.safety_notice)}</div>
-    <div class="table-scroll"><table class="lifecycle-table">
-      <thead><tr><th>Governance</th><th>Development</th><th>Release</th><th>Deployment</th><th>Maintenance</th><th>Spec</th></tr></thead>
-      <tbody><tr><td>${esc(p.governance_status)}</td><td>${esc(p.development_status)}</td><td>${esc(p.release_status)}</td><td>${esc(p.deployment_status)}</td><td>${esc(p.maintenance_status)}</td><td>v${esc(p.spec_version)}</td></tr></tbody>
-    </table></div>
-    <p class="muted-note">Modules: ${data.modules.map((m) => `<code>${esc(m.slug)}</code>`).join(', ')}</p>
-    <div class="inline-row" style="margin:12px 0;">
-      <button type="button" class="btn-outline-sm" id="btn-view-spec">Read Full Spec</button>
-      <button type="button" class="btn-outline-sm" id="btn-export-md">Export MD</button>
-      <button type="button" class="btn-outline-sm" id="btn-export-json">Export JSON</button>
-      ${member ? '<span class="pill ok-pill">✓ Joined</span>' : '<button type="button" class="btn-solid-white sm" id="btn-modal-join">Join Project</button>'}
-    </div>
-    <div id="export-output"></div>
-    <p id="modal-status" class="error-text" role="alert"></p>
+async function renderCurrentProjectDetail() {
+  const host = document.getElementById('project-detail-host');
+  const id = state.pdState.id;
+  if (!id || !host) return;
+  const details = await ensureDetailsLoaded();
+  const detail = details[id];
+  const baseProj = state.projects.find((p) => p.id === id) || { id, category: detail?.category || '' };
+  await renderProjectDetailView(host, {
+    projectId: id,
+    detail,
+    liveProject: state.pdState.live,
+    tab: state.pdState.tab,
+    docCat: state.pdState.docCat,
+    taskView: state.pdState.taskView,
+    taskFilter: state.pdState.taskFilter,
+    activityFilter: state.pdState.activityFilter,
+    vis: projectVisual(baseProj),
+    isMember: isMemberOf(id),
+    myClaims: new Set((state.me?.activeClaims || []).map((c) => c.issue_id)),
+    signedIn: Boolean(state.token),
+    proposals: state.cache.proposals?.items || [],
+    onBack: () => { window.history.replaceState({}, document.title, '/'); navigate('projects'); },
+    onTab: (t) => { state.pdState.tab = t; renderCurrentProjectDetail(); },
+    onDocCat: (c) => { state.pdState.docCat = c; renderCurrentProjectDetail(); },
+    onTaskView: (v) => { state.pdState.taskView = v; renderCurrentProjectDetail(); },
+    onTaskFilter: (q) => { state.pdState.taskFilter = q; renderCurrentProjectDetail(); },
+    onActivityFilter: (f) => { state.pdState.activityFilter = f; renderCurrentProjectDetail(); },
+    onJoin: async (pid) => { await handleJoin(pid); await openProjectDetail(pid, state.pdState.tab); },
+    onOpenAuth: () => openAuthModal('magic'),
+    onRefresh: async () => { await Promise.all([loadMe(), loadBootstrap()]); await openProjectDetail(id, state.pdState.tab); },
+    api,
+    showStatus,
+    relativeTime,
+  });
+}
 
-    <hr class="divider" />
-    <h3 style="margin:0 0 8px;">Tasks &amp; Issues (${data.issues.length})</h3>
-    ${data.issues.length ? `<ul class="mono-list">${data.issues.map((i) => `<li><strong>[${esc(i.status)}]</strong> ${esc(i.title)} ${member && i.status === 'OPEN' ? `<button type="button" class="btn-outline-sm ok-txt" data-claim="${esc(i.id)}">Claim</button>` : ''} ${member && myClaims.has(i.id) ? `<button type="button" class="btn-outline-sm err-txt" data-modal-release="${esc(i.id)}">Release</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted-note">No issues posted yet.</p>'}
-    ${member ? `
-      <details style="margin-top:8px;"><summary style="cursor:pointer;font-size:12.5px;">+ Create Starter Issue</summary>
-        <form id="new-issue-form" class="stack-form" style="margin-top:8px;">
-          <input id="iss-title" required minlength="4" maxlength="180" placeholder="Short task title" />
-          <textarea id="iss-problem" required minlength="8" rows="2" placeholder="What should be built or verified?"></textarea>
-          <select id="iss-module">${data.modules.map((m) => `<option value="${esc(m.slug)}">${esc(m.slug)}</option>`).join('')}</select>
-          <button type="submit" class="btn-solid-white sm">Create Issue</button>
-        </form></details>
-      <details style="margin-top:8px;"><summary style="cursor:pointer;font-size:12.5px;">+ Log Contribution</summary>
-        <form id="new-contrib-form" class="stack-form" style="margin-top:8px;">
-          <select id="ctr-kind">${ALL_CONTRIB_KINDS.map((k) => `<option>${k}</option>`).join('')}</select>
-          <input id="ctr-summary" required minlength="4" maxlength="500" placeholder="What did you contribute?" />
-          <button type="submit" class="btn-solid-white sm">Save Contribution</button>
-        </form></details>` : '<p class="muted-note">Join this project to post tasks or log contributions.</p>'}
-    <hr class="divider" />
-    <h3 style="margin:0 0 6px;">Pull Requests (${prsRes.items.length}) &middot; ADRs (${data.adrs.length})</h3>
-    <p class="muted-note">${prsRes.items.length ? `${prsRes.items.length} synced PR(s).` : 'GitHub repo not provisioned yet (0/17 repos created).'}</p>`;
-
-  const setErr = (m) => { document.getElementById('modal-status').textContent = m; };
-  document.getElementById('btn-view-spec').onclick = async () => {
-    const sp = await api(`/api/projects/${encodeURIComponent(p.id)}/spec`);
-    document.getElementById('export-output').innerHTML = `<pre class="export-box">${esc(sp.content)}</pre>`;
-  };
-  const doExport = async (fmt) => {
-    const exp = await api(`/api/projects/${encodeURIComponent(p.id)}/export?format=${fmt}`);
-    document.getElementById('export-output').innerHTML = `<pre class="export-box">${esc(exp.content)}</pre>`;
-  };
-  document.getElementById('btn-export-md').onclick = () => doExport('MARKDOWN').catch((e) => setErr(e.message));
-  document.getElementById('btn-export-json').onclick = () => doExport('JSON').catch((e) => setErr(e.message));
-  document.getElementById('btn-modal-join')?.addEventListener('click', async (e) => { await handleJoin(p.id, e.target); if (state.token) openProjectDetail(p.id); });
-  body.querySelectorAll('[data-claim]').forEach((b) => b.onclick = async () => {
-    try { await api(`/api/issues/${encodeURIComponent(b.dataset.claim)}/claim`, { method: 'POST', body: '{}' }); await Promise.all([loadMe(), loadBootstrap()]); showStatus('Task claimed successfully.'); openProjectDetail(p.id); } catch (err) { setErr(err.message); }
-  });
-  body.querySelectorAll('[data-modal-release]').forEach((b) => b.onclick = async () => {
-    try { await api(`/api/issues/${encodeURIComponent(b.dataset.modalRelease)}/release`, { method: 'POST', body: '{}' }); await Promise.all([loadMe(), loadBootstrap()]); showStatus('Task claim released.'); openProjectDetail(p.id); } catch (err) { setErr(err.message); }
-  });
-  document.getElementById('new-issue-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try {
-      await api(`/api/projects/${encodeURIComponent(p.id)}/issues`, { method: 'POST', body: JSON.stringify({ title: document.getElementById('iss-title').value, problemStatement: document.getElementById('iss-problem').value, moduleSlug: document.getElementById('iss-module').value }) });
-      await loadBootstrap(); showStatus('Issue created successfully.'); openProjectDetail(p.id);
-    } catch (err) { setErr(err.message); }
-  });
-  document.getElementById('new-contrib-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try {
-      await api(`/api/projects/${encodeURIComponent(p.id)}/contributions`, { method: 'POST', body: JSON.stringify({ kind: document.getElementById('ctr-kind').value, summary: document.getElementById('ctr-summary').value }) });
-      await loadMe(); showStatus('Contribution recorded successfully.'); openProjectDetail(p.id);
-    } catch (err) { setErr(err.message); }
-  });
-  if (!dlg.open) dlg.showModal();
+async function openProjectDetail(projectId, initialTab = 'overview') {
+  state.lastTriggerProjectId = projectId;
+  if (state.pdState.id !== projectId) {
+    state.pdState = { id: projectId, tab: initialTab, docCat: 'overview', taskView: 'list', taskFilter: '', activityFilter: 'ALL', live: null };
+  } else if (initialTab) {
+    state.pdState.tab = initialTab;
+  }
+  window.history.replaceState({}, document.title, `/#project/${encodeURIComponent(projectId)}`);
+  navigate('project-detail');
+  // Fetch live project + PRs + proposals in parallel and re-render immediately when ready
+  const [live, prsRes, propsRes] = await Promise.all([
+    api(`/api/projects/${encodeURIComponent(projectId)}`).catch(() => null),
+    api(`/api/projects/${encodeURIComponent(projectId)}/prs`).catch(() => ({ items: [] })),
+    state.cache.proposals ? Promise.resolve(state.cache.proposals) : api('/api/proposals').catch(() => ({ items: [] })),
+  ]);
+  state.cache.proposals = propsRes;
+  if (state.pdState.id === projectId) {
+    state.pdState.live = live ? { ...live, prs: prsRes.items || [] } : { prs: prsRes.items || [] };
+    if (state.view === 'project-detail') renderCurrentProjectDetail();
+  }
 }
 
 async function handleJoin(projectId, btn) {
@@ -1166,9 +1206,21 @@ window.addEventListener('keydown', (e) => {
 });
 let filterTimer;
 document.getElementById('search-input').addEventListener('input', () => { clearTimeout(filterTimer); filterTimer = setTimeout(renderProjectsGrid, 120); });
-for (const id of ['category-filter', 'risk-filter', 'status-filter']) document.getElementById(id).addEventListener('change', renderProjectsGrid);
+for (const id of ['category-filter', 'tech-filter', 'risk-filter', 'status-filter', 'opp-filter', 'sort-filter']) {
+  document.getElementById(id)?.addEventListener('change', renderProjectsGrid);
+}
+document.querySelectorAll('[data-cat-view]').forEach((btn) => btn.addEventListener('click', () => {
+  state.catalogueMode = btn.dataset.catView;
+  document.querySelectorAll('[data-cat-view]').forEach((b) => b.classList.toggle('active', b === btn));
+  renderProjectsGrid();
+}));
 document.getElementById('reset-filters-btn').onclick = () => {
-  for (const id of ['search-input', 'category-filter', 'risk-filter', 'status-filter']) document.getElementById(id).value = '';
+  for (const id of ['search-input', 'category-filter', 'tech-filter', 'risk-filter', 'status-filter', 'opp-filter']) {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  }
+  const sortEl = document.getElementById('sort-filter');
+  if (sortEl) sortEl.value = 'number';
   renderProjectsGrid();
 };
 
@@ -1221,6 +1273,15 @@ if (state.pendingGhCode && state.pendingGhState) {
   renderHome(); openAuthModal('reset');
 } else if (state.pendingVerifyToken && state.me) {
   navigate('portal');
+} else if (window.location.hash.startsWith('#project/')) {
+  const pid = decodeURIComponent(window.location.hash.slice('#project/'.length));
+  openProjectDetail(pid);
 } else {
   renderHome();
 }
+
+window.addEventListener('hashchange', () => {
+  if (window.location.hash.startsWith('#project/')) {
+    openProjectDetail(decodeURIComponent(window.location.hash.slice('#project/'.length)));
+  }
+});

@@ -279,35 +279,59 @@
           <div id="chord-map-host"></div>
         </section>
 
-        <!-- VIEW: ALL 17 PROJECTS (Identical Editorial Card Design as Home!) -->
+        <!-- VIEW: ALL 17 PROJECTS (Identical Editorial Card Design + Grid/List + Full Filters) -->
         <section id="view-projects" class="view hidden" aria-label="All 17 projects">
           <div class="page-head row-head">
             <div>
-              <h1>All 17 Projects</h1>
-              <p>Every concept preserved with its own v1.0.0 spec — filter by category, risk class, or status.</p>
+              <h1>Projects</h1>
+              <p>All 17 distinct engineering projects — filter by category, tech, lifecycle, or contribution opportunity.</p>
             </div>
-            <span class="pill ok-pill" id="projects-count-pill">17 projects</span>
+            <div class="head-actions">
+              <span class="pill ok-pill" id="projects-count-pill">17 projects</span>
+              <div class="chord-mode-group" role="tablist" aria-label="Catalogue view mode">
+                <button type="button" class="wf-mode-btn active" data-cat-view="grid">Grid</button>
+                <button type="button" class="wf-mode-btn" data-cat-view="list">List</button>
+              </div>
+            </div>
           </div>
-          <div class="filter-bar" role="search">
-            <input id="search-input" type="search" placeholder="Search 17 projects by name, problem, or category..." aria-label="Search projects" />
+          <div class="filter-bar cat-filter-bar" role="search">
+            <input id="search-input" type="search" placeholder="Search 17 projects by name, problem, or tech..." aria-label="Search projects" />
             <select id="category-filter" aria-label="Filter by category"><option value="">All Categories</option></select>
+            <select id="tech-filter" aria-label="Filter by technology"><option value="">All Tech</option></select>
             <select id="risk-filter" aria-label="Filter by risk class">
-              <option value="">All Risk Classes</option>
+              <option value="">All Risk</option>
               <option value="LOW">LOW</option>
               <option value="MEDIUM">MEDIUM</option>
               <option value="HIGH">HIGH</option>
               <option value="CRITICAL">CRITICAL</option>
             </select>
-            <select id="status-filter" aria-label="Filter by participation status">
-              <option value="">All Status</option>
-              <option value="PILOT_READY">PILOT_READY</option>
-              <option value="OPEN">OPEN</option>
-              <option value="SPEC_REQUIRED">SPEC_REQUIRED</option>
-              <option value="PAUSED">PAUSED</option>
+            <select id="status-filter" aria-label="Filter by lifecycle status">
+              <option value="">All Lifecycle</option>
+              <option value="UNDER_REVIEW">Under Review</option>
+              <option value="PROPOSED">Proposed</option>
+              <option value="APPROVED">Approved</option>
+              <option value="PAUSED">Paused</option>
+            </select>
+            <select id="opp-filter" aria-label="Filter by opportunity">
+              <option value="">All Opportunities</option>
+              <option value="HAS_TASKS">Has Open Tasks</option>
+              <option value="PILOT_READY">Pilot Review Ready</option>
+              <option value="SPEC_REQUIRED">Spec Review</option>
+            </select>
+            <select id="sort-filter" aria-label="Sort projects">
+              <option value="number">Sort: # Number</option>
+              <option value="name">Sort: Name A–Z</option>
+              <option value="risk">Sort: Risk High–Low</option>
+              <option value="tasks">Sort: Open Tasks</option>
             </select>
             <button type="button" class="btn-outline-sm" id="reset-filters-btn">Reset</button>
           </div>
           <div id="project-grid" class="featured-grid full-catalog-grid" aria-live="polite"></div>
+        </section>
+
+        <!-- VIEW: REUSABLE FULL-PAGE PROJECT DETAIL (All 17 Projects Share This Template) -->
+        <section id="view-project-detail" class="view hidden" aria-label="Project detail workspace">
+          <div id="project-detail-host"></div>
         </section>
 
         <!-- VIEW: TASKS & ISSUES (Kanban) -->
