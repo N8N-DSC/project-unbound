@@ -36,7 +36,7 @@ test('email verification & password reset store ONLY SHA-256 hashes, are one-tim
   const u = registerContributor(db, { email: 'ver@n8n.edu', password: 'oldPassword1', displayName: 'Ver User' });
   const oldSess = loginContributor(db, { email: 'ver@n8n.edu', password: 'oldPassword1' }, SECRET);
 
-  const issued = requestEmailVerification(db, { userId: u.id, emailConfigured: false });
+  const issued = requestEmailVerification(db, { userId: u.id, emailConfigured: false, allowDevToken: true });
   assert.ok(issued.devToken);
   const storedTok = db.get('SELECT token_hash FROM auth_tokens WHERE id = ?', [issued.tokenId]);
   assert.notEqual(storedTok.token_hash, issued.devToken, 'Raw token must NEVER be stored in DB');
@@ -47,7 +47,7 @@ test('email verification & password reset store ONLY SHA-256 hashes, are one-tim
 
   // Password reset (generic response for unknown email prevents enumeration)
   assert.equal(requestPasswordReset(db, { email: 'nobody@n8n.edu' }).devToken, undefined);
-  const rst = requestPasswordReset(db, { email: 'ver@n8n.edu', emailConfigured: false });
+  const rst = requestPasswordReset(db, { email: 'ver@n8n.edu', emailConfigured: false, allowDevToken: true });
   await resetPasswordWithToken(db, { rawToken: rst.devToken, newPassword: 'newPassword2' });
 
   // Old session immediately invalidated via token_version bump
@@ -134,7 +134,7 @@ test('showcase, idea proposals, verified-only voting, and mandatory improvement 
   assert.equal((await req(`/api/proposals/${prop.id}/vote`, { method: 'POST', headers: h(tv), body: JSON.stringify({ vote: 'IMPROVE' }) })).status, 403);
 
   // Verify voter email -> vote succeeds & updates cleanly (one vote per verified member)
-  const vTok = requestEmailVerification(db, { userId: voter.id, emailConfigured: false }).devToken;
+  const vTok = requestEmailVerification(db, { userId: voter.id, emailConfigured: false, allowDevToken: true }).devToken;
   verifyEmailWithToken(db, { rawToken: vTok });
   const v1 = await (await req(`/api/proposals/${prop.id}/vote`, { method: 'POST', headers: h(tv), body: JSON.stringify({ vote: 'IMPROVE', rationale: 'Scope MVP' }) })).json();
   assert.equal(v1.proposal.tally.IMPROVE, 1);

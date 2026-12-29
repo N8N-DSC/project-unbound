@@ -14,7 +14,7 @@ import { expireStaleRoleGrants } from './governance.js';
  * In dev/offline mode (no email provider), `emailConfigured` is false and the event is
  * persisted in-app as DEFERRED rather than pretending email was delivered.
  */
-export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConfigured = false }) {
+export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConfigured = false, allowDevToken = false }) {
   if (!['EMAIL_VERIFY', 'PASSWORD_RESET'].includes(purpose)) {
     throw new AppError(400, 'INVALID_PURPOSE', 'Unknown token purpose.');
   }
@@ -39,7 +39,7 @@ export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConf
       title: purpose === 'EMAIL_VERIFY' ? 'Verify your email' : 'Password reset requested',
       body: emailConfigured
         ? `A one-time ${purpose.toLowerCase()} link was queued for delivery (expires in ${ttlMinutes}m).`
-        : `Email provider not configured — token issued for local/dev verification (expires in ${ttlMinutes}m).`,
+        : `Email provider not configured — token issued safely for deferred delivery (expires in ${ttlMinutes}m).`,
       emailConfigured,
     });
     recordAudit(db, {
@@ -51,14 +51,16 @@ export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConf
     });
   });
 
-  return { tokenId: id, expiresAt, emailConfigured, devToken: emailConfigured ? undefined : rawToken };
+  // Never return raw tokens in API responses unless explicitly running in non-production dev mode.
+  const exposeDevToken = allowDevToken && !emailConfigured;
+  return { tokenId: id, expiresAt, emailConfigured, ...(exposeDevToken ? { devToken: rawToken } : {}) };
 }
 
-export function requestEmailVerification(db, { userId, emailConfigured = false }) {
+export function requestEmailVerification(db, { userId, emailConfigured = false, allowDevToken = false }) {
   const user = db.get('SELECT id, email_verified FROM users WHERE id = ?', [userId]);
   if (!user) throw new AppError(404, 'USER_NOT_FOUND', 'User not found.');
   if (user.email_verified === 1) return { alreadyVerified: true };
-  return issueAuthToken(db, { userId, purpose: 'EMAIL_VERIFY', ttlMinutes: 60, emailConfigured });
+  return issueAuthToken(db, { userId, purpose: 'EMAIL_VERIFY', ttlMinutes: 60, emailConfigured, allowDevToken });
 }
 
 export function verifyEmailWithToken(db, { rawToken }) {
@@ -87,15 +89,19 @@ export function verifyEmailWithToken(db, { rawToken }) {
   });
 }
 
-export function requestPasswordReset(db, { email, emailConfigured = false }) {
+export function requestPasswordReset(db, { email, emailConfigured = false, allowDevToken = false }) {
   const cleanEmail = requireEmail(email);
   const user = db.get('SELECT id, account_state FROM users WHERE email = ?', [cleanEmail]);
   // Always return generic response to prevent account enumeration.
   if (!user || user.account_state !== 'ACTIVE') {
     return { accepted: true, message: 'If the account exists, a password reset instruction has been issued.' };
   }
-  const issued = issueAuthToken(db, { userId: user.id, purpose: 'PASSWORD_RESET', ttlMinutes: 30, emailConfigured });
-  return { accepted: true, message: 'If the account exists, a password reset instruction has been issued.', ...(!emailConfigured ? { devToken: issued.devToken, expiresAt: issued.expiresAt } : {}) };
+  const issued = issueAuthToken(db, { userId: user.id, purpose: 'PASSWORD_RESET', ttlMinutes: 30, emailConfigured, allowDevToken });
+  return {
+    accepted: true,
+    message: 'If the account exists, a password reset instruction has been issued.',
+    ...(issued.devToken ? { devToken: issued.devToken, expiresAt: issued.expiresAt } : {}),
+  };
 }
 
 export async function resetPasswordWithToken(db, { rawToken, newPassword }) {
@@ -218,13 +224,53 @@ export async function runAllScheduledMaintenance(db, { windowKey = new Date().to
 }
 
 /**
+ * Generates a signed CSRF-safe OAuth state token bound to userId (10 min TTL).
+ */
+export function buildGithubOAuthStart({ userId, config = {}, sessionSecret }) {
+  if (!config.GITHUB_OAUTH_CLIENT_ID || !config.GITHUB_OAUTH_CLIENT_SECRET) {
+    throw new AppError(503, 'OAUTH_NOT_CONFIGURED', 'GitHub OAuth credentials are not configured yet.');
+  }
+  if (!sessionSecret || sessionSecret.length < 16) {
+    throw new AppError(500, 'MISSING_SESSION_SECRET', 'SESSION_SECRET required for OAuth state signing.');
+  }
+  const payload = Buffer.from(JSON.stringify({ sub: userId, exp: Math.floor(Date.now() / 1000) + 600 })).toString('base64url');
+  const sig = crypto.createHmac('sha256', sessionSecret).update(payload).digest('base64url');
+  const state = `${payload}.${sig}`;
+  const url = new URL('https://github.com/login/oauth/authorize');
+  url.searchParams.set('client_id', config.GITHUB_OAUTH_CLIENT_ID);
+  url.searchParams.set('scope', 'read:user');
+  url.searchParams.set('state', state);
+  return { authorizeUrl: url.toString(), state };
+}
+
+export function verifyGithubOAuthState({ state, expectedUserId, sessionSecret }) {
+  if (!state || typeof state !== 'string' || !sessionSecret) return false;
+  const parts = state.split('.');
+  if (parts.length !== 2) return false;
+  const [payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', sessionSecret).update(payload).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return data.sub === expectedUserId && typeof data.exp === 'number' && data.exp >= Math.floor(Date.now() / 1000);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Links a contributor's GitHub identity strictly via verified OAuth code exchange (never by matching names).
  */
-export async function linkGithubIdentityViaOAuth(db, { userId, code, config = {}, fetchFn = globalThis.fetch }) {
+export async function linkGithubIdentityViaOAuth(db, { userId, code, state = null, sessionSecret = '', config = {}, fetchFn = globalThis.fetch }) {
   const clientId = config.GITHUB_OAUTH_CLIENT_ID;
   const clientSecret = config.GITHUB_OAUTH_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
     throw new AppError(503, 'OAUTH_NOT_CONFIGURED', 'GitHub OAuth credentials are not configured yet.');
+  }
+  if (state !== null && !verifyGithubOAuthState({ state, expectedUserId: userId, sessionSecret })) {
+    throw new AppError(403, 'INVALID_OAUTH_STATE', 'OAuth CSRF state verification failed.');
   }
   if (!code || typeof code !== 'string') {
     throw new AppError(400, 'INVALID_OAUTH_CODE', 'OAuth authorization code is required.');

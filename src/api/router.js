@@ -45,6 +45,7 @@ import {
   requestPasswordReset,
   resetPasswordWithToken,
   runAllScheduledMaintenance,
+  buildGithubOAuthStart,
   linkGithubIdentityViaOAuth,
 } from '../modules/phase9-ops.js';
 import {
@@ -304,11 +305,13 @@ export function createApiHandler({ db, rootDir, config = {} }) {
       }
 
       // Phase 9: Automated email verification & password recovery (SHA-256 hashed one-time tokens)
+      // Security: NEVER expose devToken when NODE_ENV === 'production'.
+      const allowDevToken = String(config.NODE_ENV ?? process.env.NODE_ENV ?? 'development') !== 'production';
       if (method === 'POST' && pathname === '/api/auth/request-verification') {
         checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
         const user = requireAuth(db, request, sessionSecret);
         const emailConfigured = String(config.EMAIL_PROVIDER ?? 'none') !== 'none';
-        return json(requestEmailVerification(db, { userId: user.id, emailConfigured }));
+        return json(requestEmailVerification(db, { userId: user.id, emailConfigured, allowDevToken }));
       }
       if (method === 'POST' && pathname === '/api/auth/verify-email') {
         checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
@@ -319,7 +322,7 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
         const body = await readJson(request);
         const emailConfigured = String(config.EMAIL_PROVIDER ?? 'none') !== 'none';
-        return json(requestPasswordReset(db, { email: body.email, emailConfigured }));
+        return json(requestPasswordReset(db, { email: body.email, emailConfigured, allowDevToken }));
       }
       if (method === 'POST' && pathname === '/api/auth/reset-password') {
         checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
@@ -327,14 +330,36 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         return json(await resetPasswordWithToken(db, { rawToken: body.token, newPassword: body.newPassword }));
       }
 
-      // Phase 9: GitHub OAuth status & identity linking
+      // Phase 9/10: GitHub OAuth status, CSRF-protected start URL & identity linking
       if (method === 'GET' && pathname === '/api/auth/github/status') {
         return json({ configured: Boolean(config.GITHUB_OAUTH_CLIENT_ID && config.GITHUB_OAUTH_CLIENT_SECRET) });
+      }
+      if (method === 'GET' && pathname === '/api/auth/github/start') {
+        const user = requireAuth(db, request, sessionSecret);
+        return json(buildGithubOAuthStart({ userId: user.id, config, sessionSecret }));
       }
       if (method === 'POST' && pathname === '/api/me/github-link') {
         const user = requireAuth(db, request, sessionSecret);
         const body = await readJson(request);
-        return json(await linkGithubIdentityViaOAuth(db, { userId: user.id, code: body.code, config }));
+        return json(await linkGithubIdentityViaOAuth(db, { userId: user.id, code: body.code, state: body.state ?? '', sessionSecret, config }));
+      }
+
+      // Phase 10: Public read-only showcase feed for official N8N-DSC website (no internal IDs, FEATURED only)
+      if (method === 'GET' && pathname === '/api/public/showcase.json') {
+        const items = listShowcaseProjects(db, { includeUnfeatured: false }).map((s) => ({
+          title: s.title,
+          summary: s.summary,
+          category: s.category,
+          repoUrl: s.repo_url,
+          demoUrl: s.demo_url,
+          techStack: s.tech_stack,
+          featuredAt: s.updated_at,
+        }));
+        return json(
+          { organisation: 'N8N-DSC', initiative: 'PROJECT: UNBOUND', count: items.length, items },
+          200,
+          { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': 'https://n8n-dsc-netlify.app' },
+        );
       }
 
       // Phase 9: Community Project Showcase (separate from canonical 17 projects)
@@ -344,6 +369,7 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         return json({ items: listShowcaseProjects(db, { includeUnfeatured: Boolean(isAdmin) }) });
       }
       if (method === 'POST' && pathname === '/api/showcase') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'community', meta, config), max: 20 });
         const user = requireAuth(db, request, sessionSecret);
         const body = await readJson(request);
         return json({
@@ -382,6 +408,7 @@ export function createApiHandler({ db, rootDir, config = {} }) {
         }));
       }
       if (method === 'POST' && pathname === '/api/proposals') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'community', meta, config), max: 20 });
         const user = requireAuth(db, request, sessionSecret);
         const body = await readJson(request);
         return json({
@@ -399,6 +426,7 @@ export function createApiHandler({ db, rootDir, config = {} }) {
       }
       const propVoteMatch = pathname.match(/^\/api\/proposals\/([a-z0-9_]+)\/vote$/);
       if (method === 'POST' && propVoteMatch) {
+        checkSqlRateLimit(db, { key: clientKey(request, 'vote', meta, config), max: 30 });
         const user = requireAuth(db, request, sessionSecret);
         const body = await readJson(request);
         return json({

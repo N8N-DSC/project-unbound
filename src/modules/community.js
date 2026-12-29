@@ -7,8 +7,9 @@ export const PROPOSAL_TYPES = ['NEW_PROJECT', 'FEATURE', 'RESEARCH_TRACK', 'IMPR
 export const PROPOSAL_STATUSES = ['OPEN', 'IMPROVEMENT_WINDOW', 'UNDER_REVIEW', 'APPROVED', 'DEFERRED', 'ARCHIVED', 'REJECTED'];
 export const VOTE_CHOICES = ['SUPPORT', 'IMPROVE', 'CONCERN', 'ABSTAIN'];
 
-const GOVERNANCE_PRINCIPLE = 'Community votes guide roadmap review, but popularity is never the sole measure of technical value.';
+const GOVERNANCE_PRINCIPLE = 'Community votes (SUPPORT, IMPROVE, CONCERN, ABSTAIN) are non-binding feedback signals — popularity is never the sole measure of technical value.';
 const DEFAULT_IMPROVEMENT_WINDOW_DAYS = 30;
+export const DEFAULT_ADVISORY_QUORUM = 3;
 
 // === 1. COMMUNITY PROJECT SHOWCASE ===
 
@@ -131,7 +132,7 @@ export function createProposal(db, {
   return getProposalWithVotes(db, id);
 }
 
-export function getProposalWithVotes(db, proposalId) {
+export function getProposalWithVotes(db, proposalId, { minQuorum = DEFAULT_ADVISORY_QUORUM } = {}) {
   const row = db.get('SELECT * FROM community_proposals WHERE id = ?', [proposalId]);
   if (!row) throw new AppError(404, 'PROPOSAL_NOT_FOUND', 'Proposal not found.');
   const counts = db.all(
@@ -140,7 +141,15 @@ export function getProposalWithVotes(db, proposalId) {
   );
   const tally = Object.fromEntries(VOTE_CHOICES.map((c) => [c, 0]));
   for (const r of counts) tally[r.vote] = r.count;
-  return { ...row, tally, totalVotes: Object.values(tally).reduce((a, b) => a + b, 0), governancePrinciple: GOVERNANCE_PRINCIPLE };
+  const totalVotes = Object.values(tally).reduce((a, b) => a + b, 0);
+  return {
+    ...row,
+    tally,
+    totalVotes,
+    bindingDecision: false,
+    quorum: { required: minQuorum, met: totalVotes >= minQuorum },
+    governancePrinciple: GOVERNANCE_PRINCIPLE,
+  };
 }
 
 export function listProposals(db, { status = null, targetProjectId = null } = {}) {
