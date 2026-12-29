@@ -6,6 +6,7 @@ import { openSqliteDb } from './core/db.js';
 import { runMigrations } from './core/migrate.js';
 import { syncRegistryToDb } from './core/registry.js';
 import { runAllScheduledMaintenance } from './modules/phase9-ops.js';
+import { createEmailAdapter, createNotificationDeliveryFn } from './modules/email.js';
 import { createApiHandler, resolveRootDir, SECURITY_HEADERS } from './api/router.js';
 
 const ROOT = resolveRootDir();
@@ -44,6 +45,9 @@ const db = openSqliteDb(DB_PATH);
 runMigrations(db, path.join(ROOT, 'db', 'migrations'));
 syncRegistryToDb(db, path.join(ROOT, 'registry', 'projects.json'), ROOT);
 
+const emailAdapter = createEmailAdapter(process.env);
+const emailDeliveryFn = createNotificationDeliveryFn(db, emailAdapter);
+
 const handleApi = createApiHandler({
   db,
   rootDir: ROOT,
@@ -57,7 +61,7 @@ const dispatchTimer = setInterval(async () => {
   if (dispatching) return;
   dispatching = true;
   try {
-    await runAllScheduledMaintenance(db);
+    await runAllScheduledMaintenance(db, { deliveryFn: emailDeliveryFn });
   } catch (err) {
     console.error('Maintenance error:', err.message);
   } finally {

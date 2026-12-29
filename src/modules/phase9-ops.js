@@ -9,12 +9,7 @@ import { drainOutbox, runJobBatch, createDefaultJobHandlers, computeBackoffMs } 
 import { sweepStaleClaims } from './collaboration.js';
 import { expireStaleRoleGrants } from './governance.js';
 
-/**
- * Generates a one-time CSPRNG token and stores ONLY its SHA-256 hash.
- * In dev/offline mode (no email provider), `emailConfigured` is false and the event is
- * persisted in-app as DEFERRED rather than pretending email was delivered.
- */
-export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConfigured = false, allowDevToken = false }) {
+function createAuthTokenRecord(db, { userId, purpose, ttlMinutes = 30, emailConfigured = false }) {
   if (!['EMAIL_VERIFY', 'PASSWORD_RESET'].includes(purpose)) {
     throw new AppError(400, 'INVALID_PURPOSE', 'Unknown token purpose.');
   }
@@ -22,6 +17,7 @@ export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConf
   const tokenHash = sha256Hex(rawToken);
   const expiresAt = new Date(Date.now() + ttlMinutes * 60_000).toISOString();
   const id = newId('tok');
+  let notificationId = null;
 
   db.transaction(() => {
     // Invalidate any prior unused tokens for the same user + purpose.
@@ -33,7 +29,7 @@ export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConf
       `INSERT INTO auth_tokens (id, user_id, purpose, token_hash, expires_at) VALUES (?, ?, ?, ?, ?)`,
       [id, userId, purpose, tokenHash, expiresAt],
     );
-    notifyUser(db, {
+    const created = notifyUser(db, {
       userId,
       eventId: `auth-token:${id}`,
       title: purpose === 'EMAIL_VERIFY' ? 'Verify your email' : 'Password reset requested',
@@ -42,6 +38,7 @@ export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConf
         : `Email provider not configured — token issued safely for deferred delivery (expires in ${ttlMinutes}m).`,
       emailConfigured,
     });
+    notificationId = created.notification?.id ?? null;
     recordAudit(db, {
       actorId: userId,
       action: `AUTH_TOKEN_ISSUED:${purpose}`,
@@ -51,9 +48,66 @@ export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConf
     });
   });
 
+  return { tokenId: id, rawToken, expiresAt, notificationId };
+}
+
+function buildAuthEmailContent({ purpose, rawToken, ttlMinutes, publicBaseUrl }) {
+  const base = String(publicBaseUrl ?? '').trim().replace(/\/+$/, '');
+  const safeBase = /^https?:\/\//i.test(base) ? base : '';
+  if (purpose === 'EMAIL_VERIFY') {
+    const linkLine = safeBase ? `\nVerification link: ${safeBase}/verify-email?token=${encodeURIComponent(rawToken)}\n` : '';
+    return {
+      subject: 'PROJECT: UNBOUND — Verify your email address',
+      text: `Hello,\n\nUse the one-time token below to verify your email for PROJECT: UNBOUND (N8N-DSC). It expires in ${ttlMinutes} minutes.\n${linkLine}\nToken: ${rawToken}\n\nIf you did not request this, you can safely ignore this message.`,
+    };
+  }
+  const linkLine = safeBase ? `\nReset link: ${safeBase}/reset-password?token=${encodeURIComponent(rawToken)}\n` : '';
+  return {
+    subject: 'PROJECT: UNBOUND — Password reset request',
+    text: `Hello,\n\nA password reset was requested for your PROJECT: UNBOUND (N8N-DSC) account. Use the one-time token below within ${ttlMinutes} minutes.\n${linkLine}\nToken: ${rawToken}\n\nIf you did not request this, you can safely ignore this message.`,
+  };
+}
+
+async function deliverAuthTokenEmail(db, { emailAdapter, userId, recipientEmail, tokenId, notificationId, purpose, rawToken, ttlMinutes, publicBaseUrl }) {
+  const { subject, text } = buildAuthEmailContent({ purpose, rawToken, ttlMinutes, publicBaseUrl });
+  try {
+    await emailAdapter.send({ to: recipientEmail, subject, text });
+    if (notificationId) {
+      db.run(`UPDATE notification_deliveries SET provider = ?, state = 'SENT', error = NULL WHERE notification_id = ?`, [emailAdapter.provider, notificationId]);
+    }
+    return true;
+  } catch (err) {
+    // Strip ephemeral token defensively so it never reaches DB rows or audit logs.
+    const safeError = String(err?.message ?? 'Email delivery failed').replaceAll(rawToken, '[REDACTED]').slice(0, 300);
+    if (notificationId) {
+      // Raw auth tokens are discarded after send; exhaust retries so background jobs never resend a tokenless generic body.
+      db.run(
+        `UPDATE notification_deliveries SET provider = ?, state = 'FAILED', attempt = max_attempts, error = ? WHERE notification_id = ?`,
+        [emailAdapter.provider, safeError, notificationId],
+      );
+    }
+    recordAudit(db, {
+      actorId: userId,
+      action: `AUTH_EMAIL_SEND_FAILED:${purpose}`,
+      resourceType: 'auth_token',
+      resourceId: tokenId,
+      result: 'FAILED',
+      newState: { provider: emailAdapter.provider, error: safeError },
+    });
+    return false;
+  }
+}
+
+/**
+ * Generates a one-time CSPRNG token and stores ONLY its SHA-256 hash.
+ * In dev/offline mode (no email provider), `emailConfigured` is false and the event is
+ * persisted in-app as DEFERRED rather than pretending email was delivered.
+ */
+export function issueAuthToken(db, { userId, purpose, ttlMinutes = 30, emailConfigured = false, allowDevToken = false }) {
+  const { tokenId, rawToken, expiresAt } = createAuthTokenRecord(db, { userId, purpose, ttlMinutes, emailConfigured });
   // Never return raw tokens in API responses unless explicitly running in non-production dev mode.
   const exposeDevToken = allowDevToken && !emailConfigured;
-  return { tokenId: id, expiresAt, emailConfigured, ...(exposeDevToken ? { devToken: rawToken } : {}) };
+  return { tokenId, expiresAt, emailConfigured, ...(exposeDevToken ? { devToken: rawToken } : {}) };
 }
 
 export function requestEmailVerification(db, { userId, emailConfigured = false, allowDevToken = false }) {
@@ -61,6 +115,36 @@ export function requestEmailVerification(db, { userId, emailConfigured = false, 
   if (!user) throw new AppError(404, 'USER_NOT_FOUND', 'User not found.');
   if (user.email_verified === 1) return { alreadyVerified: true };
   return issueAuthToken(db, { userId, purpose: 'EMAIL_VERIFY', ttlMinutes: 60, emailConfigured, allowDevToken });
+}
+
+export async function sendEmailVerification(db, { userId, emailAdapter = null, publicBaseUrl = '', allowDevToken = false }) {
+  const user = db.get('SELECT id, email, email_verified FROM users WHERE id = ?', [userId]);
+  if (!user) throw new AppError(404, 'USER_NOT_FOUND', 'User not found.');
+  if (user.email_verified === 1) return { alreadyVerified: true };
+  const emailConfigured = Boolean(emailAdapter?.configured);
+  const rec = createAuthTokenRecord(db, { userId, purpose: 'EMAIL_VERIFY', ttlMinutes: 60, emailConfigured });
+  let delivered = false;
+  if (emailConfigured) {
+    delivered = await deliverAuthTokenEmail(db, {
+      emailAdapter,
+      userId,
+      recipientEmail: user.email,
+      tokenId: rec.tokenId,
+      notificationId: rec.notificationId,
+      purpose: 'EMAIL_VERIFY',
+      rawToken: rec.rawToken,
+      ttlMinutes: 60,
+      publicBaseUrl,
+    });
+  }
+  const exposeDevToken = allowDevToken && !emailConfigured;
+  return {
+    tokenId: rec.tokenId,
+    expiresAt: rec.expiresAt,
+    emailConfigured,
+    ...(emailConfigured ? { delivered } : {}),
+    ...(exposeDevToken ? { devToken: rec.rawToken } : {}),
+  };
 }
 
 export function verifyEmailWithToken(db, { rawToken }) {
@@ -101,6 +185,36 @@ export function requestPasswordReset(db, { email, emailConfigured = false, allow
     accepted: true,
     message: 'If the account exists, a password reset instruction has been issued.',
     ...(issued.devToken ? { devToken: issued.devToken, expiresAt: issued.expiresAt } : {}),
+  };
+}
+
+export async function sendPasswordReset(db, { email, emailAdapter = null, publicBaseUrl = '', allowDevToken = false }) {
+  const cleanEmail = requireEmail(email);
+  const user = db.get('SELECT id, email, account_state FROM users WHERE email = ?', [cleanEmail]);
+  // Always return generic response to prevent account enumeration.
+  if (!user || user.account_state !== 'ACTIVE') {
+    return { accepted: true, message: 'If the account exists, a password reset instruction has been issued.' };
+  }
+  const emailConfigured = Boolean(emailAdapter?.configured);
+  const rec = createAuthTokenRecord(db, { userId: user.id, purpose: 'PASSWORD_RESET', ttlMinutes: 30, emailConfigured });
+  if (emailConfigured) {
+    await deliverAuthTokenEmail(db, {
+      emailAdapter,
+      userId: user.id,
+      recipientEmail: user.email,
+      tokenId: rec.tokenId,
+      notificationId: rec.notificationId,
+      purpose: 'PASSWORD_RESET',
+      rawToken: rec.rawToken,
+      ttlMinutes: 30,
+      publicBaseUrl,
+    });
+  }
+  const exposeDevToken = allowDevToken && !emailConfigured;
+  return {
+    accepted: true,
+    message: 'If the account exists, a password reset instruction has been issued.',
+    ...(exposeDevToken ? { devToken: rec.rawToken, expiresAt: rec.expiresAt } : {}),
   };
 }
 

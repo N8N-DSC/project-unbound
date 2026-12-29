@@ -9,7 +9,7 @@ import { openSqliteDb } from '../src/core/db.js';
 import { loadRegistry, validateRegistry } from '../src/core/registry.js';
 
 const root = path.resolve(import.meta.dirname, '..');
-const envPath = path.join(root, '.env');
+const envPath = path.resolve(root, process.argv[2] ?? '.env');
 const env = { ...process.env };
 if (fs.existsSync(envPath)) {
   for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
@@ -42,16 +42,39 @@ if (fs.existsSync(dbPath)) {
 }
 
 // 3. Env & security posture (never prints secret values)
-add(env.SESSION_SECRET && env.SESSION_SECRET.length >= 32 ? 'PASS' : 'BLOCKED', 'SESSION_SECRET', env.SESSION_SECRET ? `set (length=${env.SESSION_SECRET.length})` : 'missing');
+const sessionSecretValid = Boolean(env.SESSION_SECRET && env.SESSION_SECRET.length >= 32 && !env.SESSION_SECRET.startsWith('replace-with-'));
+add(
+  sessionSecretValid ? 'PASS' : 'BLOCKED',
+  'SESSION_SECRET',
+  !env.SESSION_SECRET ? 'missing' : env.SESSION_SECRET.startsWith('replace-with-') ? 'placeholder value — generate unique random secret' : `set (length=${env.SESSION_SECRET.length})`,
+);
 add(env.NODE_ENV === 'production' ? 'PASS' : 'WARN', 'NODE_ENV', env.NODE_ENV || 'unset (devToken suppressed only when NODE_ENV=production)');
 add(env.TRUST_PROXY === 'true' ? 'WARN' : 'PASS', 'TRUST_PROXY', env.TRUST_PROXY === 'true' ? 'true — ensure trusted reverse proxy!' : 'false (uses socket IP)');
-add(env.EMAIL_PROVIDER && env.EMAIL_PROVIDER !== 'none' ? 'PASS' : 'WARN', 'EMAIL_PROVIDER', env.EMAIL_PROVIDER && env.EMAIL_PROVIDER !== 'none' ? env.EMAIL_PROVIDER : 'none (in-app deferred only; GAP-010)');
+const emailProvider = String(env.EMAIL_PROVIDER ?? 'none').trim().toLowerCase();
+const emailApiKey = String(env.BREVO_API_KEY ?? env.EMAIL_API_KEY ?? '').trim();
+const emailFrom = String(env.EMAIL_FROM ?? '').trim();
+if (emailProvider === 'none' || !emailProvider) {
+  add('WARN', 'EMAIL_PROVIDER', 'none (in-app deferred only; GAP-010)');
+} else if (emailProvider === 'brevo') {
+  if (emailApiKey && emailFrom && !emailApiKey.startsWith('replace-with-')) {
+    add('PASS', 'EMAIL_PROVIDER', 'brevo configured (live delivery NOT verified by script)');
+  } else {
+    add('WARN', 'EMAIL_PROVIDER', 'brevo selected but BREVO_API_KEY/EMAIL_FROM missing or placeholder — live email inactive (GAP-010)');
+  }
+} else {
+  add('BLOCKED', 'EMAIL_PROVIDER', `unsupported provider "${emailProvider}" (approved: none, brevo)`);
+}
 add(env.GITHUB_APP_ID && env.GITHUB_APP_INSTALLATION_ID ? 'PASS' : 'WARN', 'GitHub App IDs', env.GITHUB_APP_ID && env.GITHUB_APP_INSTALLATION_ID ? 'configured' : 'missing');
 const resolvedKey = env.GITHUB_APP_PRIVATE_KEY_PATH ? path.resolve(root, env.GITHUB_APP_PRIVATE_KEY_PATH) : '';
 const keyOutsideRepo = Boolean(resolvedKey) && path.relative(root, resolvedKey).startsWith('..');
 let keyExists = 'unchecked';
 if (resolvedKey) {
-  try { keyExists = fs.existsSync(resolvedKey) ? 'exists' : 'missing'; } catch { keyExists = 'unreadable'; }
+  try {
+    fs.accessSync(resolvedKey, fs.constants.R_OK);
+    keyExists = 'exists';
+  } catch (err) {
+    keyExists = err?.code === 'ENOENT' ? 'missing' : `unreadable (${err?.code ?? 'error'})`;
+  }
 }
 add(keyOutsideRepo && keyExists === 'exists' ? 'PASS' : 'WARN', 'Private Key File', resolvedKey ? `${keyOutsideRepo ? 'outside repo' : 'INSIDE repo'}, file=${keyExists} (offline backup NOT verifiable by script)` : 'unset');
 add(env.GITHUB_OAUTH_CLIENT_ID && env.GITHUB_OAUTH_CLIENT_SECRET ? 'PASS' : 'WARN', 'GitHub OAuth', env.GITHUB_OAUTH_CLIENT_ID && env.GITHUB_OAUTH_CLIENT_SECRET ? 'configured' : 'not configured (optional until hosted callback exists)');

@@ -40,14 +40,15 @@ import {
   transitionIncident,
 } from '../modules/governance.js';
 import {
-  requestEmailVerification,
+  sendEmailVerification,
   verifyEmailWithToken,
-  requestPasswordReset,
+  sendPasswordReset,
   resetPasswordWithToken,
   runAllScheduledMaintenance,
   buildGithubOAuthStart,
   linkGithubIdentityViaOAuth,
 } from '../modules/phase9-ops.js';
+import { createEmailAdapter, createNotificationDeliveryFn } from '../modules/email.js';
 import {
   submitShowcaseProject,
   listShowcaseProjects,
@@ -161,7 +162,7 @@ function requireActiveProjectMember(db, userId, projectId) {
   }
 }
 
-export function createApiHandler({ db, rootDir, config = {} }) {
+export function createApiHandler({ db, rootDir, config = {}, emailFetchFn = globalThis.fetch }) {
   const sessionSecret = config.SESSION_SECRET ?? '';
   const uploadsDir = path.resolve(rootDir, config.UPLOADS_DIR ?? 'uploads');
   const maxUploadBytes = Number(config.MAX_UPLOAD_BYTES ?? 10 * 1024 * 1024);
@@ -169,6 +170,8 @@ export function createApiHandler({ db, rootDir, config = {} }) {
   const exportMax = Number(config.EXPORT_RATE_LIMIT ?? 30);
   const webhookMax = Number(config.WEBHOOK_RATE_LIMIT ?? 120);
   const jobHandlers = createDefaultJobHandlers(db);
+  const emailAdapter = createEmailAdapter(config, { fetchFn: emailFetchFn });
+  const emailDeliveryFn = createNotificationDeliveryFn(db, emailAdapter);
 
   return async function handleApiRequest(request, meta = {}) {
     const url = new URL(request.url);
@@ -310,8 +313,12 @@ export function createApiHandler({ db, rootDir, config = {} }) {
       if (method === 'POST' && pathname === '/api/auth/request-verification') {
         checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
         const user = requireAuth(db, request, sessionSecret);
-        const emailConfigured = String(config.EMAIL_PROVIDER ?? 'none') !== 'none';
-        return json(requestEmailVerification(db, { userId: user.id, emailConfigured, allowDevToken }));
+        return json(await sendEmailVerification(db, {
+          userId: user.id,
+          emailAdapter,
+          publicBaseUrl: config.PUBLIC_BASE_URL ?? '',
+          allowDevToken,
+        }));
       }
       if (method === 'POST' && pathname === '/api/auth/verify-email') {
         checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
@@ -321,8 +328,12 @@ export function createApiHandler({ db, rootDir, config = {} }) {
       if (method === 'POST' && pathname === '/api/auth/request-password-reset') {
         checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
         const body = await readJson(request);
-        const emailConfigured = String(config.EMAIL_PROVIDER ?? 'none') !== 'none';
-        return json(requestPasswordReset(db, { email: body.email, emailConfigured, allowDevToken }));
+        return json(await sendPasswordReset(db, {
+          email: body.email,
+          emailAdapter,
+          publicBaseUrl: config.PUBLIC_BASE_URL ?? '',
+          allowDevToken,
+        }));
       }
       if (method === 'POST' && pathname === '/api/auth/reset-password') {
         checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
@@ -834,7 +845,7 @@ export function createApiHandler({ db, rootDir, config = {} }) {
       if (method === 'POST' && pathname === '/api/admin/maintenance/run') {
         const user = requireAuth(db, request, sessionSecret);
         requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
-        const summary = await runAllScheduledMaintenance(db);
+        const summary = await runAllScheduledMaintenance(db, { deliveryFn: emailDeliveryFn });
         return json(summary);
       }
 

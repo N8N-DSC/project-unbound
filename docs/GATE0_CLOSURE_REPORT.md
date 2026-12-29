@@ -1,10 +1,10 @@
 # GATE 0 CLOSURE REPORT — PROJECT: UNBOUND
 
 **Organisation:** N8N-DSC (`n8ndatasciencecommunityevents@gmail.com`)
-**Gate 0 Status:** **`OPEN — NOT SIGNED (PILOT BLOCKED)`**
-**Baseline Commit Tested:** `b6aa73d` (with preflight wording update pending commit)
+**Gate 0 Status:** **`OPEN — technically progressing, governance sign-off pending`**
+**Baseline Commit Tested:** `b99f778` + Brevo mocked adapter & pilot env template (pending commit)
 **Date:** 2026-12-29
-**Policy:** No Phase 12 feature development, no real contributor invitations, and no creation of the 17 project repositories until every blocking row below is closed and signed.
+**Policy:** No Phase 12 feature development, no real contributor invitations, no activation of `fine-print-assassin`, and no creation of the 17 project repositories until every blocking row below is closed and genuinely signed.
 
 ---
 
@@ -12,8 +12,8 @@
 
 | Check | Command | Actual Result | Notes |
 |---|---|---|---|
-| Full test suite | `node --test tests/unbound.test.js tests/remediation.test.js tests/github-app.test.js tests/ecosystem.test.js tests/phase9.test.js tests/phase10.test.js` | **25/25 PASS, 0 fail** (`1677.6 ms`) | Covers `PH-01`–`PH-07`, GitHub App RS256 JWT, Phase 9 ops/community, and Phase 10 `devToken` prod suppression + OAuth CSRF + quorum/showcase feed. |
-| Quality & secret scan | `npm run quality` | **PASS** (`17 projects, 30 JS files syntax- & secret-checked`) | Re-run after any `pilot-preflight.js` edit. |
+| Full test suite | `node --test tests/*.test.js` | **27/27 PASS, 0 fail** (`1685.9 ms`) | Covers `PH-01`–`PH-07`, GitHub App RS256 JWT, Phase 9 ops/community, Phase 10 `devToken` prod suppression + OAuth CSRF + quorum/showcase feed, and Brevo mocked email delivery (`tests/email-brevo.test.js`). |
+| Quality & secret scan | `npm run quality` | **PASS** (`17 projects, 31 JS files syntax- & secret-checked`) | Verified after Brevo adapter & preflight edits. |
 | Non-secret `.env` posture | Key-name check (zero secret values printed) | `SESSION_SECRET` (`len=64`), `GITHUB_WEBHOOK_SECRET` (`len=64`), `TRUST_PROXY=false`, `AI_ENABLED=false`, `GITHUB_ORG=N8N-DSC`, **`NODE_ENV` unset**, **`EMAIL_PROVIDER=none`** | Production mode is **not** active yet. |
 | GitHub baseline | Verified previously against `N8N-DSC` | App `6446300`, Installation `198899153`, private control-plane repo `N8N-DSC/project-unbound`, **0/17** project repos created | GitHub Free blocks branch rulesets on private repos (`403`); public pilot repos get free rulesets. |
 
@@ -27,10 +27,10 @@
 
 | ID | Requirement | Current State | Status | Evidence Needed to Close |
 |---|---|---|---|---|
-| G0-T1 | **`NODE_ENV=production`** set & verified | Unset in local `.env`; `src/api/router.js:309` suppresses `devToken` **only** when exact `'production'` | **OPEN** | Set `NODE_ENV=production` in pilot env, run `pilot-preflight.js`, and probe `/api/auth/request-reset` to verify no `devToken` field is returned. |
-| G0-T2 | **Real transactional email provider (`GAP-010`)** | **Not wired.** `src/modules/notifications.js` and `src/modules/phase9-ops.js` (`retryNotificationDeliveries`) have retry/hash plumbing, **no** `deliveryFn` adapter is hooked into `src/server.js` or `runAllScheduledMaintenance`; `EMAIL_PROVIDER=none` only preserves `IN_APP` rows as `DEFERRED`. | **OPEN** | Select a ₹0/month transactional email provider (respecting zero-cost policy, no auto-billing/card-required trials), implement the minimal `deliveryFn` adapter, and verify live receipt of 1 email verification + 1 password reset message. |
+| G0-T1 | **`NODE_ENV=production`** set & verified | Local `.env` remains dev (unset). Separate production-equivalent template created at [`.env.pilot.example`](../.env.pilot.example) with `NODE_ENV=production` and `EMAIL_PROVIDER=brevo`. `package.json` `start` script now uses `--env-file-if-exists=.env` so `.env` is actually loaded on startup. | **OPEN (template ready)** | Copy `.env.pilot.example` to private `.env.pilot`, set unique `SESSION_SECRET`, run `node scripts/pilot-preflight.js .env.pilot`, and probe `/api/auth/request-password-reset` to verify no `devToken` field is returned. |
+| G0-T2 | **Real transactional email provider (`GAP-010`) — Brevo** | **Provider approved: Brevo.** Zero-dependency HTTP v3 adapter implemented in `src/modules/email.js`, direct ephemeral auth-token delivery wired in `src/modules/phase9-ops.js` (`sendEmailVerification` / `sendPasswordReset` — raw tokens never persisted in DB or returned in prod API), and `createNotificationDeliveryFn` wired into `src/api/router.js`, `src/server.js`, and `scripts/run-maintenance.js`. Mocked tests pass (`tests/email-brevo.test.js`). **Live sending NOT yet tested** (waiting for Brevo API key & verified sending domain). | **IMPLEMENTED (mock-tested); LIVE TEST PENDING** | Configure `BREVO_API_KEY` and verified `EMAIL_FROM` domain in `.env.pilot`, then verify live receipt of 1 email verification + 1 password reset message. |
 | G0-T3 | **Private key existence & offline backup** | Confirmed file exists on host outside repo (`C:\Users\Mrityunjai\.n8n-dsc-secrets\unbound-app.pem`); offline encrypted backup is **unconfirmed** and cannot be verified by script. | **OPEN** | Confirm key permissions (operator-only read) and encrypted offline backup in a second location. |
-| G0-T4 | **Test suite re-run on exact pilot commit** | **25/25 PASS** executed on `2026-12-29` against `b6aa73d`. Must be re-run after G0-T2 (email adapter) and any pilot config change. | **PASS (for `b6aa73d`); RE-RUN AFTER G0-T2** | Attach fresh `node --test` output for the exact tagged pilot commit. |
+| G0-T4 | **Test suite re-run on exact pilot commit** | **27/27 PASS** executed on `2026-12-29` against local working tree (on top of `b99f778`, including Brevo mocked adapter). Must be re-run after committing and after final pilot config changes. | **PASS (working tree); RE-RUN ON TAGGED PILOT COMMIT** | Attach fresh `node --test` output for the exact tagged pilot commit. |
 
 ### B. Security, Governance & Legal Sign-Offs (Human Decisions Required)
 
@@ -77,8 +77,9 @@ UNBOUND projects must outlive any single hackathon or graduating batch. Before a
 
 ## 5. Exact Sequence After This Report Is Signed
 
-1. Close `G0-T1` (`NODE_ENV=production`) and `G0-T2` (real free-tier email adapter + live verification email test).
-2. Complete all `G0-H1`–`G0-H5` entries in §4.
-3. Re-run `node scripts/pilot-preflight.js`, `npm run quality`, and `node --test tests/*.test.js` on the exact pilot commit.
-4. Change Gate 0 Status above from `OPEN` to **`SIGNED_CLOSED`** with commit SHA.
-5. Run the **14-day controlled pilot** with **3–5 trusted N8N-DSC members** per [PHASE11_CONTROLLED_INTERNAL_PILOT.md](PHASE11_CONTROLLED_INTERNAL_PILOT.md) — **no Phase 12 features** until the pilot retrospective finishes.
+1. Configure Brevo credentials + verified sending domain for `.env.pilot` and complete the live verification + password-reset test (`G0-T2`).
+2. Copy `.env.pilot.example` into private `.env.pilot` (outside Git), run `node scripts/pilot-preflight.js .env.pilot`, and probe `/api/auth/request-password-reset` under `NODE_ENV=production` (`G0-T1`).
+3. Obtain genuine human sign-offs for `G0-H1`–`G0-H5` in §4 (never invent names or mark complete without confirmation).
+4. Re-run `npm run quality` and `node --test tests/*.test.js` on the exact tagged pilot commit (`G0-T4`).
+5. Change Gate 0 Status above from `OPEN` to **`SIGNED_CLOSED`** with commit SHA.
+6. Run the **14-day controlled pilot** with **3–5 trusted N8N-DSC members** per [PHASE11_CONTROLLED_INTERNAL_PILOT.md](PHASE11_CONTROLLED_INTERNAL_PILOT.md) — **no Phase 12 features**, no `fine-print-assassin` activation, and no project repo creation until approved.
