@@ -42,13 +42,15 @@
 | G0-H4 | **Repository licence & DCO/CLA (`GAP-006`)** | Unconfirmed | **OPEN** | Approve default licence (`MIT` or `Apache-2.0`) and contributor model (`DCO` vs. `CLA`). |
 | G0-H5 | **Upload security / AV policy (`GAP-009`)** | No AV scanner on ₹0/month host; pure-Node JPEG/PNG metadata strip + full-buffer text scan exist | **OPEN** | Formally decide: disable/restrict real-world file uploads for the pilot (synthetic text-only fixtures only) **or** approve an isolated scanner before allowing uploads. |
 
-### C. Verified Optional External Integrations & Remaining Caveats
-- **Permanent HTTPS host (Tailscale Funnel):** `https://mj.tail6ae32a.ts.net` → `http://127.0.0.1:8787` (`TRUST_PROXY=true`, CSP + `nosniff` + `prodResetHasDevToken: false` verified live over HTTPS). Note: depends on host PC remaining awake; pause public access anytime with `tailscale funnel --https=443 off`.
-- **Live GitHub App webhooks:** configured via `PATCH /app/hook/config` (`200`, `secretSet: true`, `insecure_ssl: "0"`); forged probe rejected **`401`**, redelivered signed `ping` accepted **`202 OK`** and persisted in `webhook_deliveries` (`signature_valid: 1`).
-- **GitHub OAuth (dedicated org OAuth App):** configured in gitignored `.env.pilot`; `/api/auth/github/status` returns `configured: true`, `/api/auth/github/callback` returns `400` without params and `200 CODE_RECEIVED` with params.
+### C. Verified Independent Org Cloud Stack & Remaining Caveats
+- **Independent Org Cloud (ADR-0002, zero personal-PC dependency):** **`https://project-unbound.project-unbound.workers.dev`** under `n8ndatasciencecommunityevents@gmail.com` (`e2a90f88cf30d17ad90bc964791f9f3d`) + D1 `project-unbound-db` (`570573b0-4a2e-445e-9e9d-55a8f856bf80`, `APAC/SIN`, `47` tables, `17` projects, `88` modules). Tailscale Funnel (`mj.tail6ae32a.ts.net`) is **OFF** and local PC daemon is stopped.
+- **Live GitHub App webhooks:** pointed to `https://project-unbound.project-unbound.workers.dev/api/webhooks/github` (`PATCH 200`, `secretSet: true`, forged probe `401`, redelivered signed `ping` **`202 OK`**).
+- **GitHub OAuth (dedicated org OAuth App):** configured (`configured: true`); user updated Homepage & Callback URL to `workers.dev`.
+- **Automated Cloud Backups & Health Checks:** `.github/workflows/d1-backup-and-health.yml` live on `main` (`831ad39`) with all 4 secrets set; **user confirmed both `health-check` and `encrypted-d1-backup` passed green** in GitHub Actions (runs every 6h / daily with zero PC dependency).
+- **Uploads disabled:** `UPLOADS_ENABLED=false` enforced (`401` unauth / `503 UPLOADS_DISABLED` authed).
 - **Optional AI adapters (`GAP-011`):** `AI_ENABLED=false` (adapters complete & mock-tested; core platform requires zero AI).
 - **Screen-reader pass** (NVDA/VoiceOver) not yet performed manually.
-- **Stale doc note:** resolved — `ARCHITECTURE_GAP_ANALYSIS.md` aligned to **ADR-0001** (Node.js 24 + SQLite).
+- **Stale doc note:** resolved — `ARCHITECTURE_GAP_ANALYSIS.md` aligned; see `ADR-0002_CLOUDFLARE_MIGRATION_DESIGN.md` for live org cloud architecture.
 
 ---
 
