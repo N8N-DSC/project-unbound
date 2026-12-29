@@ -1,21 +1,22 @@
 # ADR-0002 (PROPOSED): Independent Always-On Hosting — Cloudflare Workers + D1 + Cron Triggers
 
-**Status:** `LIVE VERIFIED (PARALLEL DEPLOY) — READY FOR CUTOVER` (does **not** shut down `mj.tail6ae32a.ts.net` until cutover approved!)
-**New Independent Cloud URL:** `https://project-unbound.flux-mj.workers.dev` (D1 `project-unbound-db` in `APAC/SIN`, ID `f1cd2784-2a18-47df-895b-2c4fd6872df9`)
-**Current Staging (untouched until cutover):** `https://mj.tail6ae32a.ts.net`
+**Status:** `LIVE IN ORG CLOUD — CUTOVER COMPLETE (2026-12-29)`
+**Independent Org Cloud URL:** `https://project-unbound.project-unbound.workers.dev` (account: `n8ndatasciencecommunityevents@gmail.com`, ID `e2a90f88cf30d17ad90bc964791f9f3d`)
+**Remote D1 DB:** `project-unbound-db` (`APAC/SIN`, ID `570573b0-4a2e-445e-9e9d-55a8f856bf80`, `0.59 MB` / `500 MB`)
+**Personal PC / Tailscale Funnel:** **DECOMMISSIONED** (local daemon stopped, `tailscale funnel --https=443 off`, `No serve config`).
 **Goal:** Zero personal-PC dependency, ₹0/month, no credit card, no idle sleep, durable storage, independent encrypted backups, controlled quota shedding, uploads disabled.
 
-### Live Verification Evidence (Executed 2026-12-29 against `project-unbound.flux-mj.workers.dev`)
+### Live Verification Evidence (Executed 2026-12-29 against `project-unbound.project-unbound.workers.dev`)
 - **Health & Assets:** `GET /api/health` → `200` (`runtime: "cloudflare-workers-d1"`, `projects: 17`, `uploadsEnabled: false`); `/` & `/verify-email?token=abc` → `200` with CSP & `nosniff`.
 - **D1 Schema & Data:** `47` tables, `17` projects, `88` modules, `1` verified GitHub webhook (`0.59 MB` / `500 MB` limit = `0.1%`).
-- **Real `workerd` PBKDF2-SHA-256 (`100,000` iter):** `POST /api/auth/register` → `201`, `POST /api/auth/login` → `200` (no `NotSupportedError`, no CPU limit kill). *(Note: `performance.now()` is frozen at `0` in `workerd` to prevent Spectre timing attacks.)*
-- **Auth & Token Revocation:** `join` → `201`, `logout` → `200`, `/api/me` post-logout → `401`.
+- **Live Signed GitHub Webhook Cutover:** `PATCH /app/hook/config` → `200` (`https://project-unbound.project-unbound.workers.dev/api/webhooks/github`); forged probe → `401`; redelivered signed `ping` → **`202 OK`**.
+- **Real `workerd` PBKDF2-SHA-256 (`100,000` iter):** verified on Workers edge (`register` → `201`, `login` → `200`, `join` → `201`, `logout` → `200`, `/api/me` post-logout → `401`). *(Note: `performance.now()` is frozen at `0` in `workerd` to prevent Spectre timing attacks.)*
 - **Uploads Gate:** `401` unauthenticated, `503 UPLOADS_DISABLED` authenticated.
-- **Webhook Guard:** forged signature → `401`; `reset-password` omits `devToken`.
+- **GitHub OAuth:** `configured: true` *(update Callback URL in GitHub OAuth App UI to `https://project-unbound.project-unbound.workers.dev/api/auth/github/callback`)*.
 - **D1 Atomic Concurrency:** 5 simultaneous `POST /api/issues/:id/claim` requests → **`[201, 409, 409, 409, 409]`** (`1` winner, `4` conflicts).
 - **Append-only Audit Trigger:** remote D1 blocked `DELETE FROM audit_events` (`SQLITE_CONSTRAINT_TRIGGER`).
-- **Independent Encrypted Backup & Restore:** `wrangler d1 export --remote` → `AES-256-GCM` encrypt (`65,492` B) → decrypt → fresh SQLite load → `PRAGMA integrity_check = ok`, `projects: 17`, `modules: 88`, `webhooks: 1`.
-- **Account note:** Wrangler is currently authenticated on a personal Cloudflare email; transfer/redeploy to a dedicated N8N-DSC Cloudflare account when convenient (fully reproducible).
+- **Independent Encrypted Backup & Restore (no Time Travel):** `wrangler d1 export --remote` → `AES-256-GCM` encrypt (`65,492` B) → decrypt → fresh SQLite load → `PRAGMA integrity_check = ok`, `projects: 17`, `modules: 88`, `webhooks: 1`.
+- **Cleanup note:** Old temporary deploy on personal account (`project-unbound.flux-mj.workers.dev` / D1 `f1cd2784-...`) is no longer receiving webhooks and can be deleted from `mrityunjaips1924@gmail.com` dashboard anytime.
 
 ---
 
