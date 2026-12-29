@@ -4,8 +4,10 @@ This document defines the canonical GitHub establishment baseline for **N8N-DSC 
 
 ## 1. Organisation Presentation
 
-- **Ready-to-publish profile README:** [`org-profile/profile/README.md`](../org-profile/profile/README.md) — copy into `https://github.com/N8N-DSC/.github` at `profile/README.md` when ready to publish the org profile (not auto-created to respect the no-extra-repos directive).
-- **Existing community website:** https://n8n-dsc-netlify.app/ remains **untouched**.
+- **Source-of-truth profile bundle:** [`org-profile/profile/`](../org-profile/profile/) containing `README.md` and self-contained monochrome SVG assets under `assets/`.
+- **GitHub publication target:** `https://github.com/N8N-DSC/.github` → `profile/README.md` + `profile/assets/*.svg` *(currently `404` / not created yet — awaiting explicit authorisation before creating the public `.github` repository).*
+- **Sync policy:** Never edit `N8N-DSC/.github/profile/` in isolation. Edit `org-profile/profile/` in `project-unbound` first, run `node --test tests/org-profile.test.js`, then copy/publish the entire `profile/` folder together so relative `./assets/*.svg` paths stay valid even while `project-unbound` is private.
+- **Existing community website:** https://n8n-ds-community.netlify.app/ remains **untouched**.
 - **Master repository topics (recommended):** `project-unbound`, `n8n-dsc`, `cloudflare-workers`, `d1`, `sqlite`, `open-source`, `automation`, `governance`, `zero-cost`.
 - **Master repository description:** *PROJECT: UNBOUND — Build beyond the obvious. N8N-DSC open, automation-first, ₹0/month multi-project engineering ecosystem (17 registered projects, Cloudflare Workers + D1).*
 
