@@ -1,0 +1,7 @@
+# DEFERRED — See docs/ARCHITECTURE_DECISIONS.md (ADR-0001).
+# Current authoritative runtime is Node.js 24 + SQLite via `npm start` (src/server.js).
+# Keep Cloudflare configuration dormant unless edge deployment becomes a mandatory requirement.
+
+name = "project-unbound-deferred"
+main = "src/worker.js"
+compatibility_date = "2025-12-01"

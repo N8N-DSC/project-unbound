@@ -1,0 +1,4 @@
+# Code owners (replace placeholder handles with verified N8N-DSC maintainers before live activation)
+* @N8N-DSC/maintainers
+/.github/ @N8N-DSC/security
+/SECURITY.md @N8N-DSC/security

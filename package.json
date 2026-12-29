@@ -1,0 +1,18 @@
+{
+  "name": "project-unbound",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PROJECT: UNBOUND — N8N-DSC open, automation-first, multi-project engineering ecosystem (zero-dependency Node 24 + Cloudflare Workers/D1 compatible)",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "validate:registry": "node scripts/validate-registry.js",
+    "seed": "node scripts/seed.js",
+    "export:context": "node scripts/export-context.js"
+  },
+  "license": "MIT"
+}

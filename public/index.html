@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PROJECT: UNBOUND — N8N-DSC</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">[N8N-DSC]</span>
+        <div>
+          <h1 class="brand-title">PROJECT: UNBOUND</h1>
+          <p class="brand-tag">Build beyond the obvious.</p>
+        </div>
+      </div>
+      <nav aria-label="Primary" class="nav-links">
+        <button type="button" class="nav-btn active" data-view="catalogue">Catalogue</button>
+        <button type="button" class="nav-btn" data-view="portal">Contributor Portal</button>
+        <button type="button" class="nav-btn" data-view="governance">Governance &amp; Status</button>
+        <button type="button" class="nav-btn" id="auth-toggle-btn">Sign In / Join</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="hero" aria-label="Ecosystem summary">
+      <pre class="ascii-bar" aria-hidden="true">+----------------------------------------------------------------------------------+
+| ONE SHARED VISION. MANY CONTRIBUTORS. PARALLEL DEVELOPMENT. CONTROLLED MERGE.   |
++----------------------------------------------------------------------------------+</pre>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-box"><span class="stat-label">REGISTRY PROJECTS</span><strong id="stat-projects">--</strong></div>
+        <div class="stat-box"><span class="stat-label">REGISTERED CONTRIBUTORS</span><strong id="stat-contributors">--</strong></div>
+        <div class="stat-box"><span class="stat-label">AI MODE</span><strong id="stat-ai">--</strong></div>
+        <div class="stat-box"><span class="stat-label">DEAD-LETTER JOBS</span><strong id="stat-dlq">--</strong></div>
+      </div>
+      <p class="honest-note">All counts are live from the platform database backed by the canonical registry. No fabricated metrics, contributors, or releases.</p>
+    </section>
+
+    <section id="view-catalogue" class="view">
+      <div class="toolbar" role="search">
+        <label class="sr-only" for="search-input">Search projects</label>
+        <input id="search-input" type="search" placeholder="Search 17 projects by name, problem, or category..." />
+        <label class="sr-only" for="category-filter">Filter by category</label>
+        <select id="category-filter"><option value="">All Categories</option></select>
+        <label class="sr-only" for="risk-filter">Filter by risk class</label>
+        <select id="risk-filter">
+          <option value="">All Risk Classes</option>
+          <option value="LOW">LOW</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HIGH">HIGH</option>
+          <option value="CRITICAL">CRITICAL</option>
+        </select>
+        <label class="sr-only" for="status-filter">Filter by participation status</label>
+        <select id="status-filter">
+          <option value="">All Participation</option>
+          <option value="PILOT_READY">PILOT_READY</option>
+          <option value="OPEN">OPEN</option>
+          <option value="SPEC_REQUIRED">SPEC_REQUIRED</option>
+          <option value="PAUSED">PAUSED</option>
+        </select>
+      </div>
+      <div id="project-grid" class="project-grid" aria-live="polite"></div>
+    </section>
+
+    <section id="view-portal" class="view hidden" aria-label="Contributor Portal">
+      <div id="portal-content"></div>
+    </section>
+
+    <section id="view-governance" class="view hidden" aria-label="Governance and Status">
+      <div class="panel">
+        <h2>Source of Truth &amp; Participation Rules</h2>
+        <ul class="mono-list">
+          <li><strong>Existing N8N-DSC site untouched:</strong> https://n8n-dsc-netlify.app/</li>
+          <li><strong>GitHub authority:</strong> code, branches, PRs, reviews, CI, releases, actual repo permissions.</li>
+          <li><strong>Platform DB authority:</strong> accounts, memberships, scoped roles, governance decisions, jobs, audit, incidents.</li>
+          <li><strong>Registry authority:</strong> canonical 17-project catalogue (<code>registry/projects.json</code>).</li>
+          <li><strong>Open participation:</strong> ordinary contributors join without competitive shortlisting.</li>
+          <li><strong>AI policy:</strong> strictly optional, read-only advisory, zero paid fallback.</li>
+          <li><strong>Target operating cost:</strong> ₹0/month (free tiers only; no auto-upgrades or overages).</li>
+          <li><strong>Contact:</strong> n8ndatasciencecommunityevents@gmail.com (volunteer best-effort; no 24/7 SLA).</li>
+        </ul>
+      </div>
+      <div id="admin-overview-panel" class="panel hidden"></div>
+    </section>
+  </main>
+
+  <dialog id="project-modal" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h2 id="modal-title">Project Detail</h2>
+      <button type="button" id="modal-close" aria-label="Close dialog">Close [ESC]</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </dialog>
+
+  <dialog id="auth-modal" aria-labelledby="auth-modal-title">
+    <div class="modal-head">
+      <h2 id="auth-modal-title">Open Contributor Access</h2>
+      <button type="button" id="auth-close" aria-label="Close dialog">Close [ESC]</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="tab-btn" data-auth-tab="register">Register</button>
+      </div>
+      <form id="auth-form" class="stack-form">
+        <div id="register-only" class="hidden">
+          <label for="auth-name">Display Name</label>
+          <input id="auth-name" type="text" autocomplete="name" />
+        </div>
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" required autocomplete="email" />
+        <label for="auth-password">Password (min 8 chars)</label>
+        <input id="auth-password" type="password" required minlength="8" autocomplete="current-password" />
+        <p id="auth-error" class="error-text" role="alert"></p>
+        <button type="submit" class="btn-primary" id="auth-submit">Sign In</button>
+      </form>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>N8N-DSC &mdash; PROJECT: UNBOUND</span>
+      <span>n8ndatasciencecommunityevents@gmail.com</span>
+      <span>Zero fabricated metrics &middot; Open participation</span>
+    </div>
+  </footer>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

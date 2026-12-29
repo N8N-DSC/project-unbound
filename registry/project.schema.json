@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unbound.n8n-dsc.org/schemas/project.schema.json",
+  "title": "PROJECT: UNBOUND Canonical Project Record",
+  "type": "object",
+  "required": [
+    "id",
+    "number",
+    "name",
+    "description",
+    "problem",
+    "category",
+    "spec_version",
+    "spec_path",
+    "governance_status",
+    "development_status",
+    "release_status",
+    "deployment_status",
+    "maintenance_status",
+    "participation_status",
+    "risk_class",
+    "safety_notice",
+    "modules",
+    "tech_stack",
+    "updated_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "number": { "type": "integer", "minimum": 1, "maximum": 17 },
+    "name": { "type": "string", "minLength": 2 },
+    "description": { "type": "string", "minLength": 10 },
+    "problem": { "type": "string", "minLength": 10 },
+    "category": { "type": "string", "minLength": 2 },
+    "spec_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "spec_path": { "type": "string" },
+    "governance_status": { "enum": ["PROPOSED", "UNDER_REVIEW", "APPROVED", "PAUSED", "ARCHIVED"] },
+    "development_status": { "enum": ["PLANNING", "ACTIVE", "BLOCKED", "TESTING", "MAINTENANCE"] },
+    "release_status": { "enum": ["DRAFT", "VALIDATING", "APPROVED", "PUBLISHED", "DEPLOYED", "ROLLED_BACK"] },
+    "deployment_status": { "enum": ["NOT_DEPLOYED", "DEPLOYING", "HEALTHY", "DEGRADED", "FAILED", "ROLLED_BACK"] },
+    "maintenance_status": { "enum": ["ACTIVE_MAINTENANCE", "NEEDS_MAINTENANCE", "PAUSED"] },
+    "participation_status": { "enum": ["OPEN", "PILOT_READY", "SPEC_REQUIRED", "PAUSED"] },
+    "risk_class": { "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+    "safety_notice": { "type": "string", "minLength": 10 },
+    "evaluation_metrics": { "type": "array", "items": { "type": "string" } },
+    "contributor_count": { "type": "integer", "minimum": 0 },
+    "modules": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "tech_stack": { "type": "array", "items": { "type": "string" } },
+    "github_repo": { "type": ["string", "null"] },
+    "demo_url": { "type": ["string", "null"] },
+    "latest_release": { "type": ["string", "null"] },
+    "issue_counts": {
+      "type": "object",
+      "required": ["open", "claimed", "closed"],
+      "properties": {
+        "open": { "type": "integer", "minimum": 0 },
+        "claimed": { "type": "integer", "minimum": 0 },
+        "closed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "pr_counts": {
+      "type": "object",
+      "required": ["open", "merged"],
+      "properties": {
+        "open": { "type": "integer", "minimum": 0 },
+        "merged": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "milestones": { "type": "array", "items": { "type": "string" } },
+    "updated_at": { "type": "string" }
+  }
+}

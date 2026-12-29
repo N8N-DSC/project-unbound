@@ -1,0 +1,593 @@
+import path from 'node:path';
+import { AppError } from '../core/errors.js';
+import { verifySessionToken, hasRole, requireRole, getAuthUser } from '../core/auth.js';
+import { listAuditEvents } from '../core/audit.js';
+import { parsePagination, requireSafeHttpUrl, requireStringArray } from '../core/validation.js';
+import { detectSpecDrift } from '../core/registry.js';
+import {
+  registerContributorAsync,
+  loginContributorAsync,
+  logoutContributor,
+  joinProject,
+  getContributorSummary,
+} from '../modules/participation.js';
+import {
+  createIssue,
+  claimIssue,
+  addCollaborator,
+  releaseIssueClaim,
+  findOverlappingIssues,
+  createAdr,
+  approveAdr,
+} from '../modules/collaboration.js';
+import { ingestGithubWebhook, detectPrFileOverlaps } from '../modules/github.js';
+import { drainOutbox, runJobBatch, createDefaultJobHandlers } from '../modules/orchestration.js';
+import {
+  recordContribution,
+  openDispute,
+  resolveDispute,
+  createIncident,
+  transitionIncident,
+} from '../modules/governance.js';
+import { buildContextExport } from '../modules/context-export.js';
+import { runAdvisoryAi } from '../modules/ai.js';
+import { listNotifications, notifyUser } from '../modules/notifications.js';
+import { storeValidatedUpload, listProjectUploads } from '../modules/uploads.js';
+
+export const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self';",
+};
+
+const MAX_JSON_BYTES = 256_000;
+const MAX_WEBHOOK_BYTES = 2 * 1024 * 1024;
+const MAX_UPLOAD_BODY_BYTES = 14 * 1024 * 1024; // base64 overhead over 10 MB file cap
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...SECURITY_HEADERS,
+      ...extraHeaders,
+    },
+  });
+}
+
+async function readTextLimited(request, maxBytes) {
+  const cl = Number(request.headers.get('content-length') ?? '0');
+  if (Number.isFinite(cl) && cl > maxBytes) {
+    throw new AppError(413, 'PAYLOAD_TOO_LARGE', `Request payload exceeds ${maxBytes} bytes.`);
+  }
+  const raw = await request.text();
+  if (Buffer.byteLength(raw, 'utf8') > maxBytes) {
+    throw new AppError(413, 'PAYLOAD_TOO_LARGE', `Request payload exceeds ${maxBytes} bytes.`);
+  }
+  return raw;
+}
+
+async function readJson(request, maxBytes = MAX_JSON_BYTES) {
+  const raw = await readTextLimited(request, maxBytes);
+  if (!raw.trim()) return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new AppError(400, 'INVALID_JSON', 'Request body must be valid JSON.');
+  }
+}
+
+/**
+ * PH-03: Shared, atomic SQLite-backed rate limiter (cross-process & restart persistent).
+ * Opportunistically purges expired buckets to bound table size.
+ */
+export function checkSqlRateLimit(db, { key, windowMs = 60_000, max = 60 }) {
+  const now = Date.now();
+  return db.transaction(() => {
+    db.run('DELETE FROM rate_limit_buckets WHERE reset_at_ms <= ?', [now]);
+    const existing = db.get('SELECT count, reset_at_ms FROM rate_limit_buckets WHERE bucket_key = ?', [key]);
+    if (!existing) {
+      db.run('INSERT INTO rate_limit_buckets (bucket_key, count, reset_at_ms) VALUES (?, 1, ?)', [key, now + windowMs]);
+      return { allowed: true, count: 1, limit: max };
+    }
+    const nextCount = existing.count + 1;
+    db.run('UPDATE rate_limit_buckets SET count = ? WHERE bucket_key = ?', [nextCount, key]);
+    if (nextCount > max) {
+      throw new AppError(429, 'RATE_LIMITED', 'Too many requests. Please slow down and retry.');
+    }
+    return { allowed: true, count: nextCount, limit: max };
+  });
+}
+
+function clientKey(request, scope, meta, config) {
+  const trustProxy = String(config.TRUST_PROXY ?? 'false') === 'true';
+  const ip = (trustProxy ? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() : null)
+    || meta?.socketIp
+    || 'local';
+  return `${scope}:${ip}`;
+}
+
+function getBearerUser(db, request, secret) {
+  const header = request.headers.get('authorization') ?? '';
+  if (!header.startsWith('Bearer ')) return null;
+  const payload = verifySessionToken(header.slice(7).trim(), secret);
+  if (!payload) return null;
+  return getAuthUser(db, payload.sub, payload.tv ?? null);
+}
+
+function requireAuth(db, request, secret) {
+  const user = getBearerUser(db, request, secret);
+  if (!user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.');
+  return user;
+}
+
+function requireActiveProjectMember(db, userId, projectId) {
+  const member = db.get(
+    'SELECT state FROM project_memberships WHERE project_id = ? AND user_id = ?',
+    [projectId, userId],
+  );
+  if (!member || member.state !== 'ACTIVE') {
+    throw new AppError(403, 'NOT_PROJECT_MEMBER', 'Active membership in this project is required.');
+  }
+}
+
+export function createApiHandler({ db, rootDir, config = {} }) {
+  const sessionSecret = config.SESSION_SECRET ?? '';
+  const uploadsDir = path.resolve(rootDir, config.UPLOADS_DIR ?? 'uploads');
+  const maxUploadBytes = Number(config.MAX_UPLOAD_BYTES ?? 10 * 1024 * 1024);
+  const authMax = Number(config.AUTH_RATE_LIMIT ?? 30);
+  const exportMax = Number(config.EXPORT_RATE_LIMIT ?? 30);
+  const webhookMax = Number(config.WEBHOOK_RATE_LIMIT ?? 120);
+  const jobHandlers = createDefaultJobHandlers(db);
+
+  return async function handleApiRequest(request, meta = {}) {
+    const url = new URL(request.url);
+    const pathname = url.pathname;
+    const method = request.method.toUpperCase();
+
+    try {
+      // Health & meta
+      if (method === 'GET' && pathname === '/api/health') {
+        const projects = db.get('SELECT COUNT(*) AS count FROM projects').count;
+        const users = db.get('SELECT COUNT(*) AS count FROM users').count;
+        const dlq = db.get(`SELECT COUNT(*) AS count FROM automation_jobs WHERE state = 'DEAD_LETTER'`).count;
+        const pendingJobs = db.get(`SELECT COUNT(*) AS count FROM automation_jobs WHERE state IN ('PENDING','QUEUED','RETRY_WAIT')`).count;
+        const unpublishedOutbox = db.get(`SELECT COUNT(*) AS count FROM outbox_events WHERE published = 0`).count;
+        return json({
+          status: 'ok',
+          runtime: 'node-sqlite',
+          organisation: 'N8N-DSC',
+          initiative: 'PROJECT: UNBOUND',
+          aiEnabled: String(config.AI_ENABLED ?? 'false') === 'true',
+          aiProvider: config.AI_PROVIDER ?? 'none',
+          counts: { projects, contributors: users, deadLetterJobs: dlq, pendingJobs, unpublishedOutbox },
+          timestamp: new Date().toISOString(),
+        });
+      }
+
+      // Public project catalogue (sourced from synced canonical registry)
+      if (method === 'GET' && pathname === '/api/projects') {
+        const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
+        const category = (url.searchParams.get('category') ?? '').trim();
+        const status = (url.searchParams.get('status') ?? '').trim();
+        const risk = (url.searchParams.get('risk') ?? '').trim();
+        const { limit, offset } = parsePagination(url.searchParams, { defaultLimit: 50, maxLimit: 100 });
+
+        const rows = db.all('SELECT * FROM projects ORDER BY project_number ASC');
+        const allCategories = [...new Set(rows.map((p) => p.category))].sort();
+        const filtered = rows.filter((p) => {
+          if (category && p.category !== category) return false;
+          if (status && p.participation_status !== status && p.governance_status !== status) return false;
+          if (risk && p.risk_class !== risk) return false;
+          if (q && !`${p.name} ${p.description} ${p.problem} ${p.category} ${p.id}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const enriched = filtered.slice(offset, offset + limit).map((p) => {
+          const modules = db.all('SELECT slug FROM project_modules WHERE project_id = ? ORDER BY slug', [p.id]).map((m) => m.slug);
+          const openIssues = db.get(`SELECT COUNT(*) AS c FROM issues WHERE project_id = ? AND status = 'OPEN'`, [p.id]).c;
+          const claimedIssues = db.get(`SELECT COUNT(*) AS c FROM issues WHERE project_id = ? AND status = 'CLAIMED'`, [p.id]).c;
+          const members = db.get(`SELECT COUNT(*) AS c FROM project_memberships WHERE project_id = ? AND state = 'ACTIVE'`, [p.id]).c;
+          return { ...p, modules, contributor_count: members, issue_counts: { open: openIssues, claimed: claimedIssues } };
+        });
+        return json({ total: filtered.length, categories: allCategories, items: enriched });
+      }
+
+      const projectDetailMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)$/);
+      if (method === 'GET' && projectDetailMatch) {
+        const id = projectDetailMatch[1];
+        const project = db.get('SELECT * FROM projects WHERE id = ?', [id]);
+        if (!project) throw new AppError(404, 'PROJECT_NOT_FOUND', `Project ${id} not found.`);
+        const modules = db.all('SELECT * FROM project_modules WHERE project_id = ? ORDER BY slug', [id]);
+        const issues = db.all(
+          `SELECT i.*, (SELECT COUNT(*) FROM issue_claims c WHERE c.issue_id = i.id AND c.state = 'ACTIVE') AS active_claim_count
+           FROM issues i WHERE i.project_id = ? ORDER BY i.created_at DESC LIMIT 100`,
+          [id],
+        );
+        const adrs = db.all('SELECT * FROM architecture_decisions WHERE project_id = ? ORDER BY created_at DESC', [id]);
+        const contributions = db.all('SELECT id, user_id, kind, summary, created_at FROM contributions WHERE project_id = ? ORDER BY created_at DESC LIMIT 50', [id]);
+        const members = db.get(`SELECT COUNT(*) AS c FROM project_memberships WHERE project_id = ? AND state = 'ACTIVE'`, [id]).c;
+        const drift = detectSpecDrift(db, id, rootDir);
+        const prOverlaps = detectPrFileOverlaps(db, id);
+        return json({ project: { ...project, contributor_count: members }, modules, issues, adrs, contributions, specDrift: drift, prOverlaps });
+      }
+
+      // Context export (allowlisted, full-payload secret scan; DB row only persisted for authed requests)
+      const exportMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/export$/);
+      if (method === 'GET' && exportMatch) {
+        checkSqlRateLimit(db, { key: clientKey(request, 'export', meta, config), max: exportMax });
+        const projectId = exportMatch[1];
+        const format = (url.searchParams.get('format') ?? 'MARKDOWN').toUpperCase();
+        if (!['MARKDOWN', 'JSON', 'STARTER_PROMPT'].includes(format)) {
+          throw new AppError(400, 'INVALID_FORMAT', 'format must be MARKDOWN, JSON, or STARTER_PROMPT.');
+        }
+        const user = getBearerUser(db, request, sessionSecret);
+        const exp = buildContextExport(db, {
+          projectId,
+          rootDir,
+          format,
+          actorId: user?.id ?? null,
+          persistRecord: Boolean(user),
+        });
+        return json(exp);
+      }
+
+      // Open registration, login, logout
+      if (method === 'POST' && pathname === '/api/auth/register') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
+        const body = await readJson(request);
+        const user = await registerContributorAsync(db, {
+          email: body.email,
+          password: body.password,
+          displayName: body.displayName,
+          interests: body.interests,
+          skills: body.skills,
+        });
+        return json({ user }, 201);
+      }
+
+      if (method === 'POST' && pathname === '/api/auth/login') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'auth', meta, config), max: authMax });
+        const body = await readJson(request);
+        const session = await loginContributorAsync(db, { email: body.email, password: body.password }, sessionSecret);
+        return json(session);
+      }
+
+      if (method === 'POST' && pathname === '/api/auth/logout') {
+        const user = requireAuth(db, request, sessionSecret);
+        return json(logoutContributor(db, user.id));
+      }
+
+      // Contributor portal
+      if (method === 'GET' && pathname === '/api/me') {
+        const user = requireAuth(db, request, sessionSecret);
+        return json({
+          ...getContributorSummary(db, user.id),
+          notifications: listNotifications(db, user.id),
+        });
+      }
+
+      // Join project (open participation)
+      const joinMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/join$/);
+      if (method === 'POST' && joinMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        const membership = joinProject(db, {
+          userId: user.id,
+          projectId: joinMatch[1],
+          interests: Array.isArray(body.interests) ? body.interests : [],
+        });
+        notifyUser(db, {
+          userId: user.id,
+          eventId: `join:${joinMatch[1]}:${user.id}`,
+          title: `Joined ${joinMatch[1]}`,
+          body: 'Welcome! Review the project specification and open issues to start contributing.',
+        });
+        return json({ membership }, 201);
+      }
+
+      // Overlap check (advisory only)
+      const overlapMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/issues\/overlaps$/);
+      if (method === 'POST' && overlapMatch) {
+        requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        const overlaps = findOverlappingIssues(db, {
+          projectId: overlapMatch[1],
+          title: body.title ?? '',
+          problemStatement: body.problemStatement ?? '',
+        });
+        return json({ overlaps, advisoryOnly: true });
+      }
+
+      // Create issue (explicit field allowlist)
+      const issuesMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/issues$/);
+      if (method === 'POST' && issuesMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const projectId = issuesMatch[1];
+        requireRole(db, { userId: user.id, scopeType: 'project', projectId, minRole: 'CONTRIBUTOR' });
+        const body = await readJson(request);
+        const result = createIssue(db, {
+          projectId,
+          title: body.title,
+          problemStatement: body.problemStatement,
+          outcome: body.outcome ?? '',
+          acceptanceCriteria: body.acceptanceCriteria ?? '',
+          moduleSlug: body.moduleSlug ?? null,
+          priority: body.priority ?? 'MEDIUM',
+          exclusiveClaim: body.exclusiveClaim !== false,
+          relatedAdrId: body.relatedAdrId ?? null,
+          testingRequirements: body.testingRequirements ?? '',
+          createdBy: user.id,
+        });
+        return json(result, 201);
+      }
+
+      // Atomic claim
+      const claimMatch = pathname.match(/^\/api\/issues\/([a-z0-9_]+)\/claim$/);
+      if (method === 'POST' && claimMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        return json(claimIssue(db, { issueId: claimMatch[1], userId: user.id, reason: body.reason ?? '' }));
+      }
+
+      // Release claim (uses hasRole so expired temp grants are strictly rejected)
+      const releaseMatch = pathname.match(/^\/api\/issues\/([a-z0-9_]+)\/release$/);
+      if (method === 'POST' && releaseMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        const issue = db.get('SELECT project_id FROM issues WHERE id = ?', [releaseMatch[1]]);
+        if (!issue) throw new AppError(404, 'ISSUE_NOT_FOUND', 'Issue not found.');
+        const isCoord = hasRole(db, {
+          userId: user.id,
+          scopeType: 'project',
+          projectId: issue.project_id,
+          minRole: 'MODULE_COORDINATOR',
+        });
+        return json(releaseIssueClaim(db, {
+          issueId: releaseMatch[1],
+          actorId: user.id,
+          targetUserId: body.targetUserId ?? null,
+          reason: body.reason ?? 'Voluntary release',
+          force: isCoord,
+        }));
+      }
+
+      // Join collaboration group on issue (active members only)
+      const collabMatch = pathname.match(/^\/api\/issues\/([a-z0-9_]+)\/collaborators$/);
+      if (method === 'POST' && collabMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        return json({ collaborators: addCollaborator(db, { issueId: collabMatch[1], userId: user.id, actorId: user.id }) });
+      }
+
+      // ADRs (explicit allowlist + scoped approval)
+      const adrMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/adrs$/);
+      if (method === 'POST' && adrMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const projectId = adrMatch[1];
+        requireRole(db, { userId: user.id, scopeType: 'project', projectId, minRole: 'CONTRIBUTOR' });
+        const body = await readJson(request);
+        return json({
+          adr: createAdr(db, {
+            projectId,
+            adrCode: body.adrCode,
+            title: body.title,
+            context: body.context,
+            problem: body.problem,
+            alternatives: body.alternatives ?? '',
+            tradeoffs: body.tradeoffs ?? '',
+            decision: body.decision,
+            rationale: body.rationale ?? '',
+            consequences: body.consequences ?? '',
+            authorId: user.id,
+          }),
+        }, 201);
+      }
+      const adrApproveMatch = pathname.match(/^\/api\/adrs\/([a-z0-9_]+)\/approve$/);
+      if (method === 'POST' && adrApproveMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const adr = db.get('SELECT project_id FROM architecture_decisions WHERE id = ?', [adrApproveMatch[1]]);
+        if (!adr) throw new AppError(404, 'ADR_NOT_FOUND', 'ADR not found.');
+        requireRole(db, { userId: user.id, scopeType: 'project', projectId: adr.project_id, minRole: 'PROJECT_LEAD' });
+        return json({ adr: approveAdr(db, { adrId: adrApproveMatch[1], approverId: user.id }) });
+      }
+
+      // Contributions (no attribution spoofing: only PROJECT_LEAD/MAINTAINER may credit another userId)
+      const contribMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/contributions$/);
+      if (method === 'GET' && contribMatch) {
+        const rows = db.all(
+          'SELECT id, project_id, user_id, kind, summary, reference_type, reference_id, co_authors_json, evidence_url, created_at FROM contributions WHERE project_id = ? ORDER BY created_at DESC LIMIT 100',
+          [contribMatch[1]],
+        );
+        return json({ items: rows });
+      }
+      if (method === 'POST' && contribMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        const projectId = contribMatch[1];
+        requireRole(db, { userId: user.id, scopeType: 'project', projectId, minRole: 'CONTRIBUTOR' });
+        const body = await readJson(request);
+        let targetUserId = user.id;
+        if (body.userId && body.userId !== user.id) {
+          requireRole(db, { userId: user.id, scopeType: 'project', projectId, minRole: 'PROJECT_LEAD' });
+          targetUserId = body.userId;
+        }
+        return json({
+          contribution: recordContribution(db, {
+            projectId,
+            userId: targetUserId,
+            kind: body.kind,
+            summary: body.summary,
+            referenceType: body.referenceType ?? null,
+            referenceId: body.referenceId ?? null,
+            coAuthors: requireStringArray(body.coAuthors, 'coAuthors', { maxItems: 20, maxItemLen: 80 }),
+            evidenceUrl: requireSafeHttpUrl(body.evidenceUrl, 'evidenceUrl'),
+            actorId: user.id,
+          }),
+        }, 201);
+      }
+
+      // Private project file uploads (active project members only)
+      const uploadMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/uploads$/);
+      if (method === 'GET' && uploadMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireActiveProjectMember(db, user.id, uploadMatch[1]);
+        return json({ items: listProjectUploads(db, uploadMatch[1]) });
+      }
+      if (method === 'POST' && uploadMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireActiveProjectMember(db, user.id, uploadMatch[1]);
+        const body = await readJson(request, MAX_UPLOAD_BODY_BYTES);
+        if (typeof body.contentBase64 !== 'string') {
+          throw new AppError(400, 'INVALID_UPLOAD', 'contentBase64 string is required.');
+        }
+        const buffer = Buffer.from(body.contentBase64, 'base64');
+        const upload = storeValidatedUpload(db, {
+          projectId: uploadMatch[1],
+          uploaderId: user.id,
+          filename: body.filename,
+          buffer,
+          declaredMime: body.mimeType,
+          uploadsDir,
+          maxBytes: maxUploadBytes,
+        });
+        return json({ upload }, 201);
+      }
+
+      // Disputes (project membership required when targeting a project)
+      if (method === 'POST' && pathname === '/api/disputes') {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        if (!body.projectId) throw new AppError(400, 'PROJECT_REQUIRED', 'projectId is required.');
+        requireActiveProjectMember(db, user.id, body.projectId);
+        return json({
+          dispute: openDispute(db, {
+            projectId: body.projectId,
+            contributionId: body.contributionId ?? null,
+            raisedBy: user.id,
+            againstUserId: body.againstUserId ?? null,
+            reason: body.reason,
+            evidence: body.evidence ?? '',
+          }),
+        }, 201);
+      }
+      const resolveDisputeMatch = pathname.match(/^\/api\/disputes\/([a-z0-9_]+)\/resolve$/);
+      if (method === 'POST' && resolveDisputeMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        const body = await readJson(request);
+        return json({ dispute: resolveDispute(db, { disputeId: resolveDisputeMatch[1], resolverId: user.id, status: body.status, resolution: body.resolution }) });
+      }
+
+      // Incidents (project membership required for project incidents; org role required for org-level incidents)
+      if (method === 'POST' && pathname === '/api/incidents') {
+        const user = requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        if (body.projectId) {
+          requireActiveProjectMember(db, user.id, body.projectId);
+        } else {
+          requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'MAINTAINER' });
+        }
+        return json({
+          incident: createIncident(db, {
+            projectId: body.projectId ?? null,
+            severity: body.severity,
+            incidentType: body.incidentType ?? 'GENERAL',
+            title: body.title,
+            affectedResources: body.affectedResources ?? '',
+            detectionSource: body.detectionSource ?? 'manual',
+            ownerId: user.id,
+          }),
+        }, 201);
+      }
+      const incUpdateMatch = pathname.match(/^\/api\/incidents\/([a-z0-9_]+)\/transition$/);
+      if (method === 'POST' && incUpdateMatch) {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        const body = await readJson(request);
+        return json({
+          incident: transitionIncident(db, {
+            incidentId: incUpdateMatch[1],
+            newState: body.newState,
+            actorId: user.id,
+            note: body.note ?? '',
+            verifiedBy: body.verifiedBy ?? null,
+            resolution: body.resolution ?? null,
+          }),
+        });
+      }
+
+      // GitHub signed webhook endpoint (size-capped, SQLite rate-limited, JSON content-type checked, verified before DB write)
+      if (method === 'POST' && pathname === '/api/webhooks/github') {
+        checkSqlRateLimit(db, { key: clientKey(request, 'webhook', meta, config), max: webhookMax });
+        const ct = (request.headers.get('content-type') ?? '').toLowerCase();
+        if (ct && !ct.includes('application/json')) {
+          throw new AppError(415, 'UNSUPPORTED_CONTENT_TYPE', 'Webhook Content-Type must be application/json.');
+        }
+        const rawBody = await readTextLimited(request, MAX_WEBHOOK_BYTES);
+        const result = ingestGithubWebhook(db, {
+          rawBody,
+          deliveryId: request.headers.get('x-github-delivery') ?? '',
+          eventType: request.headers.get('x-github-event') ?? '',
+          signatureHeader: request.headers.get('x-hub-signature-256') ?? '',
+          webhookSecret: config.GITHUB_WEBHOOK_SECRET ?? '',
+        });
+        return json(result, 202);
+      }
+
+      // Optional AI advisory endpoint (always safe fallback when disabled)
+      if (method === 'POST' && pathname === '/api/ai/advise') {
+        requireAuth(db, request, sessionSecret);
+        const body = await readJson(request);
+        const out = await runAdvisoryAi({
+          config,
+          task: body.task ?? 'summary',
+          inputText: body.inputText ?? '',
+          classification: body.classification ?? 'PUBLIC',
+          envMode: config.ENVIRONMENT ?? 'development',
+        });
+        return json(out);
+      }
+
+      // Maintainer / Org Admin endpoints
+      if (method === 'GET' && pathname === '/api/admin/audit') {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        const { limit, offset } = parsePagination(url.searchParams);
+        return json({ items: listAuditEvents(db, { limit, offset }) });
+      }
+
+      if (method === 'POST' && pathname === '/api/admin/jobs/run') {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        const outbox = drainOutbox(db);
+        const jobs = await runJobBatch(db, { workerId: `admin:${user.id}`, handlers: jobHandlers });
+        return json({ outbox, jobs });
+      }
+
+      if (method === 'GET' && pathname === '/api/admin/overview') {
+        const user = requireAuth(db, request, sessionSecret);
+        requireRole(db, { userId: user.id, scopeType: 'org', minRole: 'ORG_ADMIN' });
+        return json({
+          projects: db.all('SELECT id, name, governance_status, development_status, release_status, deployment_status, maintenance_status, risk_class FROM projects ORDER BY project_number'),
+          openIncidents: db.all(`SELECT * FROM incidents WHERE state NOT IN ('RESOLVED','FALSE_POSITIVE') ORDER BY created_at DESC`),
+          openDisputes: db.all(`SELECT * FROM contribution_disputes WHERE status IN ('OPEN','UNDER_REVIEW') ORDER BY created_at DESC`),
+          deadLetterJobs: db.all(`SELECT * FROM automation_jobs WHERE state IN ('DEAD_LETTER','NEEDS_APPROVAL') ORDER BY updated_at DESC`),
+          pendingJobs: db.get(`SELECT COUNT(*) AS c FROM automation_jobs WHERE state IN ('PENDING','QUEUED','RETRY_WAIT')`).c,
+          unpublishedOutbox: db.get(`SELECT COUNT(*) AS c FROM outbox_events WHERE published = 0`).c,
+          quotaUsage: db.all('SELECT * FROM usage_records ORDER BY recorded_at DESC LIMIT 50'),
+        });
+      }
+
+      return json({ error: 'NOT_FOUND', message: `Route ${method} ${pathname} not found.` }, 404);
+    } catch (err) {
+      if (err instanceof AppError) {
+        return json({ error: err.code, message: err.message, details: err.details }, err.status);
+      }
+      return json({ error: 'INTERNAL_ERROR', message: 'An unexpected server error occurred.' }, 500);
+    }
+  };
+}
+
+export function resolveRootDir() {
+  return path.resolve(import.meta.dirname, '..', '..');
+}

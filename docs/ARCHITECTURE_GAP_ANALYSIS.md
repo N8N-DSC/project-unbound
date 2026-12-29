@@ -1,0 +1,18 @@
+# ARCHITECTURE GAP ANALYSIS — PROJECT: UNBOUND
+
+Statuses: `OPEN` | `UNDER_REVIEW` | `DECISION_REQUIRED` | `APPROVED` | `IMPLEMENTING` | `VERIFIED` | `ACCEPTED_RISK`
+
+| Gap ID | Description | Affected Systems | Risk / Severity | Decision Required | Owner | Dependencies | Status |
+|---|---|---|---|---|---|---|---|
+| GAP-001 | Exact GitHub organisation slug (`N8N-DSC`) and existing remote repos | GitHub Integration, Registry | High | Org `N8N-DSC` created under dedicated account `n8n-dsc-admin`; GitHub App `n8n-dsc-unbound-bot` (App ID `6446300`, Installation ID `198899153`) installed & live read-only verified (`totalCount: 0` repos) | N8N-DSC Org Owner | Completed | `VERIFIED` |
+| GAP-002 | Community email `n8ndatasciencecommunityevents@gmail.com` verification on GitHub | Git attribution, GitHub App | Medium | Dedicated account created using `n8ndatasciencecommunityevents@gmail.com` (separate from personal account) | N8N-DSC Org Owner | Completed | `VERIFIED` |
+| GAP-003 | **Cloudflare Queues free-tier eligibility** may require a paid Workers plan depending on current account terms | Orchestration, Zero-Cost Policy | Critical | Verify current Cloudflare pricing before enabling Queues; fallback is D1/SQLite outbox table + Cron Trigger (already implemented!) | Platform Lead | Cloudflare account | `DECISION_REQUIRED` |
+| GAP-004 | Named human appointees for Admin, Security, Privacy/Grievance, Incident Commander, Pilot Lead missing | Governance, Launch Gate A/E | Critical | Assign named humans + backup maintainers | N8N-DSC Leadership | Governance charter | `DECISION_REQUIRED` |
+| GAP-005 | Legal review under India's **DPDP Act** (including rules & minors/parental consent) not conducted | Registration, Privacy, Uploads | Critical | Conduct formal DPDP review before collecting real personal data publicly | Privacy Owner / Counsel | Launch Gate A | `OPEN` |
+| GAP-006 | Contributor IP model (DCO vs. CLA) and default repo license (MIT vs. Apache-2.0) unconfirmed | IP Policy, Repo Template | High | Approve DCO/CLA and license policy | N8N-DSC Leadership | Governance charter | `DECISION_REQUIRED` |
+| GAP-007 | Full specifications drafted for 1/17 projects (`fine-print-assassin`); 16/17 need detailed v1.0 specs before activation | Project Registry, Context Exports | Medium | Author & review specs only as projects queue for activation (do not activate without spec) | Project Leads | Gate 0 | `IMPLEMENTING` |
+| GAP-008 | Third-party GitHub Action SHAs in `templates/project-repo/.github/workflows/ci.yml` | Supply-Chain Security | High | Pinned `actions/checkout` to immutable commit SHA `11d5960a326750d5838078e36cf38b85af677262` (`v4`, `2026-07-16`) with `persist-credentials: false` | Security Maintainer | Completed | `VERIFIED` |
+| GAP-009 | Malware scanning engine (e.g., ClamAV) not available at ₹0/month on serverless Workers | File Upload Security | High | Accept isolated metadata/magic-byte screening for MVP or designate free isolated scanner before public file uploads | Security Maintainer | Upload launch | `OPEN` |
+| GAP-010 | Transactional email free provider unconfigured | Notifications, Account Recovery | Medium | Choose free-tier provider (or operate in-app + GitHub notifications only) | Platform Lead | Zero-cost review | `OPEN` |
+| GAP-011 | Production AI provider terms (Gemini/Groq/CF AI free-tier data training & rate limits; NIM dev-only restriction) unverified | AI Adapters | Medium | Confirm privacy terms before enabling `AI_ENABLED=true` | Privacy Owner | AI policy | `OPEN` |
+| GAP-012 | `node:sqlite` emits `ExperimentalWarning` in Node 24 | Local Dev/Test Runtime | Low | Acceptable for local zero-dep dev/test; production uses Cloudflare D1 | Platform Lead | None | `ACCEPTED_RISK` |
