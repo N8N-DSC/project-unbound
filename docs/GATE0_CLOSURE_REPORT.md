@@ -42,10 +42,13 @@
 | G0-H4 | **Repository licence & DCO/CLA (`GAP-006`)** | Unconfirmed | **OPEN** | Approve default licence (`MIT` or `Apache-2.0`) and contributor model (`DCO` vs. `CLA`). |
 | G0-H5 | **Upload security / AV policy (`GAP-009`)** | No AV scanner on ₹0/month host; pure-Node JPEG/PNG metadata strip + full-buffer text scan exist | **OPEN** | Formally decide: disable/restrict real-world file uploads for the pilot (synthetic text-only fixtures only) **or** approve an isolated scanner before allowing uploads. |
 
-### C. Known Non-Blocking Pilot Caveats (Documented Honestly)
-- **GitHub OAuth** not configured (optional until a hosted callback URL exists); webhook delivery inactive until HTTPS host/tunnel exists.
+### C. Verified Optional External Integrations & Remaining Caveats
+- **Permanent HTTPS host (Tailscale Funnel):** `https://mj.tail6ae32a.ts.net` → `http://127.0.0.1:8787` (`TRUST_PROXY=true`, CSP + `nosniff` + `prodResetHasDevToken: false` verified live over HTTPS). Note: depends on host PC remaining awake; pause public access anytime with `tailscale funnel --https=443 off`.
+- **Live GitHub App webhooks:** configured via `PATCH /app/hook/config` (`200`, `secretSet: true`, `insecure_ssl: "0"`); forged probe rejected **`401`**, redelivered signed `ping` accepted **`202 OK`** and persisted in `webhook_deliveries` (`signature_valid: 1`).
+- **GitHub OAuth (dedicated org OAuth App):** configured in gitignored `.env.pilot`; `/api/auth/github/status` returns `configured: true`, `/api/auth/github/callback` returns `400` without params and `200 CODE_RECEIVED` with params.
+- **Optional AI adapters (`GAP-011`):** `AI_ENABLED=false` (adapters complete & mock-tested; core platform requires zero AI).
 - **Screen-reader pass** (NVDA/VoiceOver) not yet performed manually.
-- **Stale doc note:** `docs/ARCHITECTURE_GAP_ANALYSIS.md` rows `GAP-003` and `GAP-012` still reference Cloudflare D1 as future production; authoritative decision remains **ADR-0001** (Node.js 24 + SQLite for this stage).
+- **Stale doc note:** resolved — `ARCHITECTURE_GAP_ANALYSIS.md` aligned to **ADR-0001** (Node.js 24 + SQLite).
 
 ---
 
