@@ -59,7 +59,7 @@ export async function handleParityRoutes(ctx) {
     return json(
       { organisation: 'N8N-DSC', initiative: 'PROJECT: UNBOUND', registryVersion: registryData?.registry_version ?? '1.0.0', total: items.length, items },
       200,
-      { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': 'https://n8n-dsc-netlify.app' },
+      { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': 'https://n8n-ds-community.netlify.app' },
     );
   }
 
@@ -74,7 +74,7 @@ export async function handleParityRoutes(ctx) {
         items: items.map((p) => ({ ...p, milestones: byId[p.id]?.milestones ?? [] })),
       },
       200,
-      { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': 'https://n8n-dsc-netlify.app' },
+      { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': 'https://n8n-ds-community.netlify.app' },
     );
   }
 
@@ -92,7 +92,7 @@ export async function handleParityRoutes(ctx) {
     return json(
       { organisation: 'N8N-DSC', initiative: 'PROJECT: UNBOUND', zeroFabricatedActivity: true, count: events.length, items: events },
       200,
-      { 'Cache-Control': 'public, max-age=180', 'Access-Control-Allow-Origin': 'https://n8n-dsc-netlify.app' },
+      { 'Cache-Control': 'public, max-age=180', 'Access-Control-Allow-Origin': 'https://n8n-ds-community.netlify.app' },
     );
   }
 

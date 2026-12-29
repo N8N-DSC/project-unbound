@@ -2,7 +2,7 @@
 
 **Organisation:** `N8N-DSC` | **Tagline:** *Build beyond the obvious.*
 **Community Email:** `n8ndatasciencecommunityevents@gmail.com`
-**Existing Community Website (Untouched):** https://n8n-dsc-netlify.app/
+**Existing Community Website (Untouched):** https://n8n-ds-community.netlify.app/
 **Live Control Plane (Cloudflare Workers + D1):** https://project-unbound.project-unbound.workers.dev
 
 > **ONE SHARED VISION. MANY CONTRIBUTORS. PARALLEL DEVELOPMENT. CONTROLLED INTEGRATION. TRANSPARENT GOVERNANCE. AUTOMATED OPERATIONS. RECOVERABLE SYSTEMS.**

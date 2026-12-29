@@ -526,7 +526,7 @@ async function handleApi(request, env) {
           items: rows.map((s) => ({ title: s.title, summary: s.summary, category: s.category, repoUrl: s.repo_url, demoUrl: s.demo_url, techStack: JSON.parse(s.tech_stack_json || '[]'), featuredAt: s.updated_at })),
         },
         200,
-        { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': 'https://n8n-dsc-netlify.app' },
+        { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': 'https://n8n-ds-community.netlify.app' },
       );
     }
 
