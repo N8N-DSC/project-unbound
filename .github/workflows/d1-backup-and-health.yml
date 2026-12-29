@@ -1,0 +1,85 @@
+# Independent cloud monitoring, encrypted D1 backup, and restore verification.
+# Runs entirely on GitHub Actions — zero personal-PC dependency.
+#
+# Required repository secrets (configure once before enabling live backup):
+#   CLOUDFLARE_API_TOKEN   (scoped D1 Read/Export only)
+#   CLOUDFLARE_ACCOUNT_ID
+#   UNBOUND_BACKUP_PASSPHRASE  (12+ char random secret stored separately from artifacts)
+#   UNBOUND_PUBLIC_URL         (e.g. https://project-unbound.<subdomain>.workers.dev)
+
+name: d1-backup-and-health
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # Health check every 6 hours
+    - cron: '41 2 * * *'     # Encrypted D1 backup + restore verify daily (02:41 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe /api/health
+        env:
+          TARGET_URL: ${{ secrets.UNBOUND_PUBLIC_URL }}
+        run: |
+          if [ -z "$TARGET_URL" ]; then
+            echo "UNBOUND_PUBLIC_URL secret not configured yet; skipping."
+            exit 0
+          fi
+          BODY=$(curl -fsS --max-time 15 "${TARGET_URL%/}/api/health")
+          echo "$BODY"
+          echo "$BODY" | node --input-type=module -e "const d = JSON.parse(await new Response(process.stdin).text()); if (d.status !== 'ok' || Number(d.counts?.projects) < 17) process.exit(1);"
+
+  encrypted-d1-backup:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 2 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (2026-07-16)
+        with:
+          persist-credentials: false
+
+      - name: Check backup secrets
+        id: check
+        env:
+          HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_PASS: ${{ secrets.UNBOUND_BACKUP_PASSPHRASE != '' }}
+        run: |
+          if [ "$HAS_CF" = "true" ] && [ "$HAS_PASS" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Backup secrets not configured yet; skipping."
+          fi
+
+      - name: Export remote D1, encrypt AES-256-GCM, and verify real restore
+        if: steps.check.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BACKUP_PASSPHRASE: ${{ secrets.UNBOUND_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y-%m-%dT%H-%M-%SZ)
+          mkdir -p out-backup
+          npx --yes wrangler@4 d1 export project-unbound-db --remote --output "out-backup/d1-${STAMP}.sql"
+          sha256sum "out-backup/d1-${STAMP}.sql" > "out-backup/d1-${STAMP}.sql.sha256"
+          node scripts/encrypt-backup.js encrypt "out-backup/d1-${STAMP}.sql" "out-backup/d1-${STAMP}.sql.enc"
+          # Real restore verification against a fresh SQLite DB
+          node scripts/encrypt-backup.js decrypt "out-backup/d1-${STAMP}.sql.enc" "out-backup/verify.sql"
+          cmp -s "out-backup/d1-${STAMP}.sql" "out-backup/verify.sql"
+          node --input-type=module -e "import fs from 'node:fs'; import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(':memory:'); db.exec(fs.readFileSync('out-backup/verify.sql','utf8').replace(/^PRAGMA\s+foreign_keys\s*=\s*ON;\s*$/gim,'')); const ok = db.prepare('PRAGMA integrity_check;').get().integrity_check; const cnt = db.prepare('SELECT COUNT(*) AS c FROM projects;').get().c; if (ok !== 'ok' || cnt < 17) throw new Error('Restore verification failed: ' + ok + ' count=' + cnt); console.log('BACKUP_RESTORE_VERIFIED ok projects=' + cnt);"
+          rm -f "out-backup/d1-${STAMP}.sql" "out-backup/verify.sql"
+
+      - name: Upload encrypted backup artifact
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unbound-d1-encrypted-backup
+          path: |
+            out-backup/*.enc
+            out-backup/*.sha256
+          retention-days: 90
