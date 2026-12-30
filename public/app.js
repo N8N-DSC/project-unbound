@@ -18,7 +18,7 @@ const state = {
   health: null,
   token: sessionStorage.getItem('unbound_token') || null,
   me: null,
-  authMode: 'magic',
+  authMode: 'login',
   categoriesLoaded: false,
   pendingVerifyToken: '',
   pendingResetToken: '',
@@ -268,21 +268,29 @@ async function loadBootstrap() {
 
 async function loadMe() {
   const av = document.getElementById('auth-avatar-text');
+  const avBtn = document.getElementById('auth-toggle-btn');
   const dot = document.getElementById('bell-dot');
   if (!state.token) {
     state.me = null;
     av.textContent = 'IN';
+    avBtn?.setAttribute('aria-label', 'Sign in or create account');
+    avBtn?.setAttribute('title', 'Sign in or create account');
     dot.classList.add('hidden');
     return;
   }
   try {
     state.me = await api('/api/me');
-    av.textContent = getInitials(state.me.profile?.display_name || state.me.user.email);
+    const name = state.me.profile?.display_name || state.me.user.email;
+    av.textContent = getInitials(name);
+    avBtn?.setAttribute('aria-label', `My Dashboard (${name})`);
+    avBtn?.setAttribute('title', `My Dashboard (${name})`);
     dot.classList.toggle('hidden', !(state.me.notifications || []).some((n) => !n.read_at));
   } catch {
     state.token = null; state.me = null;
     sessionStorage.removeItem('unbound_token');
     av.textContent = 'IN';
+    avBtn?.setAttribute('aria-label', 'Sign in or create account');
+    avBtn?.setAttribute('title', 'Sign in or create account');
     dot.classList.add('hidden');
   }
 }
@@ -515,7 +523,7 @@ async function renderDashboardPage() {
   const el = document.getElementById('portal-content');
   if (!state.me) {
     el.innerHTML = renderSignedOutCard('My Dashboard', 'Your personal command center for claims, roles, notifications, and profile settings.');
-    document.getElementById('gate-signin-btn').onclick = () => openAuthModal('magic');
+    document.getElementById('gate-signin-btn').onclick = () => openAuthModal('login');
     return;
   }
   const activeMemberships = (state.me.memberships || []).filter((m) => m.state === 'ACTIVE');
@@ -641,7 +649,7 @@ async function renderContributionsPage() {
   const el = document.getElementById('contributions-content');
   if (!state.me) {
     el.innerHTML = renderSignedOutCard('My Contributions', 'Track your 26-week activity heatmap, streaks, and impact across all 12 contribution kinds.');
-    document.getElementById('gate-signin-btn').onclick = () => openAuthModal('magic');
+    document.getElementById('gate-signin-btn').onclick = () => openAuthModal('login');
     return;
   }
   const contribs = state.me.contributions || [];
@@ -791,7 +799,7 @@ async function renderMyProjectsPage() {
   const el = document.getElementById('my-projects-content');
   if (!state.me) {
     el.innerHTML = renderSignedOutCard('My Projects', 'Manage every project you joined, jump into specs, or pick another build from the 17 concepts.');
-    document.getElementById('gate-signin-btn').onclick = () => openAuthModal('magic');
+    document.getElementById('gate-signin-btn').onclick = () => openAuthModal('login');
     return;
   }
   const activeIds = new Set((state.me.memberships || []).filter((m) => m.state === 'ACTIVE').map((m) => m.project_id));
@@ -864,7 +872,7 @@ async function renderProposalsView() {
         ${state.token && ['OPEN', 'IMPROVEMENT_WINDOW', 'UNDER_REVIEW'].includes(p.status) ? (verified ? `<div class="inline-row"><input id="rat-${esc(p.id)}" placeholder="Optional rationale" style="flex:1;" />${['SUPPORT', 'IMPROVE', 'CONCERN', 'ABSTAIN'].map((v) => `<button type="button" class="btn-outline-sm" data-vote="${esc(p.id)}" data-choice="${v}">${v}</button>`).join('')}</div>` : '<p class="err-txt">Verify your email in My Dashboard to vote.</p>') : ''}
         ${canDecide ? `<form class="inline-row" data-decide-proposal="${esc(p.id)}"><select name="status"><option>UNDER_REVIEW</option><option>APPROVED</option><option>DEFERRED</option><option>REJECTED</option><option>ARCHIVED</option></select><input name="decisionNote" required minlength="8" placeholder="Written rationale" /><button type="submit" class="btn-outline-sm">Decide</button></form>` : ''}
       </article>`).join('') : '<div class="surface-card"><p class="muted-note">No proposals yet — pitch the first idea above.</p></div>'}</div>`;
-  document.getElementById('prop-signin')?.addEventListener('click', () => openAuthModal('magic'));
+  document.getElementById('prop-signin')?.addEventListener('click', () => openAuthModal('login'));
   el.querySelectorAll('[data-vote]').forEach((b) => b.onclick = () => withBusy(b, '...', async () => {
     try {
       await api(`/api/proposals/${encodeURIComponent(b.dataset.vote)}/vote`, { method: 'POST', body: JSON.stringify({ vote: b.dataset.choice, rationale: document.getElementById(`rat-${b.dataset.vote}`)?.value || '' }) });
@@ -1029,7 +1037,7 @@ async function renderCurrentProjectDetail() {
     onTaskFilter: (q) => { state.pdState.taskFilter = q; renderCurrentProjectDetail(); },
     onActivityFilter: (f) => { state.pdState.activityFilter = f; renderCurrentProjectDetail(); },
     onJoin: async (pid) => { await handleJoin(pid); await openProjectDetail(pid, state.pdState.tab); },
-    onOpenAuth: () => openAuthModal('magic'),
+    onOpenAuth: () => openAuthModal('login'),
     onRefresh: async () => { await Promise.all([loadMe(), loadBootstrap()]); await openProjectDetail(id, state.pdState.tab); },
     api,
     showStatus,
@@ -1060,7 +1068,7 @@ async function openProjectDetail(projectId, initialTab = 'overview') {
 }
 
 async function handleJoin(projectId, btn) {
-  if (!state.token) { openAuthModal('magic'); return; }
+  if (!state.token) { openAuthModal('login'); return; }
   await withBusy(btn, 'Joining...', async () => {
     try {
       await api(`/api/projects/${encodeURIComponent(projectId)}/join`, { method: 'POST', body: '{}' });
@@ -1073,15 +1081,21 @@ async function handleJoin(projectId, btn) {
 }
 
 // ── SPLIT-SCREEN AUTH ─────────────────────────────────────────────────
-function openAuthModal(mode = 'magic') {
+function openAuthModal(mode = 'login') {
+  if (state.me) {
+    const dlg = document.getElementById('auth-modal');
+    if (dlg?.open) dlg.close();
+    navigate('portal');
+    return;
+  }
   state.authMode = mode;
   const titles = {
-    magic: ['Continue to UNBOUND', 'Existing account? Get a sign-in link — or click Register to join.', 'Send Sign-In Link →', 'New here? Create an account →'],
-    login: ['Sign in with password', 'Enter your email and password', 'Sign In →', '← Back to one-click email link'],
-    register: ['Create your account', 'Open to all students — no shortlisting', 'Create Account →', 'Already have an account? Sign in'],
-    reset: ['Reset password', 'Leave token blank to receive a reset link', 'Continue →', '← Back to one-click email link'],
+    login: ['Sign in to UNBOUND', 'Enter your email and password.', 'Sign In →', 'New here? Create an account →'],
+    register: ['Create your account', 'Open to all students — no shortlisting.', 'Create Account →', 'Already have an account? Sign in'],
+    magic: ['Email sign-in link', 'Already have an account? Get a one-click link.', 'Send Sign-In Link →', '← Back to password sign in'],
+    reset: ['Reset password', 'Leave token blank to receive a reset link.', 'Continue →', '← Back to password sign in'],
   };
-  const [h, sub, cta, toggle] = titles[mode] || titles.magic;
+  const [h, sub, cta, toggle] = titles[mode] || titles.login;
   document.getElementById('auth-modal-title').textContent = h;
   document.getElementById('auth-subtitle').textContent = sub;
   document.getElementById('auth-submit').textContent = cta;
@@ -1141,8 +1155,8 @@ document.getElementById('btn-test-feeds').onclick = () => renderGovernanceFeeds(
 document.getElementById('copy-cli-btn').onclick = async (e) => {
   try { await navigator.clipboard.writeText(document.getElementById('cli-snippet').textContent); showStatus('Commands copied to clipboard.'); e.target.textContent = '✓ Copied'; setTimeout(() => { e.target.textContent = 'Copy'; }, 1800); } catch { showStatus('Could not copy automatically — select text manually.', true); }
 };
-document.getElementById('auth-toggle-btn').onclick = () => (state.me ? navigate('portal') : openAuthModal('magic'));
-document.getElementById('bell-btn').onclick = () => (state.me ? navigate('portal') : openAuthModal('magic'));
+document.getElementById('auth-toggle-btn').onclick = () => (state.me ? navigate('portal') : openAuthModal('login'));
+document.getElementById('bell-btn').onclick = () => (state.me ? navigate('portal') : openAuthModal('login'));
 document.getElementById('mobile-menu-btn').onclick = () => {
   const open = document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
@@ -1152,7 +1166,7 @@ document.getElementById('sidebar-backdrop').onclick = closeMobileSidebar;
 document.getElementById('modal-close').onclick = () => document.getElementById('project-modal').close();
 document.getElementById('auth-close').onclick = () => document.getElementById('auth-modal').close();
 document.querySelectorAll('.mini-tab').forEach((t) => t.onclick = () => openAuthModal(t.dataset.authTab));
-document.getElementById('auth-mode-toggle').onclick = () => openAuthModal(state.authMode === 'magic' ? 'register' : state.authMode === 'register' ? 'login' : 'magic');
+document.getElementById('auth-mode-toggle').onclick = () => openAuthModal(state.authMode === 'login' ? 'register' : 'login');
 
 document.getElementById('auth-github-btn').onclick = async () => {
   const errEl = document.getElementById('auth-error');
