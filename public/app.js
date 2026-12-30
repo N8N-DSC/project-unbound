@@ -1076,9 +1076,9 @@ async function handleJoin(projectId, btn) {
 function openAuthModal(mode = 'magic') {
   state.authMode = mode;
   const titles = {
-    magic: ['Continue to UNBOUND', "We'll email you a one-click sign-in link.", 'Continue with Email →', 'Use password or reset instead'],
+    magic: ['Continue to UNBOUND', 'Existing account? Get a sign-in link — or click Register to join.', 'Send Sign-In Link →', 'New here? Create an account →'],
     login: ['Sign in with password', 'Enter your email and password', 'Sign In →', '← Back to one-click email link'],
-    register: ['Create your account', 'Open to all students — no shortlisting', 'Create Account →', '← Back to one-click email link'],
+    register: ['Create your account', 'Open to all students — no shortlisting', 'Create Account →', 'Already have an account? Sign in'],
     reset: ['Reset password', 'Leave token blank to receive a reset link', 'Continue →', '← Back to one-click email link'],
   };
   const [h, sub, cta, toggle] = titles[mode] || titles.magic;
@@ -1086,7 +1086,6 @@ function openAuthModal(mode = 'magic') {
   document.getElementById('auth-subtitle').textContent = sub;
   document.getElementById('auth-submit').textContent = cta;
   document.getElementById('auth-mode-toggle').textContent = toggle;
-  document.getElementById('auth-extra-tabs')?.classList.toggle('hidden', mode === 'magic');
   document.getElementById('register-only').classList.toggle('hidden', mode !== 'register');
   document.getElementById('reset-only').classList.toggle('hidden', mode !== 'reset');
   document.getElementById('password-group').classList.toggle('hidden', mode === 'magic');
@@ -1153,12 +1152,12 @@ document.getElementById('sidebar-backdrop').onclick = closeMobileSidebar;
 document.getElementById('modal-close').onclick = () => document.getElementById('project-modal').close();
 document.getElementById('auth-close').onclick = () => document.getElementById('auth-modal').close();
 document.querySelectorAll('.mini-tab').forEach((t) => t.onclick = () => openAuthModal(t.dataset.authTab));
-document.getElementById('auth-mode-toggle').onclick = () => openAuthModal(state.authMode === 'magic' ? 'login' : 'magic');
+document.getElementById('auth-mode-toggle').onclick = () => openAuthModal(state.authMode === 'magic' ? 'register' : state.authMode === 'register' ? 'login' : 'magic');
 
 document.getElementById('auth-github-btn').onclick = async () => {
   const errEl = document.getElementById('auth-error');
-  if (!state.ghOAuthConfigured) { errEl.textContent = 'GitHub OAuth is optional and not enabled here yet — sign in with Email Link.'; return; }
-  if (!state.token) { errEl.textContent = 'Sign in with Email first, then link GitHub inside My Dashboard.'; return; }
+  if (!state.ghOAuthConfigured) { errEl.textContent = 'GitHub OAuth is optional and not enabled here yet — use Register or Email Link.'; return; }
+  if (!state.token) { errEl.textContent = 'Create an account or sign in with Email first, then link GitHub inside My Dashboard.'; return; }
   try { const start = await api('/api/auth/github/start'); window.location.assign(start.authorizeUrl); } catch (err) { errEl.textContent = err.message; }
 };
 
@@ -1173,7 +1172,7 @@ document.getElementById('auth-form').addEventListener('submit', async (e) => {
     try {
       if (state.authMode === 'magic') {
         const res = await api('/api/auth/request-magic-link', { method: 'POST', body: JSON.stringify({ email }) });
-        okEl.textContent = `✓ ${res.message || 'Check your inbox for a single-use sign-in link.'}`;
+        okEl.textContent = `✓ ${res.message || 'Check your inbox for a single-use sign-in link.'} New here? Switch to the Register tab above.`;
         okEl.classList.remove('hidden'); return;
       }
       if (state.authMode === 'reset') {

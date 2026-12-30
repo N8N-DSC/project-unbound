@@ -66,6 +66,10 @@ test('index.html exposes catalogue filter controls, Grid/List toggle, and reusab
   }
   assert.ok(html.includes('data-cat-view="grid"'), 'missing grid toggle');
   assert.ok(html.includes('data-cat-view="list"'), 'missing list toggle');
+  assert.ok(html.includes('class="auth-mini-tabs" id="auth-extra-tabs"'), 'auth tabs (including Register) must be visible by default');
+  assert.ok(html.includes('data-auth-tab="register"'), 'Register tab missing from auth modal');
+  const appJs = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
+  assert.ok(!appJs.includes("auth-extra-tabs')?.classList.toggle('hidden', mode === 'magic')"), 'auth tabs must not be hidden in magic mode');
 });
 
 test('project-detail.js defines all 8 required tabs, 9 doc categories, and CSP-safe event wiring', () => {
